@@ -1,0 +1,39 @@
+use super::*;
+
+#[test]
+fn empty_object_yields_spec_defaults() {
+    let s = Settings::default();
+    assert!(s.show_system_tray_icon && s.run_at_startup && s.popup_accent_background);
+    assert!(s.check_for_updates_on_startup && s.enable_window_slide_animation);
+    assert!(!s.use_grayscale_icon && !s.enable_launch_all);
+    assert_eq!((s.app_theme.as_str(), s.popup_theme.as_str()), ("System", "WindowsMode"));
+    assert_eq!(s.language, "System");
+}
+
+#[test]
+fn partial_file_keeps_given_values_and_defaults_rest() {
+    let s = Settings::from_json_str(r#"{"RunAtStartup":false,"PopupTheme":"Dark"}"#).unwrap();
+    assert!(!s.run_at_startup);
+    assert_eq!(s.popup_theme, "Dark");
+    assert!(s.show_system_tray_icon);
+}
+
+#[test]
+fn keys_are_pascal_case_and_unknown_keys_survive() {
+    let s = Settings::from_json_str(r#"{"Mystery":[1,2],"ShowSystemTrayIcon":false}"#).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+    assert_eq!(v["Mystery"], serde_json::json!([1, 2]));
+    assert_eq!(v["ShowSystemTrayIcon"], false);
+    assert!(v.get("Language").is_some());
+}
+
+#[test]
+fn save_then_load_round_trips() {
+    let dir = std::env::temp_dir().join(format!("appgroup-rs-settings-{}", std::process::id()));
+    let file = dir.join("settings.json");
+    assert_eq!(Settings::load(&file).unwrap(), Settings::default());
+    let s = Settings { language: "tr".into(), ..Settings::default() };
+    s.save(&file, ".tmp").unwrap();
+    assert_eq!(Settings::load(&file).unwrap(), s);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

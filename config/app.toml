@@ -1,0 +1,103 @@
+# Centralized application configuration. Sizes in DIPs (96 dpi), times in ms.
+
+[app]
+app_name = "appgroup-rs"
+default_language = "System"
+registry_run_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+autostart_arg = "--silent"
+group_shortcut_suffix = "- AppGroup Shortcut"
+group_shortcut_description = "{name} - AppGroup Shortcut"
+
+[paths]
+data_dir_name = "appgroup-rs"
+groups_dir = "Groups"
+icons_dir = "Icons"
+start_shortcuts_dir = "StartAppShortcuts"
+groups_file = "appgroups.json"
+settings_file = "settings.json"
+icon_cache_file = "icon_cache.json"
+temp_suffix = ".tmp"
+
+[ipc]
+mutex_name = "appgroup-rs-single-instance"
+window_class = "AppGroupRsMessageWindow"
+copydata_id = 100
+payload_separator = "|"
+coord_separator = ","
+
+[group_defaults]
+group_col = 3
+show_labels = false
+label_size = 12
+label_sizes = [8, 9, 10, 11, 12, 14]
+label_position = "Bottom"
+header_position = "Top"
+layout = "Default"
+show_on_tray = false
+sort_mode = "Manual"
+
+[settings_defaults]
+show_system_tray_icon = true
+run_at_startup = true
+use_grayscale_icon = false
+check_for_updates_on_startup = true
+enable_window_slide_animation = true
+enable_content_slide_animation = true
+app_theme = "System"
+popup_theme = "WindowsMode"
+popup_accent_background = true
+enable_launch_all = false
+language = "System"
+
+[popup]
+button_size = 40
+button_size_label_bottom = 56
+right_label_width = 180
+right_label_height = 40
+icon_size = 24
+cell_margin = 4
+min_cols_with_header = 2
+min_width_right_labels = 188
+header_height = 40
+padding_x = 30
+padding_y = 20
+card_header_extra = 15
+height_cap_margin = 30
+
+[position]
+spacing = 6
+spacing_top = 10
+spacing_autohide = 52
+spacing_autohide_alt = 11
+sub_popup_offset = 10
+
+[animation]
+window_slide_in_ms = 200
+window_slide_out_ms = 150
+content_fade_ms = 150
+content_translate_ms = 350
+content_translate_px = 40
+reopen_ignore_ms = 400
+focus_grace_ms = 400
+focus_poll_ms = 50
+
+[icons]
+png_size = 256
+ico_sizes = [256, 128, 64, 32, 16]
+grid2_count = 4
+grid3_count = 9
+grid_padding = 5
+grid_cell_inset = 10
+lock_timeout_ms = 2000
+http_timeout_ms = 5000
+gray_r = 0.299
+gray_g = 0.587
+gray_b = 0.114
+
+[tray]
+group_icon_id_base = 4096
+main_icon_id = 1
+
+[main_window]
+search_debounce_ms = 250
+max_row_icons = 7

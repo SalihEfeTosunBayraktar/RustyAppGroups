@@ -1,0 +1,194 @@
+{
+  "1": {
+    "groupName": "Launcher\u0027s",
+    "groupHeader": true,
+    "groupCol": 2,
+    "groupIcon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Groups\\Launcher\u0027s\\Launcher\u0027s\\Launcher\u0027s_grid.ico",
+    "showLabels": false,
+    "labelSize": 12,
+    "labelPosition": "Bottom",
+    "headerPosition": "Bottom",
+    "layout": "Card",
+    "path": {
+      "C:\\Apps\\Steam\\steam.exe": {
+        "tooltip": "Steam",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\steam.exe_d866fa98b22bc649.png"
+      },
+      "C:\\Services\\Epic Games\\Launcher\\Engine\\Binaries\\Win64\\EpicGamesLauncher.exe": {
+        "tooltip": "Epic",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\EpicGamesLauncher.exe_1e0e1e33581133f3.png"
+      },
+      "C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\EALauncher.exe_caa6486ba546af0b.png"
+      }
+    },
+    "showOnTray": false,
+    "sortMode": "Manual"
+  },
+  "2": {
+    "groupName": "Code \u0026 Creativity",
+    "groupHeader": true,
+    "groupCol": 6,
+    "groupIcon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Groups\\Code \u0026 Creativity\\Code \u0026 Creativity\\Code \u0026 Creativity_grid.ico",
+    "showLabels": false,
+    "labelSize": 12,
+    "labelPosition": "Bottom",
+    "headerPosition": "Bottom",
+    "layout": "Card",
+    "path": {
+      "C:\\Apps\\IntelliJ IDEA Community Edition 2025.2.1\\\u0130ntellij \u0130dea.lnk": {
+        "tooltip": "\u0130ntellij \u0130dea",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\\u0130ntellij \u0130dea.lnk_332e3521006fbcae.png"
+      },
+      "C:\\Apps\\PyCharm 2025.2.2\\PyCharm.lnk": {
+        "tooltip": "PyCharm",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\PyCharm.lnk_997efbc6681010de.png"
+      },
+      "C:\\Users\\testuser\\AppData\\Local\\GitHubDesktop\\GitHubDesktop.exe": {
+        "tooltip": "GitHubDesktop",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\GitHubDesktop.exe_8d15cb73b332875f.png"
+      },
+      "C:\\Apps\\fritzing.0.9.3b\\fritzing.0.9.3b.64.pc\\Fritzing.exe": {
+        "tooltip": "Fritzing",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\Fritzing.exe_00d95f0fe3ea77ea.png"
+      },
+      "C:\\Apps\\Bambu Studio\\bambu-studio.exe": {
+        "tooltip": "BambuStudio",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\bambu-studio.exe_f094ccb5f09f4332.png"
+      },
+      "C:\\Apps\\AndroidStudio\\bin\\studio64.exe": {
+        "tooltip": "Android Studio",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\studio64.exe_9bb1c71ba9c3177d.png"
+      },
+      "C:\\Apps\\Ardiuno\\Arduino IDE\\Arduino IDE.exe": {
+        "tooltip": "Arduino IDE",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\Arduino IDE.exe_b4fd4e364207536d.png"
+      },
+      "C:\\Apps\\Proteus 8 Professional\\BIN\\PDS.EXE": {
+        "tooltip": "Proteus 8",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\PDS.EXE_9fde6cd17131d3d0.png"
+      },
+      "C:\\Apps\\Proteus 9 Professional\\Bin\\PDS.exe": {
+        "tooltip": "Proteus 9",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\PDS.exe_b16278d21c19a267.png"
+      },
+      "C:\\altera\\13.1\\quartus\\bin64\\quartus.exe": {
+        "tooltip": "quartus",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\quartus.exe_5d6b13e354fb9488.png"
+      },
+      "C:\\Users\\testuser\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Visual Studio Code\\Visual Studio Code.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\Visual Studio Code.lnk_5eede82f5d77cc2b.png"
+      },
+      "C:\\Masa\u00FCst\u00FC\\MCEdge.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\MCEdge.lnk_96916e03a6f05d9c.png"
+      }
+    },
+    "showOnTray": false
+  },
+  "3": {
+    "groupName": "Customization",
+    "groupHeader": true,
+    "groupCol": 3,
+    "groupIcon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Groups\\Customization\\Customization\\Customization_grid.ico",
+    "showLabels": false,
+    "labelSize": 12,
+    "labelPosition": "Bottom",
+    "headerPosition": "Bottom",
+    "layout": "Card",
+    "path": {
+      "C:\\Program Files\\Windhawk\\windhawk.exe": {
+        "tooltip": "Windhawk",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\windhawk.exe_9a7d0547fb76786d.png"
+      },
+      "C:\\Program Files\\App Group\\AppGroup.exe": {
+        "tooltip": "AppGroup",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\AppGroup.exe_d3d56be039408697.png"
+      },
+      "C:\\Users\\testuser\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\GoodByeDPI.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\GoodByeDPI.lnk_7a2f7329810a8429.png"
+      }
+    },
+    "showOnTray": false,
+    "sortMode": "Manual"
+  },
+  "4": {
+    "groupName": "Tuning",
+    "groupHeader": true,
+    "groupCol": 3,
+    "groupIcon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Groups\\Tuning\\Tuning\\Tuning_grid.ico",
+    "showLabels": false,
+    "labelSize": 12,
+    "labelPosition": "Bottom",
+    "headerPosition": "Bottom",
+    "layout": "Card",
+    "path": {
+      "C:\\Program Files\\JamesCJ60\\Universal x86 Tuning Utility\\Universal x86 Tuning Utility.exe": {
+        "tooltip": "Universal x86 Tuning Utility",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\Universal x86 Tuning Utility.exe_8f00c1e730b78eff.png"
+      },
+      "C:\\Tools\\OCCT.exe": {
+        "tooltip": "OCCT",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\OCCT.exe_6907bd93991d3bbb.png"
+      },
+      "C:\\Tools\\DLSS Swapper_Baslat.exe": {
+        "tooltip": "Legendnoobe \u0022DLSS Swapper.exe\u0022 Launcher",
+        "args": "",
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\DLSS Swapper_Baslat.exe_282f756189dd71e7.png"
+      }
+    },
+    "showOnTray": false
+  },
+  "5": {
+    "groupName": "Agents",
+    "groupHeader": true,
+    "groupCol": 3,
+    "groupIcon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Groups\\Agents\\Agents\\Agents_grid.ico",
+    "showLabels": false,
+    "labelSize": 12,
+    "labelPosition": "Bottom",
+    "headerPosition": "Bottom",
+    "layout": "Card",
+    "path": {
+      "C:\\Masa\u00FCst\u00FC\\ChatGPT.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\ChatGPT.lnk_a480d3a965cc3b7f.png"
+      },
+      "C:\\Users\\testuser\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Unsloth.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\Unsloth.lnk_59dc624c6a8cd63e.png"
+      },
+      "C:\\Users\\testuser\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OpenCode.lnk": {
+        "tooltip": null,
+        "args": null,
+        "icon": "C:\\Users\\testuser\\AppData\\Local\\AppGroup\\Icons\\OpenCode.lnk_690378dc6f306a6a.png"
+      }
+    },
+    "showOnTray": false
+  }
+}

@@ -1,0 +1,47 @@
+mod app_config;
+mod i18n;
+mod theme_config;
+
+#[cfg(test)]
+mod config_tests;
+
+pub use app_config::*;
+pub use i18n::{Locale, Locales};
+pub use theme_config::{FontSizes, Palette, RgbaColor, ThemeConfig};
+
+use std::sync::OnceLock;
+
+use crate::AppError;
+
+// Embedded at build time so the exe is a single file
+const APP_TOML: &str = include_str!("../../config/app.toml");
+const THEME_TOML: &str = include_str!("../../config/theme.toml");
+const EN_TOML: &str = include_str!("../../config/locales/en.toml");
+const TR_TOML: &str = include_str!("../../config/locales/tr.toml");
+
+/// All read-only configuration in one bundle.
+#[derive(Debug, Clone)]
+pub struct ConfigBundle {
+    pub app: AppConfig,
+    pub theme: ThemeConfig,
+    pub locales: Locales,
+}
+
+impl ConfigBundle {
+    pub fn load_embedded() -> Result<Self, AppError> {
+        Ok(Self {
+            app: AppConfig::from_toml_str(APP_TOML)?,
+            theme: ThemeConfig::from_toml_str(THEME_TOML)?,
+            locales: Locales {
+                en: Locale::from_toml_str(EN_TOML)?,
+                tr: Locale::from_toml_str(TR_TOML)?,
+            },
+        })
+    }
+}
+
+/// Embedded app config, parsed once; used for serde defaults in the model.
+pub fn embedded_app() -> &'static AppConfig {
+    static CELL: OnceLock<AppConfig> = OnceLock::new();
+    CELL.get_or_init(|| AppConfig::from_toml_str(APP_TOML).expect("embedded app.toml is valid"))
+}

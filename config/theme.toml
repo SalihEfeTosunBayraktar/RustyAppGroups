@@ -1,0 +1,29 @@
+# Theme tokens. Colors are #RRGGBB or #RRGGBBAA.
+
+font_family = "Segoe UI Variable"
+accent_tint_opacity = 0.8
+
+[font_sizes]
+title = 14.0
+body = 12.0
+caption = 11.0
+
+[light]
+surface = "#F3F3F3FF"
+text_primary = "#1A1A1AFF"
+text_secondary = "#5C5C5CFF"
+border = "#00000019"
+card_fill = "#FFFFFFB3"
+card_stroke = "#0000000F"
+hover = "#0000000A"
+pressed = "#00000014"
+
+[dark]
+surface = "#202020FF"
+text_primary = "#FFFFFFFF"
+text_secondary = "#C5C5C5FF"
+border = "#FFFFFF19"
+card_fill = "#FFFFFF0D"
+card_stroke = "#00000019"
+hover = "#FFFFFF0F"
+pressed = "#FFFFFF0A"
