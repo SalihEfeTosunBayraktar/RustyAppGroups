@@ -1,0 +1,82 @@
+# appgroup-rs specification
+
+Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference source, read-only:
+`C:\MyProjects\AI-Assisted\AppGroup\AppGroup\`. File and line references below point there.
+
+## Goal and baseline
+
+- Same user-facing behaviour as AppGroup (taskbar-pinnable app groups opening a Windows 11 style popup), much lower resource use.
+- Baseline measured 2026-12-21 on the installed AppGroup (`C:\Program Files\App Group\AppGroup.exe`, resident, idle):
+  working set 165 MB, private bytes 128 MB, 59 threads.
+- Reference for the same stack: twinkle-rs (Win32 + Direct2D) idles at 49 MB working set.
+- Target: resident idle working set <= 50 MB; warm popup open (click to first frame) <= 100 ms.
+
+## Stack and code rules
+
+- Rust 2021, `windows` crate (same version and style as `C:\MyProjects\AI-Assisted\twinkle-rs`), Win32 + Direct2D + DirectWrite + WIC + DWM. No WebView, no Electron, no egui/wgpu.
+- Reuse patterns from twinkle-rs where they fit (window class, tray, D2D helpers, DirectWrite helpers, SVG path icons, theme resolver, settings window, app picker). Copy and adapt; do not add a crate dependency on twinkle-rs.
+- Clean Code / SRP: <= 220 lines per file, <= 40 lines per function, unit tests next to logic (`*_tests.rs`).
+- No hard-coded user-visible strings, colors, sizes or timings: `config/app.toml`, `config/theme.toml`, `config/locales/{en,tr}.toml`, embedded at build time.
+- UI icons are vector paths (SVG data from iconify, as in twinkle-rs `svg_path.rs`), no emoji, no icon fonts.
+- Tests and probes never show visible windows or consoles (`CREATE_NO_WINDOW`, hidden/off-screen render targets). Never send keyboard input to a window that is not verified foreground.
+
+## Decisions (differences from AppGroup)
+
+| Topic | AppGroup | appgroup-rs |
+| --- | --- | --- |
+| Data dir | `<exe>\config` or `%LOCALAPPDATA%\AppGroup` | `%LOCALAPPDATA%\appgroup-rs` always. AppGroup data is imported once, read-only (Q6). The two apps can coexist. |
+| JSON schema | `appgroups.json` keyed by id string | Same schema and field names, so files stay compatible; unknown fields preserved on round-trip. |
+| Single instance | title `FindWindowEx`, no mutex | Named mutex + hidden message window found by class name; `WM_COPYDATA` payloads keep AppGroup's format. |
+| Resident windows | popup (parked at 2x work area), editor, main all pre-created | Only the message window and tray. Popup created at final size per open (or one reusable popup sized per open); main/editor/settings created on demand and destroyed on close. |
+| Launching | `cmd.exe /c start` | `ShellExecuteExW` (`open`, `runas`); `shell:AppsFolder\<AUMID>` via shell execute. |
+| Strings | English only | EN + TR locale files. |
+| Update check / support nag | GitHub API of iandiv, ko-fi dialog | Not ported (decide later). |
+| Known bugs | hard-coded LocalAppData paths, import drops newer fields, DragTemp path mismatch, double cold start race | Not reproduced. |
+
+## Feature inventory (parity list)
+
+### Process model (`Program.cs`, `App.xaml.cs`, `NativeMethods.cs:480-812`)
+
+- One binary. Pinned group shortcut runs `appgroup-rs.exe "<GroupName>"`. The helper records `GetCursorPos` first, finds the resident process, sends `Name|x,y` via `WM_COPYDATA` (`dwData=100`, UTF-16) and exits before any heavy init. Cold: becomes resident.
+- Args: none (show main), `"<GroupName>"`, `EditGroupWindow --id=N`, `LaunchAll --groupName="X"` / `--groupId=N`, `--silent` (autostart).
+- Autostart: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\appgroup-rs` = `"<exe>" --silent`, default on, reconciled on settings load.
+- Main tray icon (Show, Exit; double-click shows main; re-add on `TaskbarCreated`). Optional per-group tray icons (`showOnTray`, uID 0x1000+id, left click opens popup, menu: Edit this Group, Launch All).
+- Jump list on the pinned shortcut: Edit this Group, Launch All (`ICustomDestinationList`).
+
+### Data (`JsonConfigHelper.cs`, `SettingsHelper.cs`, `AppPaths.cs`, `IconCache.cs`)
+
+- `appgroups.json`: object keyed by id string; group fields `groupName, groupHeader, groupCol, groupIcon, showLabels(false), labelSize(12; 8,9,10,11,12,14), labelPosition(Bottom|Right), headerPosition(Top|Bottom), layout(Default|Card), path{ "<abs path>": {tooltip,args,icon} }, showOnTray, sortMode(Manual|Alphabetical)`. `path` key order = manual order. Ids are renumbered 1..N on reorder; never treat ids as stable.
+- `settings.json` (PascalCase): ShowSystemTrayIcon(true), RunAtStartup(true), UseGrayscaleIcon(false), CheckForUpdatesOnStartup(true), EnableWindowSlideAnimation(true), EnableContentSlideAnimation(true), AppTheme(System), PopupTheme(WindowsMode; Light|Dark|AppMode|WindowsMode), PopupAccentBackground(true), EnableLaunchAll(false).
+- Layout under data dir: `Groups\<Name>\<Name>.lnk` (target exe, args `"<Name>"`, description `<Name> - AppGroup Shortcut`, icon = group ico, workdir exe dir), `Groups\<Name>\<Name>\<Name>_regular|grid|grid3.ico` + original image (hidden folder), `Icons\*.png` cache, `icon_cache.json` (`path|ticks|size` -> png), `StartAppShortcuts\*.lnk` (pruned at start).
+- Subgroup = item `.lnk` whose description ends with `- AppGroup Shortcut`.
+
+### Popup (`PopupWindow.xaml.cs`)
+
+- Borderless topmost tool window, acrylic backdrop, not in Alt-Tab. Cells: button 40 (56 with bottom label; right label 180x40), icon 24, margin 4; width `groupCol` cells (min 2 with header unless right labels; min 188 for right labels); rows `ceil(n/col)`; header +40, padding +30/+20, card+header +15; DPI of click monitor; height capped at work area - 30.
+- Layout Default/Card (card needs header), header Top/Bottom with group name and edit button; card colors in `PopupWindow.xaml.cs:1291-1306`.
+- Positioning (`NativeMethods.cs:906-1090`): anchor = helper click point; monitor under click; taskbar edge from work vs monitor rect, `SHAppBarMessage` for auto-hide; spacing 6*dpi (10*dpi top; auto-hide 52/11); centred on click along the taskbar; clamped to work area. Sub-popup offset 10 px from click away from taskbar.
+- Animations: window slide 200 ms expo-out only when opened from taskbar, stepped at refresh rate with `DwmFlush`; slide-out 150 ms circ-in; content fade 150 ms + 40 px translate 350 ms circ-out. Never change z-order of a visible topmost popup (AppGroup Q2 notification-area flicker).
+- Theme: PopupTheme resolution via Personalize registry; accent background when WindowsMode + PopupAccentBackground + ColorPrevalence=1 (dark, tint accent dark2 at 0.8). Follow live theme changes.
+- Dismiss on deactivate (with sub-popup chain: focus polling, 400 ms grace); re-request of same popup within 400 ms ignored; switching groups waits for close.
+- Item click: close chain then launch; subgroup opens sub-popup. Alphabetical sort by title. Title = tooltip, else exe FileDescription, else file stem. Drag-reorder in popup writes JSON (and regenerates grid icon).
+- Context menu: Open, Run as Administrator, Open File Location, separator, Edit this Group, Launch All (if enabled).
+- Grayscale option swaps pinned `.lnk` icon to `_bw.ico` while open (0.299R+0.587G+0.114B).
+
+### Icons (`IconHelper.cs`, `IconCache.cs`)
+
+- PNG 256 cache. `.exe`/files: jumbo system image list; `.lnk` to `shell:AppsFolder\` via `IShellItemImageFactory`; other `.lnk`: UWP package logo, then IconLocation, then target; `.url`: `IconFile=` (http download with 5 s timeout or local); folders: jumbo. Per-file lock, 2 s timeout.
+- Grid icon 256: first 4 (grid 2) or 9 (grid 3, needs >= 9 items); 2 items diagonal; else `ceil(sqrt)` grid, icon `cell-10`, 5 px padding.
+- ICO writer: PNG frames 256/128/64/32/16, 32bpp.
+- Popup draws 256 px PNGs scaled at draw time (DPI correct).
+
+### Main window, editor, settings (`MainWindow`, `EditGroupWindow`, `SettingsDialog`)
+
+- Main: search (debounced substring), reload, add, menu (Import .agz, Import TaskbarGroups, Export, Force Taskbar Update, Settings); rows with icon, name, up to 7 item icons + "+N", edit, menu (Open File Location, Duplicate, Delete with confirm); drag-reorder; group icon draggable out (CF_HDROP of the group `.lnk`, Link effect) to taskbar/desktop/editor (subgroup); file watcher refresh; empty state. Upstream author links are not ported.
+- Editor: name, icon chooser (Regular file / Grid 2|3), rename warning, item list with count, add via file picker (.exe .url .lnk), drop from Explorer / Start menu / `shell:AppsFolder` (`IDropTarget`, CF_HDROP + CFSTR_SHELLIDLIST, resolve AUMID or link target, create `StartAppShortcuts` lnk), per-item edit (title, args, icon, reset), remove, drag reorder; customize: sort, columns, layout, header + position, labels + size + position, show on tray. Save validates name/icon/unique/columns, writes ico, lnk, updates pinned taskbar lnk (`TaskbarManager.cs`), JSON, tray sync.
+- Settings: run at startup, tray icon, window/content animation, app theme, popup theme, accent background, launch all, grayscale icon, language (new: EN/TR).
+
+### Backup and import (`BackupHelper.cs`, `TbgImporter.cs`)
+
+- `.agz` = zip of `appgroups.json` + `Groups/**`. Import with preview, overwrite-by-name, drop missing paths after asking, rewrite icon paths and lnk targets, keep all fields.
+- TaskbarGroups import (`config\<group>\ObjectData.xml`).
+- One-time import of existing AppGroup data from `%LOCALAPPDATA%\AppGroup` (read-only source).
