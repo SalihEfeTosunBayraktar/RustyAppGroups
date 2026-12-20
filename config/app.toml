@@ -24,6 +24,11 @@ window_class = "AppGroupRsMessageWindow"
 copydata_id = 100
 payload_separator = "|"
 coord_separator = ","
+show_main_token = "__SHOW_MAIN__"
+show_edit_token = "__SHOW_EDIT__"
+send_timeout_ms = 2000
+cold_start_wait_ms = 3000
+cold_start_poll_ms = 25
 
 [group_defaults]
 group_col = 3
@@ -89,6 +94,7 @@ grid3_count = 9
 grid_padding = 5
 grid_cell_inset = 10
 lock_timeout_ms = 2000
+upscale_below_px = 128
 http_timeout_ms = 5000
 gray_r = 0.299
 gray_g = 0.587
@@ -97,7 +103,24 @@ gray_b = 0.114
 [tray]
 group_icon_id_base = 4096
 main_icon_id = 1
+tooltip_max_utf16 = 127
+main_icon_resource_id = 1
 
 [main_window]
 search_debounce_ms = 250
 max_row_icons = 7
+
+[cli]
+edit_command = "EditGroupWindow"
+launch_all_command = "LaunchAll"
+silent_flag = "--silent"
+id_option = "--id="
+group_name_option = "--groupName="
+group_id_option = "--groupId="
+
+[launch]
+open_verb = "open"
+admin_verb = "runas"
+explorer_exe = "explorer.exe"
+select_arg = "/select,\"{path}\""
+cancelled_code = 1223

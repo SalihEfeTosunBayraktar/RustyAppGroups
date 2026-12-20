@@ -31,6 +31,11 @@ pub struct IpcConfig {
     pub copydata_id: usize,
     pub payload_separator: String,
     pub coord_separator: String,
+    pub show_main_token: String,
+    pub show_edit_token: String,
+    pub send_timeout_ms: u32,
+    pub cold_start_wait_ms: u32,
+    pub cold_start_poll_ms: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -108,6 +113,7 @@ pub struct IconConfig {
     pub grid_padding: u32,
     pub grid_cell_inset: u32,
     pub lock_timeout_ms: u32,
+    pub upscale_below_px: u32,
     pub http_timeout_ms: u32,
     pub gray_r: f32,
     pub gray_g: f32,
@@ -118,12 +124,33 @@ pub struct IconConfig {
 pub struct TrayConfig {
     pub group_icon_id_base: u32,
     pub main_icon_id: u32,
+    pub tooltip_max_utf16: usize,
+    pub main_icon_resource_id: u16,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct MainWindowConfig {
     pub search_debounce_ms: u32,
     pub max_row_icons: usize,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CliConfig {
+    pub edit_command: String,
+    pub launch_all_command: String,
+    pub silent_flag: String,
+    pub id_option: String,
+    pub group_name_option: String,
+    pub group_id_option: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct LaunchConfig {
+    pub open_verb: String,
+    pub admin_verb: String,
+    pub explorer_exe: String,
+    pub select_arg: String,
+    pub cancelled_code: u32,
 }
 
 /// Typed view of `config/app.toml`.
@@ -140,6 +167,8 @@ pub struct AppConfig {
     pub icons: IconConfig,
     pub tray: TrayConfig,
     pub main_window: MainWindowConfig,
+    pub cli: CliConfig,
+    pub launch: LaunchConfig,
 }
 
 impl AppConfig {

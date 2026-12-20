@@ -1,0 +1,155 @@
+//! State and message handling of the resident instance.
+
+use windows::core::w;
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::System::DataExchange::COPYDATASTRUCT;
+use windows::Win32::UI::WindowsAndMessaging::{
+    DestroyWindow, GetCursorPos, PostQuitMessage, RegisterWindowMessageW, WM_COPYDATA, WM_DESTROY,
+};
+
+use super::language;
+use super::message::{ClickPoint, Message};
+use super::router::{LogHost, Router};
+use crate::config::{ConfigBundle, Locale};
+use crate::launch::launch_all;
+use crate::model::{GroupStore, Settings};
+use crate::paths::DataPaths;
+use crate::tray::{self, TrayAction, TrayEvent, TrayManager, WM_TRAY};
+
+const TASKBAR_CREATED: windows::core::PCWSTR = w!("TaskbarCreated");
+
+pub struct ResidentApp {
+    pub cfg: ConfigBundle,
+    #[allow(dead_code)] // read by the popup and editor hosts (Q4, Q5)
+    pub paths: DataPaths,
+    pub settings: Settings,
+    pub store: GroupStore,
+    pub router: Router<LogHost, LogHost, LogHost>,
+    tray: Option<TrayManager>,
+    taskbar_created: u32,
+}
+
+impl ResidentApp {
+    pub fn new(cfg: ConfigBundle, paths: DataPaths, settings: Settings, store: GroupStore) -> Self {
+        let router = Router::new(LogHost, LogHost, LogHost);
+        Self { cfg, paths, settings, store, router, tray: None, taskbar_created: 0 }
+    }
+
+    fn locale(&self) -> &Locale {
+        let code = language::resolve(&self.settings.language, &language::system_locale_name());
+        self.cfg.locales.pick(code)
+    }
+
+    /// Called once the window exists: create the tray and register for `TaskbarCreated`.
+    pub fn attach(&mut self, hwnd: HWND) {
+        // SAFETY: registers a system-wide message name.
+        self.taskbar_created = unsafe { RegisterWindowMessageW(TASKBAR_CREATED) };
+        self.tray = Some(TrayManager::new(hwnd, self.cfg.app.tray.clone()));
+        self.sync_tray();
+    }
+
+    /// Re-reads nothing: syncs tray icons with the current store and settings.
+    pub fn sync_tray(&mut self) {
+        let desired = tray::desired_entries(
+            &self.store,
+            self.settings.show_system_tray_icon,
+            &self.cfg.app.app.app_name,
+            &self.cfg.app.tray,
+        );
+        if let Some(manager) = self.tray.as_mut() {
+            manager.sync(&desired);
+        }
+    }
+
+    pub fn handle(&mut self, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
+        if msg == WM_COPYDATA {
+            return Some(self.on_copy_data(lparam));
+        }
+        if msg == WM_TRAY {
+            self.on_tray(hwnd, wparam.0 as u32, lparam.0);
+            return Some(LRESULT(0));
+        }
+        if self.taskbar_created != 0 && msg == self.taskbar_created {
+            if let Some(manager) = self.tray.as_mut() {
+                manager.re_add_all();
+            }
+            return Some(LRESULT(0));
+        }
+        if msg == WM_DESTROY {
+            self.tray = None;
+            // SAFETY: ends this thread's message loop.
+            unsafe { PostQuitMessage(0) };
+            return Some(LRESULT(0));
+        }
+        None
+    }
+
+    fn on_copy_data(&mut self, lparam: LPARAM) -> LRESULT {
+        // SAFETY: WM_COPYDATA guarantees lparam points to a COPYDATASTRUCT for the call's duration.
+        let cds = unsafe { &*(lparam.0 as *const COPYDATASTRUCT) };
+        if cds.dwData != self.cfg.app.ipc.copydata_id || cds.lpData.is_null() {
+            return LRESULT(0);
+        }
+        let units = cds.cbData as usize / std::mem::size_of::<u16>();
+        // SAFETY: the sender supplied `cbData` bytes of UTF-16 at `lpData`.
+        let wide = unsafe { std::slice::from_raw_parts(cds.lpData as *const u16, units) };
+        let text = String::from_utf16_lossy(wide);
+        match Message::decode(&text, &self.cfg.app.ipc) {
+            Some(message) => {
+                self.router.dispatch(&message);
+                LRESULT(1)
+            }
+            None => LRESULT(0),
+        }
+    }
+
+    fn on_tray(&mut self, hwnd: HWND, uid: u32, lparam: isize) {
+        let Some(event) = TrayEvent::from_lparam(lparam) else { return };
+        let is_main = self.tray.as_ref().is_some_and(|t| t.is_main(uid));
+        let group_id = tray::group_id_for_uid(uid, &self.cfg.app.tray).filter(|_| !is_main);
+        match (event, is_main, group_id) {
+            (TrayEvent::DoubleClick, true, _) => self.router.dispatch(&Message::ShowMain),
+            (TrayEvent::Menu, true, _) => self.run_menu(hwnd, None),
+            (TrayEvent::Click, false, Some(id)) => self.open_group_popup(&id),
+            (TrayEvent::Menu, false, Some(id)) => self.run_menu(hwnd, Some(id)),
+            _ => {}
+        }
+    }
+
+    fn open_group_popup(&mut self, id: &str) {
+        let Some(group) = self.store.groups.get(id) else { return };
+        let mut pt = POINT::default();
+        // SAFETY: plain cursor query.
+        unsafe {
+            let _ = GetCursorPos(&mut pt);
+        }
+        let message = Message::Popup { group: group.group_name.clone(), at: ClickPoint { x: pt.x, y: pt.y } };
+        self.router.dispatch(&message);
+    }
+
+    fn run_menu(&mut self, hwnd: HWND, group_id: Option<String>) {
+        let items = match group_id {
+            Some(_) => tray::group_items(self.locale()),
+            None => tray::main_items(self.locale()),
+        };
+        let Some(command) = tray::track(hwnd, &items) else { return };
+        match tray::action_for(command, group_id.as_deref()) {
+            Some(TrayAction::ShowMain) => self.router.dispatch(&Message::ShowMain),
+            Some(TrayAction::EditGroup(id)) => self.router.dispatch(&Message::ShowEdit { id }),
+            Some(TrayAction::LaunchAll(id)) => self.launch_group(&id),
+            // SAFETY: destroying our own window triggers WM_DESTROY and the loop exit.
+            Some(TrayAction::Exit) => unsafe {
+                let _ = DestroyWindow(hwnd);
+            },
+            None => {}
+        }
+    }
+
+    fn launch_group(&self, id: &str) {
+        let Some(group) = self.store.groups.get(id).cloned() else { return };
+        let config = self.cfg.app.clone();
+        std::thread::spawn(move || {
+            launch_all(&config, &group);
+        });
+    }
+}
