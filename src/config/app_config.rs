@@ -10,6 +10,8 @@ pub struct AppMeta {
     pub autostart_arg: String,
     pub group_shortcut_suffix: String,
     pub group_shortcut_description: String,
+    pub group_app_id: String,
+    pub upstream_data_dir_name: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]

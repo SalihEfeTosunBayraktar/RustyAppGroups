@@ -7,6 +7,8 @@ registry_run_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 autostart_arg = "--silent"
 group_shortcut_suffix = "- AppGroup Shortcut"
 group_shortcut_description = "{name} - AppGroup Shortcut"
+group_app_id = "AppGroupRs.Group.{hash}"
+upstream_data_dir_name = "AppGroup"
 
 [paths]
 data_dir_name = "appgroup-rs"
