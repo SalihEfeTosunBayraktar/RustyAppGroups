@@ -1,6 +1,6 @@
 """Builds docs/screenshots/taskbar-popup.png and popup-open.gif from the offscreen popup renders.
 
-Synthetic mockup: neutral gradient wallpaper, a drawn Windows 11-style taskbar, the demo group button and
+Synthetic mockup: neutral gradient wallpaper, a Windows 11-style taskbar with SVG icons from assets/readme, the demo group button and
 the real popup render (tests/out/readme_popup_*.png from the ignored readme_render_tests).
 Run: cargo test readme_ -- --ignored; py scripts/readme_taskbar.py
 """
@@ -32,11 +32,15 @@ def rounded(size, radius):
     return m.resize(size, Image.LANCZOS)
 
 
-def start_icon(d, cx, cy, color):
-    for dx in (-1, 0):
-        for dy in (-1, 0):
-            x, y = cx + dx * 14 + (2 if dx == 0 else -1), cy + dy * 14 + (2 if dy == 0 else -1)
-            d.rectangle([x - 1 if dx == 0 else x - 12, y - 1 if dy == 0 else y - 12, x + 11 if dx == 0 else x, y + 11 if dy == 0 else y], fill=color)
+ICON_PX = 44                              # 22 dip icon at 2x
+ICONS = ROOT / "assets" / "readme"
+
+
+def svg_icon(name):
+    """Render an SVG at 4x and downscale with LANCZOS for crisp edges."""
+    import io, resvg_py
+    big = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_path=str(ICONS / f"{name}.svg"), width=ICON_PX * 4, height=ICON_PX * 4)))).convert("RGBA")
+    return big.resize((ICON_PX, ICON_PX), Image.LANCZOS)
 
 
 def taskbar(dark, group_icon):
@@ -44,18 +48,17 @@ def taskbar(dark, group_icon):
     bar = Image.new("RGBA", (W, BAR), (32, 32, 32, 235) if dark else (243, 243, 243, 235))
     d = ImageDraw.Draw(bar)
     d.line([(0, 0), (W, 0)], fill=(255, 255, 255, 30) if dark else (0, 0, 0, 25))
-    first = W // 2 - 2 * BTN - BTN // 2 + 0
-    cy, fg = BAR // 2, (255, 255, 255) if dark else (30, 30, 30)
-    start_icon(d, first + BTN // 2, cy, (76, 160, 255))
-    d.ellipse([first + BTN + 28, cy - 18, first + BTN + 52, cy + 6], outline=fg, width=3)
-    d.line([(first + BTN + 49, cy + 3), (first + BTN + 60, cy + 14)], fill=fg, width=3)
+    first = W // 2 - 3 * BTN
+    cy = BAR // 2
+    place = lambda img, i: bar.alpha_composite(img, (first + i * BTN + (BTN - ICON_PX) // 2, cy - ICON_PX // 2))
+    place(svg_icon("start"), 0)
+    place(svg_icon("search"), 1)
     gx = first + 2 * BTN
-    d.rounded_rectangle([gx + 4, 8, gx + BTN - 4, BAR - 8], 8, fill=(255, 255, 255, 28) if dark else (0, 0, 0, 22))
-    icon = group_icon.resize((44, 44), Image.LANCZOS)
-    bar.alpha_composite(icon, (gx + BTN // 2 - 22, cy - 22))
+    d.rounded_rectangle([gx + 4, 8, gx + BTN - 4, BAR - 8], 10, fill=(255, 255, 255, 28) if dark else (0, 0, 0, 22))
+    place(group_icon.resize((ICON_PX, ICON_PX), Image.LANCZOS), 2)
     d.rounded_rectangle([gx + BTN // 2 - 8, BAR - 11, gx + BTN // 2 + 8, BAR - 8], 2, fill=(76, 160, 255, 255))
-    d.rounded_rectangle([first + 3 * BTN + 24, cy - 18, first + 3 * BTN + 64, cy + 18], 8, fill=(255, 185, 60, 255))
-    d.ellipse([first + 4 * BTN + 24, cy - 18, first + 4 * BTN + 64, cy + 18], fill=(70, 190, 130, 255))
+    for i, n in enumerate(("folder", "globe", "mail"), 3):
+        place(svg_icon(n), i)
     return bar, gx + BTN // 2
 
 
