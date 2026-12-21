@@ -35,3 +35,6 @@ impl EditorHost for EditorWin {
 
 #[cfg(test)]
 mod host_tests;
+
+#[cfg(test)]
+mod mem_probe_tests;

@@ -24,7 +24,7 @@ const CYCLES: usize = 5;
 /// Allowed private-bytes drift across the later cycles (allocator and shell caches).
 const GROWTH_MB: f64 = 3.0;
 
-fn pump(for_: Duration) {
+pub(super) fn pump(for_: Duration) {
     let end = Instant::now() + for_;
     let mut msg = MSG::default();
     // SAFETY: Standard message pump on this thread.
@@ -40,7 +40,7 @@ fn pump(for_: Duration) {
 }
 
 /// (working set, private bytes) in MB.
-fn memory() -> (f64, f64) {
+pub(super) fn memory() -> (f64, f64) {
     let mut c = PROCESS_MEMORY_COUNTERS_EX::default();
     // SAFETY: The counters struct is sized for the EX variant.
     unsafe {
@@ -49,7 +49,7 @@ fn memory() -> (f64, f64) {
     (c.WorkingSetSize as f64 / MB, c.PrivateUsage as f64 / MB)
 }
 
-fn trimmed() -> (f64, f64) {
+pub(super) fn trimmed() -> (f64, f64) {
     // SAFETY: Pseudo handle of this process.
     unsafe {
         let _ = EmptyWorkingSet(GetCurrentProcess());
@@ -57,7 +57,7 @@ fn trimmed() -> (f64, f64) {
     memory()
 }
 
-fn seed(root: &Path) {
+pub(super) fn seed(root: &Path) {
     let cfg = ConfigBundle::load_embedded().unwrap();
     let ctx = OpsContext::isolated(data_paths(root), std::env::current_exe().unwrap(), " - Copy");
     let icons = IconService::new(cfg.app.icons.clone(), ctx.paths.clone()).unwrap();
