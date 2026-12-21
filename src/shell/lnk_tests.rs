@@ -1,5 +1,6 @@
-use super::com::ComGuard;
-use super::lnk::*;
+use crate::shell::com::ComGuard;
+use super::*;
+use crate::popup::items::subgroup_name;
 use std::path::Path;
 use windows::core::{Interface, PCWSTR};
 use windows::Win32::System::Com::{CoCreateInstance, IPersistFile, CLSCTX_INPROC_SERVER};
@@ -29,13 +30,13 @@ fn read_back_description_target_and_args() {
     write_test_lnk(&lnk, r"C:\Windows\notepad.exe", "Dev - AppGroup Shortcut");
     let info = read_lnk(&lnk).unwrap();
     assert!(info.target.to_lowercase().ends_with("notepad.exe"), "{}", info.target);
-    assert_eq!(info.arguments, "--flag");
-    assert!(is_group_shortcut(&info.description, "- AppGroup Shortcut"));
+    assert_eq!(info.args, "--flag");
+    assert_eq!(subgroup_name(&info.description, "- AppGroup Shortcut").as_deref(), Some("Dev"));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
 fn suffix_match_is_case_insensitive() {
-    assert!(is_group_shortcut("X - appgroup shortcut", "- AppGroup Shortcut"));
-    assert!(!is_group_shortcut("Notepad", "- AppGroup Shortcut"));
+    assert_eq!(subgroup_name("X - appgroup shortcut", "- AppGroup Shortcut").as_deref(), Some("X"));
+    assert_eq!(subgroup_name("Notepad", "- AppGroup Shortcut"), None);
 }

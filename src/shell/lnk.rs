@@ -55,3 +55,7 @@ pub fn read_lnk(path: &Path) -> windows::core::Result<LnkInfo> {
         Ok(info)
     }
 }
+
+#[cfg(test)]
+#[path = "lnk_tests.rs"]
+mod lnk_tests;
