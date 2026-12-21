@@ -1,5 +1,7 @@
 //! State and message handling of the resident instance.
 
+use std::path::PathBuf;
+
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
@@ -58,6 +60,12 @@ impl ResidentApp {
         self.peek.attach(hwnd);
         self.peek.set_groups(&self.store);
         self.peek.set_enabled(self.settings.enable_taskbar_peek);
+        // Isolated test instances (IPC suffix set) never touch the user's taskbar pins
+        if std::env::var_os(&self.cfg.app.ipc.isolate_env).is_none() {
+            let v = &self.cfg.app.popup_view;
+            let groups = self.store.groups.values().map(|g| (g.group_name.clone(), PathBuf::from(&g.group_icon))).collect();
+            crate::popup::grayscale::repair_on_start(v.pinned_taskbar_dir.clone(), v.bw_icon_suffix.clone(), groups);
+        }
     }
 
     /// Re-reads nothing: syncs tray icons with the current store and settings.

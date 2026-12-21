@@ -109,6 +109,7 @@ impl PopupManager {
         let mut w = PopupWindow::new(hwnd, token, spec, lay, slots, self.shared.clone());
         (w.scale, w.theme_mode, w.theme, w.backdrop, w.content, w.menu) = (scale, theme_mode, theme, backdrop, content, menu);
         (w.accent_setting, w.reorder_allowed) = (self.settings.popup_accent_background, reorder);
+        w.preview_enabled = self.settings.enable_item_hover_preview;
         Some((Self::wrap(w), slide))
     }
 }

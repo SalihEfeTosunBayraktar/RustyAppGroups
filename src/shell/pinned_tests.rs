@@ -60,3 +60,42 @@ fn point_icon_notifies_only_the_changed_shortcut_and_skips_when_unchanged() {
     assert_eq!(std::fs::metadata(&lnk).unwrap().modified().unwrap(), written);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn grayscale_icon_and_own_exe_are_recognised() {
+    assert!(is_bw_icon(r"C:\g\Dev\Dev_grid_BW.ico", "_bw.ico"));
+    assert!(!is_bw_icon(r"C:\g\Dev\Dev_grid.ico", "_bw.ico"));
+    assert!(!is_bw_icon(r"C:\g\Dev\Dev_grid.ico", ""));
+    assert!(targets_exe(r"C:\x\target\release\RustyAppGroups.exe", "rustyappgroups.exe"));
+    assert!(!targets_exe(r"C:\Program Files\AppGroup\AppGroup.exe", "RustyAppGroups.exe"));
+}
+
+#[test]
+fn startup_repair_restores_only_our_grayscale_pins_and_renotifies_the_rest() {
+    use super::lnk_write::{group_lnk_spec, write_lnk};
+    let _com = ComGuard::new();
+    let dir = std::env::temp_dir().join(format!("appgroup-rs-repair-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (ours, foreign) = (Path::new(r"C:\x\RustyAppGroups.exe"), Path::new(r"C:\y\AppGroup.exe"));
+    let icon = |name: &str| dir.join(format!("{name}_grid.ico"));
+    let bw = |name: &str| dir.join(format!("{name}_grid_bw.ico"));
+    for name in ["Dev", "Web"] {
+        std::fs::write(icon(name), b"ico").unwrap();
+    }
+    write_lnk(&dir.join("Dev.lnk"), &group_lnk_spec("Dev", ours, &bw("Dev"))).unwrap();
+    write_lnk(&dir.join("Web.lnk"), &group_lnk_spec("Web", ours, &icon("Web"))).unwrap();
+    // AppGroup's own pin of a group with the same name, and a pin of ours for a group we no longer have
+    write_lnk(&dir.join("Dev (AppGroup).lnk"), &group_lnk_spec("Dev", foreign, &bw("Dev"))).unwrap();
+    write_lnk(&dir.join("Gone.lnk"), &group_lnk_spec("Gone", ours, &bw("Gone"))).unwrap();
+    let groups = vec![("Dev".to_string(), icon("Dev")), ("Web".to_string(), icon("Web"))];
+    let mut notified: Vec<String> = Vec::new();
+    let fixed = repair_pins(&dir, "rustyappgroups.exe", "_bw.ico", &groups, &mut |p| notified.push(p.file_name().unwrap().to_string_lossy().into_owned()));
+    let icon_of = |lnk: &str| super::lnk::read_lnk(&dir.join(lnk)).unwrap().icon_path.to_lowercase();
+    assert_eq!(fixed, 1);
+    assert_eq!(icon_of("Dev.lnk"), icon("Dev").to_string_lossy().to_lowercase());
+    assert_eq!(icon_of("Dev (AppGroup).lnk"), bw("Dev").to_string_lossy().to_lowercase(), "foreign pin untouched");
+    assert_eq!(icon_of("Gone.lnk"), bw("Gone").to_string_lossy().to_lowercase(), "unknown group untouched");
+    notified.sort();
+    assert_eq!(notified, vec!["Dev.lnk".to_string(), "Web.lnk".to_string()]);
+    std::fs::remove_dir_all(&dir).ok();
+}

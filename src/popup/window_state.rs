@@ -85,6 +85,8 @@ pub struct PopupWindow {
     pub drag: Option<Drag>,
     pub tracking_leave: bool,
     pub reorder_allowed: bool,
+    /// `EnableItemHoverPreview`: off arms no hover delay timer at all.
+    pub preview_enabled: bool,
     pub menu_open: bool,
     pub menu: MenuLabels,
     pub cancel: Arc<AtomicBool>,
@@ -99,7 +101,7 @@ impl PopupWindow {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
             theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None, fade_out: None,
-            hover: None, pressed: None, scroll: 0.0, drag: None, tracking_leave: false, reorder_allowed: false,
+            hover: None, pressed: None, scroll: 0.0, drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
     }

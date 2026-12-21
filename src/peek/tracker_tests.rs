@@ -63,3 +63,36 @@ fn cursor_jitter_at_the_button_edge_stays_on_the_button() {
     assert_eq!(t.group_at((99, 1031)).as_deref(), Some("Tools"), "1 px past the corner");
     assert_eq!(t.group_at((160, 1050)), None, "well past the edge is off the button");
 }
+
+#[test]
+fn turning_peek_off_ends_the_lookup_thread_and_never_starts_one() {
+    let view = ConfigBundle::load_embedded().unwrap().app.popup_view;
+    let (alive, ended) = std::sync::mpsc::channel::<()>();
+    // The lookup closure owns `alive`; it is dropped only when the worker thread returns
+    let worker = ProbeWorker::spawn(move || {
+        Some(move |_at: (i32, i32)| {
+            let _keep = &alive;
+            None
+        })
+    });
+    let mut t = PeekTracker::with_worker(&view, worker);
+    t.set_enabled(false);
+    let gone = ended.recv_timeout(Duration::from_secs(2));
+    assert_eq!(gone, Err(std::sync::mpsc::RecvTimeoutError::Disconnected), "worker thread still running");
+    assert!(!t.enabled() && !t.has_worker());
+    // While off, a poll does nothing at all: no taskbar classification, no new UI Automation thread
+    t.tick(&mut NoTarget);
+    assert!(!t.has_worker());
+}
+
+struct NoTarget;
+
+impl super::tracker::PeekTarget for NoTarget {
+    fn peek_status(&self) -> (bool, bool) {
+        (false, false)
+    }
+    fn peek(&mut self, _: &str, _: (i32, i32)) {
+        panic!("peek while disabled");
+    }
+    fn hide_peek(&mut self) {}
+}

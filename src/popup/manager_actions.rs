@@ -133,7 +133,8 @@ impl PopupManager {
         let Some(root) = self.chain.pop() else { return };
         self.guard.closing(Instant::now());
         if let Some((group, icon)) = self.gray.take() {
-            grayscale::restore(self.shared.cfg.app.popup_view.pinned_taskbar_dir.clone(), group, icon);
+            let v = &self.shared.cfg.app.popup_view;
+            grayscale::restore(v.pinned_taskbar_dir.clone(), group, icon, v.pin_renotify_ms);
         }
         match root.slide {
             Some((_, origin)) => self.slide_out(root, origin),

@@ -62,6 +62,41 @@ pub fn point_icon(lnk: &Path, icon: &Path, notify: &mut dyn FnMut(&Path)) -> win
     Ok(true)
 }
 
+/// Whether `icon_path` names a grayscale variant (`<stem><suffix>`, e.g. `Dev_grid_bw.ico`).
+pub fn is_bw_icon(icon_path: &str, suffix: &str) -> bool {
+    let name = Path::new(icon_path).file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    !suffix.is_empty() && name.ends_with(&suffix.to_lowercase())
+}
+
+/// Whether a shortcut's `target` is our executable (`exe_name`, file name only): AppGroup's own pins
+/// use the same quoted-name arguments and must be left alone.
+pub fn targets_exe(target: &str, exe_name: &str) -> bool {
+    Path::new(target).file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(exe_name))
+}
+
+/// Startup repair (Q31): every pinned shortcut of ours in `dir` whose group is in `groups`
+/// (name, colour icon) is pointed back at the colour icon when it still shows the grayscale one,
+/// otherwise reported once to `notify` so the taskbar re-reads it. Returns how many were rewritten.
+pub fn repair_pins(dir: &Path, exe_name: &str, suffix: &str, groups: &[(String, PathBuf)], notify: &mut dyn FnMut(&Path)) -> usize {
+    let mut fixed = 0;
+    for lnk in shortcuts_in(dir) {
+        let Ok(info) = read_lnk(&lnk) else { continue };
+        let Some((_, icon)) = groups.iter().find(|(name, _)| args_match(&info.args, name)) else { continue };
+        if !targets_exe(&info.target, exe_name) {
+            continue;
+        }
+        if is_bw_icon(&info.icon_path, suffix) && icon.is_file() {
+            match point_icon(&lnk, icon, notify) {
+                Ok(_) => fixed += 1,
+                Err(e) => eprintln!("repair pinned icon {}: {e}", lnk.display()),
+            }
+        } else {
+            notify(&lnk);
+        }
+    }
+    fixed
+}
+
 /// Asks the shell to re-read a single icon or shortcut file.
 pub fn refresh_item(path: &Path) {
     if path.as_os_str().is_empty() || !path.exists() {

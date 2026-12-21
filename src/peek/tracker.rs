@@ -56,9 +56,13 @@ impl PeekTracker {
         self.hwnd = hwnd;
     }
 
-    /// Starts (idle interval) or stops the poll timer.
+    /// Starts (idle interval) or stops the poll timer; off also ends the UI Automation thread.
     pub fn set_enabled(&mut self, on: bool) {
         (self.cached, self.probed_at) = (None, None);
+        if !on {
+            // Dropping the sender ends the worker's receive loop, so nothing idles while off
+            self.probe = None;
+        }
         self.logic = PeekLogic::new(self.cfg.hover_delay_ms, self.cfg.hide_grace_ms);
         self.arm(if on { self.cfg.idle_poll_ms } else { 0 });
     }
@@ -125,6 +129,11 @@ impl PeekTracker {
             worker.request(at);
         }
         self.cached.as_ref().filter(|_| inside).and_then(|b| self.groups.get(&b.aumid).cloned())
+    }
+
+    #[cfg(test)]
+    pub(super) fn has_worker(&self) -> bool {
+        self.probe.is_some()
     }
 
     #[cfg(test)]

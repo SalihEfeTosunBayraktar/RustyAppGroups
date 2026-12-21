@@ -33,6 +33,7 @@ pub struct PopupView {
     pub edit_icon_path: String,
     pub pinned_taskbar_dir: String,
     pub bw_icon_suffix: String,
+    pub pin_renotify_ms: u32,
     pub personalize_key: String,
     pub accent_key: String,
     pub accent_palette_value: String,

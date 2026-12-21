@@ -137,3 +137,31 @@ fn save_order_preserves_custom_icons_and_removes_stale_bw_icon() {
     assert!(pixel_at(&saved, 64, 192)[1] > 200);
     assert_eq!(pixel_at(&saved, 192, 192)[3], 0);
 }
+
+#[test]
+fn restore_points_back_at_colour_and_renotifies_unless_reopened() {
+    use crate::shell::com::ComGuard;
+    use crate::shell::lnk_write::{group_lnk_spec, write_lnk};
+    use std::sync::{Arc, Mutex};
+    let _com = ComGuard::new();
+    let dir = TempDir::new("gray-restore");
+    let (icon, bw) = (dir.path().join("Q31_grid.ico"), dir.path().join("Q31_grid_bw.ico"));
+    let lnk = dir.path().join("Q31.lnk");
+    write_lnk(&lnk, &group_lnk_spec("Q31Restore", Path::new(r"C:\x\RustyAppGroups.exe"), &bw)).unwrap();
+    let seen = Arc::new(Mutex::new(Vec::<PathBuf>::new()));
+    let log = seen.clone();
+    let notify = move |p: &Path| log.lock().unwrap().push(p.to_path_buf());
+    super::grayscale::restore_at(Some(dir.path().to_path_buf()), "Q31Restore".into(), icon.clone(), 30, notify).join().unwrap();
+    let info = crate::shell::lnk::read_lnk(&lnk).unwrap();
+    assert_eq!(info.icon_path.to_lowercase(), icon.to_string_lossy().to_lowercase());
+    // Once for the rewrite, once more after the delay (the taskbar may have dropped the first)
+    assert_eq!(*seen.lock().unwrap(), vec![lnk.clone(), lnk.clone()]);
+    // A newer open of the same group cancels the delayed report of the older close
+    seen.lock().unwrap().clear();
+    let log = seen.clone();
+    let late = super::grayscale::restore_at(Some(dir.path().to_path_buf()), "Q31Restore".into(), icon.clone(), 300, move |p: &Path| log.lock().unwrap().push(p.to_path_buf()));
+    std::thread::sleep(Duration::from_millis(100));
+    super::grayscale::restore_at(None, "Q31Restore".into(), icon, 0, |_: &Path| {}).join().unwrap();
+    late.join().unwrap();
+    assert!(seen.lock().unwrap().is_empty(), "unchanged shortcut, superseded renotify: {:?}", seen.lock().unwrap());
+}

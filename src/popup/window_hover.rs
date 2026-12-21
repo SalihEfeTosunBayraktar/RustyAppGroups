@@ -23,7 +23,7 @@ impl PopupWindow {
         // SAFETY: Timer on our own window.
         unsafe {
             let _ = KillTimer(self.hwnd, HOVER_TIMER);
-            if index.is_some() {
+            if index.is_some() && self.preview_enabled {
                 SetTimer(self.hwnd, HOVER_TIMER, self.shared.cfg.app.popup_view.preview.hover_delay_ms, None);
             }
         }
