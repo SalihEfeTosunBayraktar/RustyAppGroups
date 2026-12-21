@@ -10,7 +10,9 @@ use crate::config::{ConfigBundle, Locale};
 use crate::forms::window::{activate, open, FormParams};
 use crate::forms::window_proc::{dispatch, FormCell};
 use crate::editor::EditorScreen;
-use crate::forms::{Event, Screen};
+use crate::forms::{Event, ImportSource, Screen};
+use crate::import::ImportContext;
+use crate::import_dialog::ImportScreen;
 use crate::group_ops::{JumpTitles, OpsContext};
 use crate::import::appgroup::default_appgroup_dir;
 use crate::main_window::MainScreen;
@@ -117,8 +119,12 @@ impl WindowsHost {
         self.settings_window = self.open_screen(Box::new(screen), self.cfg.app.forms.settings_size);
     }
 
-    pub fn show_import(&mut self, source: crate::forms::ImportSource) {
-        eprintln!("import requested: {source:?}");
+    pub fn show_import(&mut self, source: ImportSource) {
+        let ctx = ImportContext { paths: self.paths.clone(), exe: Self::exe() };
+        let screen = ImportScreen::new(self.locale(), self.cfg.app.clone(), ctx, source);
+        if let Some(hwnd) = self.open_screen(Box::new(screen), self.cfg.app.forms.import_size) {
+            self.imports.push(hwnd);
+        }
     }
 
     /// Lets an open main window reload after changes made elsewhere.

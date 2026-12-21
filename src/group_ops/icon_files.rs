@@ -19,8 +19,9 @@ const GRID3_EDGE: u32 = 3;
 const GRID2_EDGE: u32 = 2;
 
 /// How the group icon is made.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum IconChoice {
+    #[default]
     None,
     /// A regular icon from an image, `.ico` or exe/lnk file.
     Image(PathBuf),

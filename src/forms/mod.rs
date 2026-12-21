@@ -1,6 +1,7 @@
 //! Shared toolkit of the main window, editor, settings and import dialogs: declarative nodes,
 //! layout, pointer/text interaction, Direct2D rendering and the Win32 window host.
 
+mod effects;
 pub mod frame;
 pub mod images;
 pub mod input;

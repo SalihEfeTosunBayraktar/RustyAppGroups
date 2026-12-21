@@ -1,0 +1,94 @@
+//! Screen effects: native menus and dialogs, drag-out, timers, requests, retitle, close.
+
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
+use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
+use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SetTimer, SetWindowTextW, WM_CLOSE};
+
+use super::screen::{Effect, Event};
+use super::window_proc::FormCell;
+use super::{native, ole, requests};
+
+fn anchor_point(hwnd: HWND, cell: &FormCell, anchor: u32) -> Option<(i32, i32)> {
+    let w = cell.try_borrow().ok()?;
+    let frame = w.frame();
+    let (area, node, index) = frame.find(anchor)?;
+    let rect = frame.section(area).boxes.get(node)?.controls.get(index)?.rect;
+    let (scale, dy) = (w.scale(), frame.offset(area, w.inter.scroll));
+    let mut pt = POINT { x: (rect.left * scale) as i32, y: ((rect.bottom + dy) * scale) as i32 };
+    // SAFETY: Our own window and a stack point.
+    unsafe {
+        let _ = ClientToScreen(hwnd, &mut pt);
+    }
+    Some((pt.x, pt.y))
+}
+
+/// Runs one effect; modal ones may produce a follow-up event.
+pub fn run_effect(hwnd: HWND, cell: &FormCell, effect: Effect) -> Option<Event> {
+    match effect {
+        Effect::Menu { .. } | Effect::OpenFiles { .. } | Effect::SaveFile { .. } | Effect::Confirm { .. } | Effect::Message { .. } | Effect::DragOut(_) => modal(hwnd, cell, effect),
+        other => {
+            simple(hwnd, cell, other);
+            None
+        }
+    }
+}
+
+fn modal(hwnd: HWND, cell: &FormCell, effect: Effect) -> Option<Event> {
+    match effect {
+        Effect::Menu { tag, anchor, items } => {
+            let at = anchor_point(hwnd, cell, anchor)?;
+            native::track_menu(hwnd, &items, at).map(|pick| Event::Menu { tag, pick })
+        }
+        Effect::OpenFiles { tag, filter, multi, folders } => {
+            let paths = native::open_files(hwnd, &filter, multi, folders);
+            (!paths.is_empty()).then_some(Event::Files { tag, paths })
+        }
+        Effect::SaveFile { tag, filter, name } => native::save_file(hwnd, &filter, &name).map(|path| Event::SaveTo { tag, path }),
+        Effect::Confirm { tag, title, body } => Some(Event::Confirm { tag, yes: native::confirm(hwnd, &title, &body) }),
+        Effect::Message { title, body } => {
+            native::message(hwnd, &title, &body);
+            None
+        }
+        Effect::DragOut(path) => {
+            // SAFETY: Ends our capture before the OLE modal loop takes the mouse.
+            unsafe {
+                let _ = ReleaseCapture();
+            }
+            ole::drag_out(&path);
+            None
+        }
+        _ => None,
+    }
+}
+
+fn simple(hwnd: HWND, cell: &FormCell, effect: Effect) {
+    match effect {
+        Effect::Timer { id, ms } => {
+            // SAFETY: Timer on our own window; WM_TIMER kills it again.
+            unsafe { SetTimer(hwnd, id as usize, ms, None) };
+        }
+        Effect::OpenPath(target) => {
+            native::open_path(&target);
+        }
+        Effect::Request(request) => {
+            requests::push(request);
+        }
+        Effect::Retitle => {
+            let Ok(title) = cell.try_borrow().map(|w| w.screen.title()) else { return };
+            let wide: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
+            // SAFETY: NUL-terminated title for our own window.
+            unsafe {
+                let _ = SetWindowTextW(hwnd, windows::core::PCWSTR(wide.as_ptr()));
+            }
+        }
+        Effect::Close => {
+            // Deferred: destroying now would free the state while it is still borrowed up the stack
+            // SAFETY: Posting to our own window.
+            unsafe {
+                let _ = PostMessageW(hwnd, WM_CLOSE, WPARAM(0), LPARAM(0));
+            }
+        }
+        _ => {}
+    }
+}

@@ -177,6 +177,7 @@ probe_env = "APPGROUP_RS_POPUP_PROBE"
 [editor]
 grid_edges = [2, 3]
 item_patterns = ["*.exe", "*.url", "*.lnk"]
+backup_patterns = ["*.agz"]
 image_patterns = ["*.ico", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.exe", "*.lnk"]
 sort_modes = [
     { value = "Manual", label = "editor.sort_manual" },
@@ -267,6 +268,10 @@ char_w = 7.4
 text_w = 260.0
 # Title column in front of a wide text box
 label_col_w = 150.0
+# Joins the parts of a card description
+desc_separator = " · "
+# Under the data dir: preview images extracted from archives while an import dialog is open
+preview_dir = ".import-preview"
 text_pad = 10.0
 check_size = 20.0
 note_h = 40.0

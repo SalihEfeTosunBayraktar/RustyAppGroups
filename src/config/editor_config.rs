@@ -18,6 +18,7 @@ pub struct EditorConfig {
     /// Icon kinds: regular file, then the grid edges.
     pub grid_edges: Vec<u32>,
     pub item_patterns: Vec<String>,
+    pub backup_patterns: Vec<String>,
     pub image_patterns: Vec<String>,
     pub app_themes: Vec<Choice>,
     pub popup_themes: Vec<Choice>,

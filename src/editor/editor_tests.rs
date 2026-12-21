@@ -116,7 +116,7 @@ fn enable_rules_follow_upstream() {
     let dir = TempDir::new("editor-rules");
     let mut e = editor(dir.path(), None);
     e.handle(Event::Dropped(files(1)));
-    assert_eq!(rules(e.group()).header, false, "one column: no header");
+    assert!(!rules(e.group()).header, "one column: no header");
     e.handle(Event::Dropped(files(3)));
     let r = rules(e.group());
     assert!(r.header && !r.header_position && !r.layout && !r.label_options && r.reorder);

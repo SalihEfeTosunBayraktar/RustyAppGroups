@@ -22,12 +22,6 @@ pub struct GroupDraft {
     pub icon: IconChoice,
 }
 
-impl Default for IconChoice {
-    fn default() -> Self {
-        Self::None
-    }
-}
-
 #[derive(Debug)]
 pub enum SaveError {
     Invalid(Invalid),

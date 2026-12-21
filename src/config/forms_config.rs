@@ -58,6 +58,8 @@ pub struct FormsConfig {
     pub char_w: f32,
     pub text_w: f32,
     pub label_col_w: f32,
+    pub desc_separator: String,
+    pub preview_dir: String,
     pub text_pad: f32,
     pub check_size: f32,
     pub note_h: f32,

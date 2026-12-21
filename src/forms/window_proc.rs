@@ -4,15 +4,16 @@
 use std::cell::RefCell;
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{BeginPaint, ClientToScreen, EndPaint, InvalidateRect, PAINTSTRUCT};
+use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, SetFocus, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::keys::on_key;
-use super::screen::{AppRequest, Effect, Event};
+use super::screen::{AppRequest, Event};
 use super::window_state::{FormWindow, WM_FORMS_DROP, WM_FORMS_IMAGE};
-use super::{native, ole, requests};
+use super::effects::run_effect;
+use super::{ole, requests};
 
 pub type FormCell = RefCell<FormWindow>;
 
@@ -39,77 +40,6 @@ pub fn dispatch(hwnd: HWND, cell: &FormCell, event: Event) {
         }
     }
     invalidate(hwnd);
-}
-
-fn anchor_point(hwnd: HWND, cell: &FormCell, anchor: u32) -> Option<(i32, i32)> {
-    let w = cell.try_borrow().ok()?;
-    let frame = w.frame();
-    let (area, node, index) = frame.find(anchor)?;
-    let rect = frame.section(area).boxes.get(node)?.controls.get(index)?.rect;
-    let (scale, dy) = (w.scale(), frame.offset(area, w.inter.scroll));
-    let mut pt = POINT { x: (rect.left * scale) as i32, y: ((rect.bottom + dy) * scale) as i32 };
-    // SAFETY: Our own window and a stack point.
-    unsafe {
-        let _ = ClientToScreen(hwnd, &mut pt);
-    }
-    Some((pt.x, pt.y))
-}
-
-fn run_effect(hwnd: HWND, cell: &FormCell, effect: Effect) -> Option<Event> {
-    match effect {
-        Effect::Menu { tag, anchor, items } => {
-            let at = anchor_point(hwnd, cell, anchor)?;
-            native::track_menu(hwnd, &items, at).map(|pick| Event::Menu { tag, pick })
-        }
-        Effect::OpenFiles { tag, filter, multi, folders } => {
-            let paths = native::open_files(hwnd, &filter, multi, folders);
-            (!paths.is_empty()).then_some(Event::Files { tag, paths })
-        }
-        Effect::SaveFile { tag, filter, name } => native::save_file(hwnd, &filter, &name).map(|path| Event::SaveTo { tag, path }),
-        Effect::Confirm { tag, title, body } => Some(Event::Confirm { tag, yes: native::confirm(hwnd, &title, &body) }),
-        Effect::Message { title, body } => {
-            native::message(hwnd, &title, &body);
-            None
-        }
-        Effect::DragOut(path) => {
-            // SAFETY: Ends our capture before the OLE modal loop takes the mouse.
-            unsafe {
-                let _ = ReleaseCapture();
-            }
-            ole::drag_out(&path);
-            None
-        }
-        Effect::Timer { id, ms } => {
-            // SAFETY: Timer on our own window; WM_TIMER kills it again.
-            unsafe { SetTimer(hwnd, id as usize, ms, None) };
-            None
-        }
-        Effect::OpenPath(target) => {
-            native::open_path(&target);
-            None
-        }
-        Effect::Request(request) => {
-            requests::push(request);
-            None
-        }
-        Effect::Retitle => {
-            let title = cell.try_borrow().ok()?.screen.title();
-            let wide: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
-            // SAFETY: NUL-terminated title for our own window.
-            unsafe {
-                let _ = SetWindowTextW(hwnd, windows::core::PCWSTR(wide.as_ptr()));
-            }
-            None
-        }
-        Effect::Close => {
-            // Deferred: destroying now would free the state while it is still borrowed up the stack
-            // SAFETY: Posting to our own window.
-            unsafe {
-                let _ = PostMessageW(hwnd, WM_CLOSE, WPARAM(0), LPARAM(0));
-            }
-            None
-        }
-    }
 }
 
 fn mouse(hwnd: HWND, cell: &FormCell, msg: u32, lparam: LPARAM) -> Option<Event> {
@@ -178,6 +108,23 @@ fn min_size(cell: &FormCell, lparam: LPARAM) {
     info.ptMinTrackSize = POINT { x: (min[0] * s) as i32, y: (min[1] * s) as i32 };
 }
 
+fn wheel(cell: &FormCell, wparam: WPARAM) {
+    if let Ok(mut w) = cell.try_borrow_mut() {
+        let notches = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32 / WHEEL_DELTA as f32;
+        let (frame, step) = (w.frame(), w.cfg.app.forms.scroll_step);
+        w.inter.wheel(&frame, notches, step);
+    }
+}
+
+/// One-shot timers: killed when they fire.
+fn timer(hwnd: HWND, wparam: WPARAM) -> Event {
+    // SAFETY: Our own window's timer.
+    unsafe {
+        let _ = KillTimer(hwnd, wparam.0);
+    }
+    Event::Timer(wparam.0 as u32)
+}
+
 fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     let mut event = None;
     match msg {
@@ -190,20 +137,9 @@ fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM)
             let mut w = cell.try_borrow_mut().ok()?;
             (w.tracking_leave, w.inter.hover) = (false, None);
         }
-        WM_MOUSEWHEEL => {
-            let mut w = cell.try_borrow_mut().ok()?;
-            let notches = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32 / WHEEL_DELTA as f32;
-            let (frame, step) = (w.frame(), w.cfg.app.forms.scroll_step);
-            w.inter.wheel(&frame, notches, step);
-        }
+        WM_MOUSEWHEEL => wheel(cell, wparam),
         WM_CHAR | WM_KEYDOWN => event = on_key(cell, msg, wparam),
-        WM_TIMER => {
-            // SAFETY: One-shot timers: killed when they fire.
-            unsafe {
-                let _ = KillTimer(hwnd, wparam.0);
-            }
-            event = Some(Event::Timer(wparam.0 as u32));
-        }
+        WM_TIMER => event = Some(timer(hwnd, wparam)),
         WM_FORMS_IMAGE => {
             if !cell.try_borrow_mut().ok()?.on_images() {
                 return Some(LRESULT(0));
@@ -231,6 +167,10 @@ fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM)
     Some(LRESULT(0))
 }
 
+/// Window procedure of form windows.
+///
+/// # Safety
+/// Called by the system for windows of the form class only; USERDATA holds the `FormCell`.
 pub unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut FormCell;
     if ptr.is_null() {

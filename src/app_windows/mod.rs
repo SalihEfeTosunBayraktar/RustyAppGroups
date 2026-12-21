@@ -32,3 +32,6 @@ impl EditorHost for EditorWin {
         }
     }
 }
+
+#[cfg(test)]
+mod host_tests;

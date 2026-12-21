@@ -9,7 +9,6 @@ use crate::group_ops::taskbar::force_update;
 use crate::model::Settings;
 use crate::AppError;
 
-const AGZ_PATTERN: &str = "*.agz";
 const LNK_EXT: &str = "lnk";
 
 impl MainScreen {
@@ -96,7 +95,7 @@ impl MainScreen {
     }
 
     fn agz_filter(&self) -> FileFilter {
-        FileFilter { label: self.t("main.agz_filter"), patterns: vec![AGZ_PATTERN.into()] }
+        FileFilter { label: self.t("main.agz_filter"), patterns: self.app.editor.backup_patterns.clone() }
     }
 
     fn on_more(&mut self, pick: usize) -> Vec<Effect> {
