@@ -44,6 +44,7 @@ impl ResidentApp {
             let _ = autostart::reconcile(&self.cfg.app.app, &exe, self.settings.run_at_startup);
         }
         self.router.popup.reset();
+        self.with_windows(|w| w.apply_theme());
     }
 
     /// Once the last form window is gone, hand its pages back to the OS.

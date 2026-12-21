@@ -3,12 +3,13 @@
 
 use std::path::PathBuf;
 
-use windows::Win32::Foundation::HWND;
-use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, IsWindow, GWLP_USERDATA};
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, IsWindow, PostMessageW, GWLP_USERDATA};
 
 use crate::config::{ConfigBundle, Locale};
 use crate::forms::window::{activate, open, FormParams};
 use crate::forms::window_proc::{dispatch, FormCell};
+use crate::forms::window_state::WM_FORMS_THEME;
 use crate::editor::EditorScreen;
 use crate::forms::{Event, ImportSource, Screen};
 use crate::import::ImportContext;
@@ -134,6 +135,19 @@ impl WindowsHost {
             let cell = unsafe { (GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const FormCell).as_ref() };
             if let Some(cell) = cell {
                 dispatch(hwnd, cell, Event::DataChanged);
+            }
+        }
+    }
+
+    /// Recolours every open form window after the app theme changed.
+    pub fn apply_theme(&mut self) {
+        let dark = WPARAM(usize::from(self.dark()));
+        self.any_open();
+        let open = self.main.iter().chain(self.settings_window.iter()).chain(self.imports.iter()).chain(self.editors.iter().map(|(_, h)| h));
+        for hwnd in open {
+            // SAFETY: Posting to our own live form windows.
+            unsafe {
+                let _ = PostMessageW(*hwnd, WM_FORMS_THEME, dark, LPARAM(0));
             }
         }
     }

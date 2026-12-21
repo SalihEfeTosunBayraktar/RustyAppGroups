@@ -11,7 +11,8 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::keys::on_key;
 use super::screen::{AppRequest, Event};
-use super::window_state::{FormWindow, WM_FORMS_DROP, WM_FORMS_IMAGE};
+use super::window::set_dark;
+use super::window_state::{FormWindow, WM_FORMS_DROP, WM_FORMS_IMAGE, WM_FORMS_THEME};
 use super::effects::run_effect;
 use super::{ole, requests};
 
@@ -148,6 +149,11 @@ fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM)
         WM_FORMS_DROP => {
             let items: Vec<_> = cell.try_borrow().ok()?.drops.as_ref().map(|rx| rx.try_iter().flatten().collect()).unwrap_or_default();
             event = (!items.is_empty()).then_some(Event::Dropped(items));
+        }
+        WM_FORMS_THEME => {
+            let dark = wparam.0 != 0;
+            cell.try_borrow_mut().ok()?.dark = dark;
+            set_dark(hwnd, dark);
         }
         WM_DPICHANGED => on_dpi(hwnd, cell, lparam),
         WM_CLOSE => {

@@ -29,6 +29,8 @@ use crate::ui_common::dpi::BASE_DPI;
 /// Posted when background icons arrived; posted when a drop delivered items.
 pub const WM_FORMS_IMAGE: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 0x61;
 pub const WM_FORMS_DROP: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 0x62;
+/// Posted when the app theme changed; `wparam` is 1 for dark.
+pub const WM_FORMS_THEME: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 0x63;
 
 pub struct FormWindow {
     pub hwnd: HWND,

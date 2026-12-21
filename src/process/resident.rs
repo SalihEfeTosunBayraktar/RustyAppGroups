@@ -22,6 +22,7 @@ pub fn run_resident(_guard: InstanceGuard, first: Option<Message>) -> Result<(),
     if let Ok(exe) = std::env::current_exe() {
         let _ = autostart::reconcile(&cfg.app.app, &exe, settings.run_at_startup);
     }
+    crate::group_ops::prune::prune_start_shortcuts(&paths, &store);
     let ipc = cfg.app.ipc.clone();
     let hwnd = window::create(&ipc.window_class, Box::new(ResidentApp::new(cfg, paths, settings, store)))?;
     if let Some(message) = first {

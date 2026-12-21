@@ -133,3 +133,20 @@ fn apps_folder_items_become_start_app_shortcuts() {
     assert_eq!(got, vec![lnk.to_string_lossy().into_owned(), NOTEPAD.to_string()]);
     assert_eq!(safe_file_name(" .. "), "_");
 }
+
+#[test]
+fn prune_removes_only_unreferenced_start_shortcuts() {
+    let dir = TempDir::new("prune");
+    let c = ctx(dir.path());
+    let mut store = GroupStore::default();
+    let start = c.paths.start_shortcuts_dir();
+    std::fs::create_dir_all(&start).unwrap();
+    let keep = touch(&start, "Keep.lnk");
+    let drop = touch(&start, "Drop.lnk");
+    let mut g = Group::named("G");
+    g.path.insert(keep.to_string_lossy().into_owned(), PathData::default());
+    store.add(g);
+    let removed = super::prune::prune_start_shortcuts(&c.paths, &store);
+    assert_eq!(removed, vec![drop.clone()]);
+    assert!(keep.exists() && !drop.exists());
+}

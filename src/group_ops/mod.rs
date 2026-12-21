@@ -4,6 +4,7 @@
 mod dirs;
 pub mod drop_items;
 pub mod icon_files;
+pub mod prune;
 pub mod save;
 pub mod store_ops;
 pub mod taskbar;
