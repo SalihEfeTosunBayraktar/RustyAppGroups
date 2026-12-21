@@ -83,7 +83,7 @@ fn archive_has_forward_slash_entries_and_verbatim_json() {
     let work = TempDir::new("zip-work");
     let file = export_to(&work, &src);
     let mut zip = zip::ZipArchive::new(std::fs::File::open(&file).unwrap()).unwrap();
-    let names: Vec<String> = zip.file_names().map(str::to_string).collect();
+    let names: Vec<String> = zip.file_names().map(|n| n.unwrap().into_owned()).collect();
     assert!(names.iter().all(|n| !n.contains('\\')), "{names:?}");
     assert!(names.contains(&"appgroups.json".to_string()));
     assert!(names.contains(&"Groups/Launcher's/Launcher's/Launcher's_grid.ico".to_string()));

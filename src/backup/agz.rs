@@ -51,7 +51,8 @@ impl Backup {
 fn read_json(file: &Path) -> Result<(Backup, GroupStore), AppError> {
     let handle = File::open(file).map_err(|e| storage_err(&format!("open {}", file.display()), e))?;
     let mut archive = ZipArchive::new(handle).map_err(|e| storage_err("not a valid .agz", e))?;
-    let entries: Vec<String> = archive.file_names().map(str::to_string).collect();
+    // An entry with an undecodable name is skipped instead of failing the whole backup
+    let entries: Vec<String> = archive.file_names().filter_map(Result::ok).map(|n| n.into_owned()).collect();
     let wanted = embedded_app().paths.groups_file.to_lowercase();
     let json = entries
         .iter()
