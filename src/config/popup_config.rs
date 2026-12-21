@@ -38,6 +38,7 @@ pub struct PopupView {
     pub accent_palette_value: String,
     pub accent_palette_index: usize,
     pub icon_memory_cache_max: usize,
+    pub software_render: bool,
     pub probe_env: String,
 }
 

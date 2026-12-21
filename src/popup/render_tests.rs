@@ -27,6 +27,8 @@ const EXES: [&str; 8] = [
     r"C:\Windows\System32\charmap.exe",
     r"C:\Windows\System32\mmc.exe",
 ];
+/// The last slot is left without an icon on purpose: it shows the loading placeholder.
+const LOADING_SLOTS: usize = 1;
 const ACCENT: RgbaColor = RgbaColor { r: 0.0, g: 0.2, b: 0.45, a: 1.0 };
 
 #[derive(Clone, Copy)]
@@ -66,7 +68,7 @@ fn render_case(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, c
     let reveal = vec![1.0; case.spec.items];
     offscreen::render(w as u32, h as u32, 96.0 * case.scale, |rt| {
         let mut cache = DrawCache::new(rt, dw, theme, &app.popup_view, &case.spec).unwrap();
-        icons.iter().enumerate().take(case.spec.items.saturating_sub(1)).for_each(|(i, b)| cache.set_icon(rt, i, b));
+        icons.iter().enumerate().take(case.spec.items.saturating_sub(LOADING_SLOTS)).for_each(|(i, b)| cache.set_icon(rt, i, b));
         let scene = Scene {
             layout: &l,
             title: &case.spec.title,
@@ -100,6 +102,9 @@ fn cases() -> Vec<Case> {
         c("popup_accent", spec(7, 3, Some(HeaderPos::Top), false, NO), 1.0, Variant::Accent),
         c("popup_dpi125", spec(7, 3, Some(HeaderPos::Top), true, Bottom), 1.25, Variant::Dark),
         c("popup_dpi150", spec(7, 3, Some(HeaderPos::Top), true, Bottom), 1.5, Variant::Light),
+        c("popup_header_bottom_card", spec(7, 3, Some(HeaderPos::Bottom), true, Bottom), 1.0, Variant::Dark),
+        c("popup_labels_right_header", spec(5, 1, Some(HeaderPos::Top), true, Right), 1.0, Variant::Light),
+        c("popup_accent_labels", spec(7, 3, Some(HeaderPos::Bottom), false, Bottom), 1.25, Variant::Accent),
         c("popup_one_column", spec(3, 1, Some(HeaderPos::Top), false, NO), 1.0, Variant::Dark),
     ]
 }

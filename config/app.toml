@@ -161,5 +161,8 @@ accent_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent"
 accent_palette_value = "AccentPalette"
 accent_palette_index = 5
 icon_memory_cache_max = 512
+# Software Direct2D target: a popup-sized frame renders in ~5 ms on the CPU and avoids loading the
+# GPU driver into the resident (measured 2026-12-21: 39 MB vs 63 MB working set after 20 opens).
+software_render = true
 # Probe mode (value = auto-close delay in ms): invisible, click-through, non-activating popup that logs timings to stderr.
 probe_env = "APPGROUP_RS_POPUP_PROBE"

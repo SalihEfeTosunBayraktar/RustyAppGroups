@@ -37,4 +37,6 @@ mod layout_tests;
 #[cfg(test)]
 mod placement_tests;
 #[cfg(test)]
+mod present_tests;
+#[cfg(test)]
 mod render_tests;
