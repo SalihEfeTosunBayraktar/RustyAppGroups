@@ -34,6 +34,11 @@
   IanDiv'in <a href="https://github.com/iandiv/AppGroup">AppGroup</a> uygulamasının yerel Rust yeniden yazımıdır. Ayrıntılar için <a href="NOTICE.md">NOTICE</a> dosyasına bakın.
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/popup-open.gif" alt="Açılır pencerenin görev çubuğu düğmesinden açılışı" width="480" /><br />
+  <sub>Açılır pencerenin görev çubuğu düğmesinden açılışı (illüstrasyon)</sub>
+</p>
+
 ---
 
 ## Ekran Görüntüleri
@@ -67,6 +72,22 @@
     <td align="center" valign="top">
       <img src="docs/screenshots/settings-light.png" alt="Ayarlar (Açık)" width="320" /><br />
       <sub><strong>Ayarlar (Açık)</strong> &mdash; Tema, animasyonlar, tepsi, dil (EN / TR)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/taskbar-popup.png" alt="Görev çubuğu" width="360" /><br />
+      <sub><strong>Görev çubuğu</strong> &mdash; Windows 11 görev çubuğundaki sabitlenmiş grup düğmesi ve açık açılır penceresi (illüstrasyon)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/sections-shelves.png" alt="Bölümler: raflar" width="222" /><br />
+      <sub><strong>Bölümler: raflar</strong> &mdash; Adlandırılmış bölümler satır olarak üst üste</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/sections-columns.png" alt="Bölümler: sütunlar" width="222" /><br />
+      <sub><strong>Bölümler: sütunlar</strong> &mdash; Adlandırılmış bölümler yan yana</sub>
     </td>
   </tr>
 </table>

@@ -34,6 +34,11 @@
   A native Rust rewrite of <a href="https://github.com/iandiv/AppGroup">AppGroup</a> by IanDiv. See <a href="NOTICE.md">NOTICE</a>.
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/popup-open.gif" alt="The popup sliding up from the taskbar button" width="480" /><br />
+  <sub>The popup opening from its taskbar button (illustration)</sub>
+</p>
+
 ---
 
 ## Screenshots
@@ -67,6 +72,22 @@
     <td align="center" valign="top">
       <img src="docs/screenshots/settings-light.png" alt="Settings (Light)" width="320" /><br />
       <sub><strong>Settings (Light)</strong> &mdash; Theme, animations, tray, language (EN / TR)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/taskbar-popup.png" alt="Taskbar" width="360" /><br />
+      <sub><strong>Taskbar</strong> &mdash; Pinned group button on the Windows 11 taskbar and its open popup (illustration)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/sections-shelves.png" alt="Sections: shelves" width="222" /><br />
+      <sub><strong>Sections: shelves</strong> &mdash; Named sections stacked as rows</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/sections-columns.png" alt="Sections: columns" width="222" /><br />
+      <sub><strong>Sections: columns</strong> &mdash; Named sections side by side</sub>
     </td>
   </tr>
 </table>

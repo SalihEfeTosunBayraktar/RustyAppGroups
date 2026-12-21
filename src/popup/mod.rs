@@ -47,6 +47,8 @@ mod placement_tests;
 #[cfg(test)]
 mod present_tests;
 #[cfg(test)]
+mod readme_render_tests;
+#[cfg(test)]
 mod render_tests;
 #[cfg(test)]
 mod sections_tests;
