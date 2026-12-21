@@ -35,8 +35,21 @@ fn utf16_z(bytes: &[u8]) -> String {
     String::from_utf16_lossy(&units)
 }
 
+/// Fixed English names for the demo exes, so screenshots do not depend on the OS locale.
+#[cfg(test)]
+fn demo_name(path: &str) -> Option<&'static str> {
+    let stem = std::path::Path::new(path).file_stem()?.to_string_lossy().to_lowercase();
+    ["notepad:Notepad", "explorer:Explorer", "cmd:Terminal", "regedit:Registry", "taskmgr:Tasks", "control:Control", "charmap:Char Map", "mmc:Console"]
+        .iter()
+        .find_map(|entry| entry.split_once(':').filter(|(k, _)| *k == stem).map(|(_, v)| v))
+}
+
 /// The exe's FileDescription, or `None` when it has no version resource.
 pub fn file_description(path: &str) -> Option<String> {
+    #[cfg(test)]
+    if let Some(name) = demo_name(path) {
+        return Some(name.to_string());
+    }
     let path_w = wide(path);
     // SAFETY: NUL-terminated path; the buffer is sized by GetFileVersionInfoSizeW.
     let block = unsafe {
