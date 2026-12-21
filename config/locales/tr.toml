@@ -170,3 +170,14 @@ missing = "eksik yol: {n}"
 nothing = "İçe aktarılacak bir şey yok."
 failed = "İçe aktarma başarısız: {error}"
 rejected = "Atlandı: {names}"
+
+[cli]
+help = """
+Kullanım: RustyAppGroups.exe [seçenek]
+
+  (boş)                          Ana pencereyi aç
+  "<Grup>"                       O grubun açılır penceresini aç
+  {launch_all} {group_name}"<Grup>"  Gruptaki bütün uygulamaları başlat
+  {silent}                       Pencere açmadan arka planda başlat
+  {help_flag}                         Bu yardımı göster
+  {version_flag}                      Sürümü göster"""

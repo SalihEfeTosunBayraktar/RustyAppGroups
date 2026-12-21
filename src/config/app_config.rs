@@ -153,6 +153,8 @@ pub struct CliConfig {
     pub edit_command: String,
     pub launch_all_command: String,
     pub silent_flag: String,
+    pub help_flag: String,
+    pub version_flag: String,
     pub id_option: String,
     pub group_name_option: String,
     pub group_id_option: String,

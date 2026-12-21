@@ -130,6 +130,8 @@ watch_ms = 1000
 edit_command = "EditGroupWindow"
 launch_all_command = "LaunchAll"
 silent_flag = "--silent"
+help_flag = "--help"
+version_flag = "--version"
 id_option = "--id="
 group_name_option = "--groupName="
 group_id_option = "--groupId="

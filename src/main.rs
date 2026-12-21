@@ -52,6 +52,13 @@ fn main() {
     appgroup_rs::trace::mark_process_start("helper.created");
     appgroup_rs::trace::mark("helper.main");
     let command = process::cli::parse(std::env::args().skip(1), &app.cli);
+    if matches!(command, Command::Help | Command::Version) {
+        match ConfigBundle::load_embedded() {
+            Ok(cfg) => drop(process::info::print(&command, &cfg.app, &cfg.locales)),
+            Err(err) => eprintln!("{err}"),
+        }
+        return;
+    }
     if matches!(command, Command::LaunchAllByName(_) | Command::LaunchAllById(_)) {
         if let Err(err) = run_launch_all(&command) {
             eprintln!("{err}");

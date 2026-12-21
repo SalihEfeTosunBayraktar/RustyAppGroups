@@ -170,3 +170,14 @@ missing = "missing paths: {n}"
 nothing = "Nothing to import."
 failed = "Import failed: {error}"
 rejected = "Skipped: {names}"
+
+[cli]
+help = """
+Usage: RustyAppGroups.exe [option]
+
+  (none)                         Open the main window
+  "<Group>"                      Open that group's popup
+  {launch_all} {group_name}"<Group>"  Start every app in the group
+  {silent}                       Start in the background without a window
+  {help_flag}                         Show this help
+  {version_flag}                      Show the version"""

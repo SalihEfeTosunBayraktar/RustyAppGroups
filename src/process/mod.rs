@@ -2,6 +2,7 @@
 
 pub mod cli;
 pub mod helper;
+pub mod info;
 pub mod ipc;
 pub mod language;
 pub mod message;

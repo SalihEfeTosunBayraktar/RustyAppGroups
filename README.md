@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-4CC2FF?style=flat-square" alt="Release v0.1.1" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.2-4CC2FF?style=flat-square" alt="Release v0.1.2" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011-0067C0?style=flat-square" alt="Windows 11" />
   <img src="https://img.shields.io/badge/size-~2.5%20MB-2ea043?style=flat-square" alt="Size ~2.5 MB" />
   <img src="https://img.shields.io/badge/built%20with-Rust-dea584?style=flat-square" alt="Built with Rust" />
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest">
-    <img src="https://img.shields.io/badge/Download-RustyAppGroups.exe%20(v0.1.1)-0067C0?style=for-the-badge" alt="Download RustyAppGroups.exe (v0.1.1)" />
+    <img src="https://img.shields.io/badge/Download-RustyAppGroups.exe%20(v0.1.2)-0067C0?style=for-the-badge" alt="Download RustyAppGroups.exe (v0.1.2)" />
   </a>
 </p>
 
@@ -124,7 +124,7 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 1. Download **`RustyAppGroups.exe`** from the [Latest Release](https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest) and run it from any folder. No installer or runtime needed.
 2. Click **+** in the main window, name the group, add some apps and save.
 3. Drag the group icon from the main window to the taskbar (or open `%LOCALAPPDATA%\appgroup-rs\Groups\<Name>` and pin the shortcut). Click the pinned button to open the popup.
-4. Command line: `RustyAppGroups.exe "<Group>"` opens a popup, `RustyAppGroups.exe LaunchAll --groupName="<Group>"` starts every item, `--silent` starts the resident without a window (used by autostart).
+4. Command line: `RustyAppGroups.exe "<Group>"` opens a popup, `RustyAppGroups.exe LaunchAll --groupName="<Group>"` starts every item, `--silent` starts the resident without a window (used by autostart), `--help` and `--version` print and exit.
 
 Data lives in `%LOCALAPPDATA%\appgroup-rs` (`appgroups.json`, `settings.json`, `Groups\`, `Icons\`).
 

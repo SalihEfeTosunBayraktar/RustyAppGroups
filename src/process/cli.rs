@@ -9,6 +9,10 @@ pub enum Command {
     ShowMain,
     /// Autostart: stay resident without showing anything.
     Silent,
+    /// `--help`: print the usage and exit.
+    Help,
+    /// `--version`: print the version and exit.
+    Version,
     /// `"<GroupName>"`: open that group's popup.
     OpenGroup(String),
     /// `EditGroupWindow --id=N`.
@@ -31,6 +35,12 @@ where
     };
     if args.iter().any(|a| a.eq_ignore_ascii_case(&cli.silent_flag)) {
         return Command::Silent;
+    }
+    if first.eq_ignore_ascii_case(&cli.help_flag) {
+        return Command::Help;
+    }
+    if first.eq_ignore_ascii_case(&cli.version_flag) {
+        return Command::Version;
     }
     if first == &cli.edit_command {
         return option_value(&args, &cli.id_option).map_or(Command::ShowMain, Command::EditGroup);

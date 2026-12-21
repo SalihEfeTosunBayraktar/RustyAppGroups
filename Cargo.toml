@@ -1,6 +1,6 @@
 [package]
 name = "appgroup-rs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "RustyAppGroups: native Rust rewrite of AppGroup by IanDiv for lightweight Windows taskbar app groups"
 repository = "https://github.com/SalihEfeTosunBayraktar/RustyAppGroups"
@@ -45,6 +45,7 @@ features = [
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Com_Urlmon",
+    "Win32_System_Console",
     "Win32_System_DataExchange",
     "Win32_System_LibraryLoader",
     "Win32_System_Memory",

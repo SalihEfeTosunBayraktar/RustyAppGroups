@@ -22,6 +22,12 @@ fn silent_flag_wins() {
 }
 
 #[test]
+fn info_flags_are_recognised() {
+    assert_eq!(run(&["--help"]), Command::Help);
+    assert_eq!(run(&["--version"]), Command::Version);
+}
+
+#[test]
 fn edit_group_reads_id() {
     assert_eq!(run(&["EditGroupWindow", "--id=7"]), Command::EditGroup("7".into()));
     assert_eq!(run(&["EditGroupWindow"]), Command::ShowMain);
