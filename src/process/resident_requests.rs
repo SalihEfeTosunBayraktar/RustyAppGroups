@@ -34,6 +34,7 @@ impl ResidentApp {
             self.store = store;
         }
         self.sync_tray();
+        self.peek.set_groups(&self.store);
         self.with_windows(|w| w.notify_data_changed());
     }
 
@@ -44,6 +45,7 @@ impl ResidentApp {
             let _ = autostart::reconcile(&self.cfg.app.app, &exe, self.settings.run_at_startup);
         }
         self.router.popup.reset();
+        self.peek.set_enabled(self.settings.enable_taskbar_peek);
         self.with_windows(|w| w.apply_theme());
     }
 

@@ -26,6 +26,14 @@ default_fn!(d_accent, bool, popup_accent_background);
 default_fn!(d_launch_all, bool, enable_launch_all);
 default_fn!(d_language, String, language);
 
+fn d_hover_preview() -> bool {
+    embedded_app().popup_view.preview.default_enabled
+}
+
+fn d_peek() -> bool {
+    embedded_app().popup_view.peek.default_enabled
+}
+
 /// `settings.json` (PascalCase). Unknown keys are preserved.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
@@ -52,6 +60,12 @@ pub struct Settings {
     pub enable_launch_all: bool,
     #[serde(default = "d_language")]
     pub language: String,
+    /// Q21 window thumbnails when a popup item is hovered.
+    #[serde(default = "d_hover_preview")]
+    pub enable_item_hover_preview: bool,
+    /// Q27 peek of a group when its pinned taskbar button is hovered.
+    #[serde(default = "d_peek")]
+    pub enable_taskbar_peek: bool,
     #[serde(flatten)]
     pub extra: IndexMap<String, Value>,
 }

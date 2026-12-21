@@ -16,6 +16,7 @@ mod manager;
 mod manager_actions;
 mod manager_build;
 mod manager_open;
+mod manager_peek;
 mod manager_preview;
 pub mod menu;
 pub mod metrics;

@@ -46,6 +46,7 @@ impl PopupWindow {
             WM_MOUSEWHEEL => self.on_wheel(((wparam.0 >> 16) as u16 as i16) as f32),
             WM_KEYDOWN if wparam.0 == usize::from(VK_ESCAPE.0) => post(Action::Close),
             WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE => post(Action::Deactivated { token: self.token, other: lparam.0 }),
+            WM_ACTIVATE => post(Action::Activated { token: self.token }),
             WM_SETTINGCHANGE => self.on_setting(lparam),
             _ => return Handled::Default,
         }

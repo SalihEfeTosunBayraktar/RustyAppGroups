@@ -29,6 +29,8 @@ pub enum Action {
     Hover { token: u64, index: Option<usize> },
     /// A cell has been hovered for the preview delay.
     HoverDue { token: u64, index: usize },
+    /// The window was activated (a peek becomes a normal popup).
+    Activated { token: u64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

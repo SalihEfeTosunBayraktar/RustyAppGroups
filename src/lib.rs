@@ -15,6 +15,7 @@ pub mod backup;
 pub use error::AppError;
 pub mod ui_common;
 pub mod popup;
+pub mod peek;
 pub mod group_ops;
 pub mod running;
 pub mod forms;

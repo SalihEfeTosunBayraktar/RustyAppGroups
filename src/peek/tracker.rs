@@ -1,0 +1,128 @@
+//! Resident side of the taskbar peek: a cursor poll timer that only does real work over a taskbar.
+
+use std::collections::HashMap;
+use std::time::Instant;
+
+use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, KillTimer, SetTimer};
+
+use super::logic::{Command, PeekLogic, Seen};
+use super::taskbar::{contains, under_cursor, Button, ButtonProbe, Under};
+use crate::config::{PeekConfig, PopupView};
+use crate::model::GroupStore;
+use crate::shell::com::ComGuard;
+use crate::shell::lnk_write::group_app_id;
+
+/// Timer id on the resident window.
+pub const PEEK_TIMER: usize = 0x5045;
+
+/// What the tracker needs from the popup host.
+pub trait PeekTarget {
+    /// `(peek_open, normal_open)`.
+    fn peek_status(&self) -> (bool, bool);
+    fn peek(&mut self, group: &str, at: (i32, i32));
+    fn hide_peek(&mut self);
+}
+
+pub struct PeekTracker {
+    cfg: PeekConfig,
+    popup_classes: [String; 2],
+    logic: PeekLogic,
+    /// UI Automation, created the first time the cursor rests on a taskbar.
+    probe: Option<ButtonProbe>,
+    cached: Option<Button>,
+    /// Cursor point of the last UI Automation lookup (skipped while the cursor rests off any button).
+    probed_at: Option<(i32, i32)>,
+    /// Group AUMID (`AppGroupRs.Group.<hash>`) to group name.
+    groups: HashMap<String, String>,
+    hwnd: HWND,
+    interval: u32,
+    _com: Option<ComGuard>,
+}
+
+impl PeekTracker {
+    pub fn new(view: &PopupView) -> Self {
+        let cfg = view.peek.clone();
+        let logic = PeekLogic::new(cfg.hover_delay_ms, cfg.hide_grace_ms);
+        let popup_classes = [view.window_class.clone(), view.preview.window_class.clone()];
+        Self { cfg, popup_classes, logic, probe: None, cached: None, probed_at: None, groups: HashMap::new(), hwnd: HWND::default(), interval: 0, _com: None }
+    }
+
+    pub fn set_groups(&mut self, store: &GroupStore) {
+        self.groups = store.groups.values().map(|g| (group_app_id(&g.group_name), g.group_name.clone())).collect();
+    }
+
+    /// The window that owns the poll timer.
+    pub fn attach(&mut self, hwnd: HWND) {
+        self.hwnd = hwnd;
+    }
+
+    /// Starts (idle interval) or stops the poll timer.
+    pub fn set_enabled(&mut self, on: bool) {
+        (self.cached, self.probed_at) = (None, None);
+        self.logic = PeekLogic::new(self.cfg.hover_delay_ms, self.cfg.hide_grace_ms);
+        self.arm(if on { self.cfg.idle_poll_ms } else { 0 });
+    }
+
+    pub fn enabled(&self) -> bool {
+        self.interval != 0
+    }
+
+    fn arm(&mut self, ms: u32) {
+        if ms == self.interval {
+            return;
+        }
+        // SAFETY: Timer on the resident's own window.
+        unsafe {
+            if ms == 0 {
+                let _ = KillTimer(self.hwnd, PEEK_TIMER);
+            } else {
+                SetTimer(self.hwnd, PEEK_TIMER, ms, None);
+            }
+        }
+        self.interval = ms;
+    }
+
+    /// One poll: classify the window under the cursor, look up the button only over a taskbar.
+    pub fn tick(&mut self, target: &mut impl PeekTarget) {
+        if !self.enabled() {
+            return;
+        }
+        let mut pt = POINT::default();
+        // SAFETY: Plain cursor query.
+        if unsafe { GetCursorPos(&mut pt) }.is_err() {
+            return;
+        }
+        let at = (pt.x, pt.y);
+        let classes = [self.popup_classes[0].as_str(), self.popup_classes[1].as_str()];
+        let under = under_cursor(at, &self.cfg.taskbar_classes, &classes);
+        let group = if under == Under::Taskbar { self.group_at(at) } else { None };
+        let (peek_open, normal_open) = target.peek_status();
+        let seen = Seen { group, in_popup: under == Under::Popup, peek_open, normal_open };
+        match self.logic.step(&seen, Instant::now()) {
+            Some(Command::Show(name)) => target.peek(&name, at),
+            Some(Command::Hide) => target.hide_peek(),
+            None => {}
+        }
+        let fast = under == Under::Taskbar || self.logic.busy();
+        self.arm(if fast { self.cfg.active_poll_ms } else { self.cfg.idle_poll_ms });
+    }
+
+    /// The group of the pinned button under `at`; UI Automation runs once per button entered.
+    fn group_at(&mut self, at: (i32, i32)) -> Option<String> {
+        let inside = self.cached.as_ref().is_some_and(|b| contains(&b.rect, at));
+        if !inside && self.probed_at != Some(at) {
+            self.probed_at = Some(at);
+            self.ensure_probe();
+            self.cached = self.probe.as_ref().and_then(|p| p.button_at(at, &self.cfg));
+        }
+        self.cached.as_ref().and_then(|b| self.groups.get(&b.aumid).cloned())
+    }
+
+    fn ensure_probe(&mut self) {
+        if self.probe.is_none() {
+            self._com.get_or_insert_with(ComGuard::new);
+            self.probe = ButtonProbe::new().map_err(|e| eprintln!("peek uia: {e}")).ok();
+        }
+    }
+}

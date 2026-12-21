@@ -8,6 +8,7 @@ fn empty_object_yields_spec_defaults() {
     assert!(!s.use_grayscale_icon && !s.enable_launch_all);
     assert_eq!((s.app_theme.as_str(), s.popup_theme.as_str()), ("System", "WindowsMode"));
     assert_eq!(s.language, "System");
+    assert!(s.enable_item_hover_preview && s.enable_taskbar_peek);
 }
 
 #[test]
@@ -16,6 +17,8 @@ fn partial_file_keeps_given_values_and_defaults_rest() {
     assert!(!s.run_at_startup);
     assert_eq!(s.popup_theme, "Dark");
     assert!(s.show_system_tray_icon);
+    let off = Settings::from_json_str(r#"{"EnableTaskbarPeek":false}"#).unwrap();
+    assert!(!off.enable_taskbar_peek && off.enable_item_hover_preview);
 }
 
 #[test]

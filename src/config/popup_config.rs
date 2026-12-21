@@ -42,6 +42,7 @@ pub struct PopupView {
     pub probe_env: String,
     pub trace_env: String,
     pub preview: super::preview_config::PreviewConfig,
+    pub peek: super::peek_config::PeekConfig,
 }
 
 #[derive(Debug, Deserialize)]

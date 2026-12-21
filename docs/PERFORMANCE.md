@@ -87,3 +87,23 @@ Hypothesis check for the ~14 MB private that stays after the first form windows 
   plateaus instead of growing with repeated cycles (Q5: 20.6 to 23.6 MB over 5 cycles).
 - Not identified: which component keeps it (candidates: DirectWrite glyph and font caches in the shared factory,
   DLLs loaded by window creation). It is a fixed cost, well inside the 50 MB target, so no further work was done.
+
+## Taskbar peek idle cost (Q27)
+
+Measured 2026-12-21, release build (`CARGO_TARGET_DIR=target/q27`), hidden resident in a temp data dir with its own
+`APPGROUP_RS_IPC_SUFFIX`, tray off, 60 s per run, nothing shown and no input sent (the cursor was wherever the user
+had it: over the taskbar about 5% of the peek-on run, never in the peek-off run).
+
+| Resident idle, 60 s | CPU time | Working set | Private bytes | Threads |
+| --- | --- | --- | --- | --- |
+| `EnableTaskbarPeek` false (no timer) | 0 ms/min | 16.2 MB | 2.7 MB | 2 |
+| `EnableTaskbarPeek` true | 15.6 ms/min (about 0.03% of one core) | 21.1 MB | 4.0 MB | 11 |
+
+How it stays cheap: a `SetTimer` on the resident window polls `GetCursorPos` + `WindowFromPoint` + class name every
+150 ms (50 ms while the cursor is over a taskbar or a peek is pending/shown); this classify step measured a median
+34 us. UI Automation (`ElementFromPointBuildCache`, AutomationId `Appid: AppGroupRs.Group.<hash>`) runs only over a
+taskbar, once per button entered (cached by the button rectangle, skipped while the cursor rests off any button):
+median 8 ms, max 29 ms per lookup (cross-process to Explorer, release, 88 samples across the live taskbar). The UIA
+client is created on the first taskbar visit and stays: about 10 MB of working set (mostly shared
+UIAutomationCore pages; +1.3 MB private and the extra UIA threads in the table above). No low-level mouse hook.
+Live probe: `cargo test --release --lib live_taskbar_probe_cost -- --ignored --nocapture` (read-only, no cursor movement).

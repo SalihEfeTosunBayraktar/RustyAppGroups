@@ -190,6 +190,8 @@ trace_env = "APPGROUP_RS_TRACE"
 # Live previews of an item's open windows on hover (Q21); DIPs unless noted. Nothing runs until the delay passes.
 [popup_view.preview]
 window_class = "AppGroupRsPreview"
+# Default of the EnableItemHoverPreview setting
+default_enabled = true
 hover_delay_ms = 450
 hide_grace_ms = 250
 max_windows = 4
@@ -208,6 +210,25 @@ tooltip_max_width = 360.0
 tooltip_min_width = 120.0
 tooltip_line_gap = 2.0
 path_font_size = 11.0
+
+# Taskbar peek (Q27): hovering a pinned group button shows its popup without a click (no focus steal).
+[popup_view.peek]
+# Default of the EnableTaskbarPeek setting
+default_enabled = true
+# Cursor rest on the group button before the peek opens
+hover_delay_ms = 400
+# Time the peek stays after the cursor left both the button and the popup
+hide_grace_ms = 300
+# Cursor poll while it is away from the taskbar (cheap GetCursorPos + WindowFromPoint)
+idle_poll_ms = 150
+# Cursor poll while it is over a taskbar or a peek is shown
+active_poll_ms = 50
+taskbar_classes = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"]
+# UI Automation: taskbar buttons carry "Appid: <AUMID>" as AutomationId
+button_class = "Taskbar.TaskListButtonAutomationPeer"
+automation_id_prefix = "Appid: "
+# Parents walked up from the element under the cursor to reach the button
+max_parent_steps = 3
 
 # Main window, editor, settings and import dialogs (Windows 11 settings look). DIPs unless noted.
 [editor]

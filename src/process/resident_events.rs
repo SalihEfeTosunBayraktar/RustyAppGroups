@@ -4,7 +4,7 @@ use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::UI::WindowsAndMessaging::{
-    DestroyWindow, GetCursorPos, PostQuitMessage, RegisterWindowMessageW, WM_COPYDATA, WM_DESTROY,
+    DestroyWindow, GetCursorPos, PostQuitMessage, RegisterWindowMessageW, WM_COPYDATA, WM_DESTROY, WM_TIMER,
 };
 
 use super::language;
@@ -16,6 +16,7 @@ use crate::forms::requests::{self, WM_FORMS_REQUEST};
 use crate::launch::launch_all;
 use crate::model::{GroupStore, Settings};
 use crate::paths::DataPaths;
+use crate::peek::{PeekTracker, PEEK_TIMER};
 use crate::popup::{LazyPopupHost, PopupOutcome};
 use crate::tray::{self, TrayAction, TrayEvent, TrayManager, WM_TRAY};
 
@@ -28,6 +29,7 @@ pub struct ResidentApp {
     pub store: GroupStore,
     pub router: Router<LazyPopupHost, MainWin, EditorWin>,
     pub windows: SharedHost,
+    pub peek: PeekTracker,
     tray: Option<TrayManager>,
     taskbar_created: u32,
 }
@@ -36,7 +38,8 @@ impl ResidentApp {
     pub fn new(cfg: ConfigBundle, paths: DataPaths, settings: Settings, store: GroupStore) -> Self {
         let windows: SharedHost = std::rc::Rc::new(std::cell::RefCell::new(WindowsHost::new(cfg.clone(), paths.clone())));
         let router = Router::new(LazyPopupHost::new(cfg.clone(), paths.clone()), MainWin(windows.clone()), EditorWin(windows.clone()));
-        Self { cfg, paths, settings, store, router, windows, tray: None, taskbar_created: 0 }
+        let peek = PeekTracker::new(&cfg.app.popup_view);
+        Self { cfg, paths, settings, store, router, windows, peek, tray: None, taskbar_created: 0 }
     }
 
     fn locale(&self) -> &Locale {
@@ -52,6 +55,9 @@ impl ResidentApp {
         requests::set_controller(hwnd);
         self.tray = Some(TrayManager::new(hwnd, self.cfg.app.tray.clone()));
         self.sync_tray();
+        self.peek.attach(hwnd);
+        self.peek.set_groups(&self.store);
+        self.peek.set_enabled(self.settings.enable_taskbar_peek);
     }
 
     /// Re-reads nothing: syncs tray icons with the current store and settings.
@@ -75,6 +81,10 @@ impl ResidentApp {
             if let Some(PopupOutcome::Edit(id)) = outcome {
                 self.router.dispatch(&Message::ShowEdit { id });
             }
+            return Some(LRESULT(0));
+        }
+        if msg == WM_TIMER && wparam.0 == PEEK_TIMER {
+            self.peek.tick(&mut self.router.popup);
             return Some(LRESULT(0));
         }
         if msg == WM_FORMS_REQUEST {

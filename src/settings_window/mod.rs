@@ -22,3 +22,5 @@ const ID_LAUNCH_ALL: Id = 9;
 const ID_GRAYSCALE: Id = 10;
 const ID_UPSTREAM: Id = 11;
 const ID_NOTICE: Id = 12;
+const ID_HOVER_PREVIEW: Id = 13;
+const ID_TASKBAR_PEEK: Id = 14;

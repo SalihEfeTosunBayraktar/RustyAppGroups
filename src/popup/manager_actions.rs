@@ -32,6 +32,7 @@ impl PopupManager {
             Action::Reordered { token, order } => self.save_order(token, order),
             Action::Hover { index, .. } => self.on_hover(index),
             Action::HoverDue { token, index } => self.on_hover_due(token, index),
+            Action::Activated { token } => self.on_activated(token),
         }
         None
     }
@@ -126,6 +127,7 @@ impl PopupManager {
 
     /// Closes sub-popups at once and the root with a slide-out when it slid in.
     pub(super) fn close_chain(&mut self) {
+        self.peek = false;
         self.hide_preview();
         self.chain.drain(1..).for_each(Self::destroy);
         let Some(root) = self.chain.pop() else { return };

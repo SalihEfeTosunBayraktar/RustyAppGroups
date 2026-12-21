@@ -96,11 +96,12 @@ impl PopupManager {
         open.cell.borrow_mut().render();
         crate::trace::mark("pop.rendered");
         let probe = self.probe_ms.is_some();
+        let quiet = probe || self.peek;
         // SAFETY: Our own window, shown without holding any state borrow.
         unsafe {
-            let _ = ShowWindow(open.hwnd, if probe { SW_SHOWNOACTIVATE } else { SW_SHOW });
+            let _ = ShowWindow(open.hwnd, if quiet { SW_SHOWNOACTIVATE } else { SW_SHOW });
         }
-        if !probe {
+        if !quiet {
             activate(open.hwnd);
         }
         open.cell.borrow_mut().shown_at = Some(Instant::now());

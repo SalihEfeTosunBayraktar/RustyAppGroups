@@ -64,6 +64,8 @@ pub struct PopupManager {
     pub(super) request_at: Option<Instant>,
     /// Hover preview window, created on the first preview request.
     pub(super) preview: Option<super::preview::Preview>,
+    /// The open root popup is a taskbar peek (shown without activation).
+    pub(super) peek: bool,
     _com: ComGuard,
 }
 
@@ -76,7 +78,7 @@ impl PopupManager {
         Ok(Self {
             shared: Rc::new(Shared { cfg, d2d, dwrite }), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
             guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
-            settings, last_sub_open: Instant::now(), next_token: 1, gray: None, probe_ms, request_at: None, preview: None, _com: ComGuard::new(),
+            settings, last_sub_open: Instant::now(), next_token: 1, gray: None, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
         })
     }
 
@@ -147,6 +149,9 @@ impl PopupManager {
 
 impl PopupHost for PopupManager {
     fn show_popup(&mut self, group: &str, at: ClickPoint) {
+        if self.promote_peek(group) {
+            return;
+        }
         self.request_at = Some(Instant::now());
         self.request(group, at);
     }

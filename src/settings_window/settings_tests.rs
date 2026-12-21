@@ -63,3 +63,20 @@ fn screenshots_of_the_settings_window() {
         save_shot(&s, ShotSpec { name: &bottom, size: SIZE, dark, scale: 1.0, inter }, &store, &cfg);
     }
 }
+
+#[test]
+fn hover_preview_and_taskbar_peek_toggles_default_on_and_save() {
+    let dir = TempDir::new("settings-hover");
+    let mut s = screen(dir.path(), true);
+    assert!(s.settings().enable_item_hover_preview && s.settings().enable_taskbar_peek);
+    let titles: Vec<String> = s.body().iter().filter_map(|n| match n { crate::forms::Node::Card(c) => Some(c.title.clone()), _ => None }).collect();
+    assert!(titles.iter().any(|t| t == "Öğe üzerine gelince pencere küçük resimleri"));
+    assert!(titles.iter().any(|t| t == "Görev çubuğunda üzerine gelince grubu göster"));
+    let changed = vec![Effect::Request(AppRequest::SettingsChanged)];
+    assert_eq!(s.handle(Event::Activate { id: ID_HOVER_PREVIEW, option: 0 }), changed);
+    assert_eq!(s.handle(Event::Activate { id: ID_TASKBAR_PEEK, option: 0 }), changed);
+    let saved = Settings::load(&data_paths(dir.path()).settings_file()).unwrap();
+    assert!(!saved.enable_item_hover_preview && !saved.enable_taskbar_peek);
+    let text = std::fs::read_to_string(data_paths(dir.path()).settings_file()).unwrap();
+    assert!(text.contains("\"EnableItemHoverPreview\": false") && text.contains("\"EnableTaskbarPeek\": false"));
+}

@@ -54,6 +54,24 @@ impl LazyPopupHost {
     }
 }
 
+impl crate::peek::PeekTarget for LazyPopupHost {
+    fn peek_status(&self) -> (bool, bool) {
+        self.manager.as_ref().map_or((false, false), PopupManager::peek_status)
+    }
+
+    fn peek(&mut self, group: &str, at: (i32, i32)) {
+        if let Some(m) = self.manager() {
+            m.peek(group, at);
+        }
+    }
+
+    fn hide_peek(&mut self) {
+        if let Some(m) = self.manager.as_mut() {
+            m.hide_peek();
+        }
+    }
+}
+
 impl PopupHost for LazyPopupHost {
     fn show_popup(&mut self, group: &str, at: ClickPoint) {
         if let Some(m) = self.manager() {

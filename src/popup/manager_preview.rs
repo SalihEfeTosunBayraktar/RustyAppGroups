@@ -19,7 +19,8 @@ impl PopupManager {
     }
 
     pub(super) fn on_hover_due(&mut self, token: u64, index: usize) {
-        let req = self.preview_request(token, index).filter(|_| !self.menu_open());
+        let enabled = self.settings.enable_item_hover_preview;
+        let req = self.preview_request(token, index).filter(|_| enabled && !self.menu_open());
         let Some(req) = req else { return self.hide_preview() };
         if self.preview.is_none() {
             match Preview::new(self.shared.clone()) {

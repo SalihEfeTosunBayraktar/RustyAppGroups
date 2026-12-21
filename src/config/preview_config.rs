@@ -5,6 +5,8 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 pub struct PreviewConfig {
     pub window_class: String,
+    /// Default of the `EnableItemHoverPreview` setting.
+    pub default_enabled: bool,
     /// Hover time on an item before its windows are looked up and shown.
     pub hover_delay_ms: u32,
     /// Time the preview stays after the pointer left both the item and the preview.
