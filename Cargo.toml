@@ -1,6 +1,6 @@
 [package]
 name = "appgroup-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "RustyAppGroups: native Rust rewrite of AppGroup by IanDiv for lightweight Windows taskbar app groups"
 repository = "https://github.com/SalihEfeTosunBayraktar/RustyAppGroups"
