@@ -174,6 +174,43 @@ software_render = true
 probe_env = "APPGROUP_RS_POPUP_PROBE"
 
 # Main window, editor, settings and import dialogs (Windows 11 settings look). DIPs unless noted.
+[editor]
+grid_edges = [2, 3]
+item_patterns = ["*.exe", "*.url", "*.lnk"]
+image_patterns = ["*.ico", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.exe", "*.lnk"]
+sort_modes = [
+    { value = "Manual", label = "editor.sort_manual" },
+    { value = "Alphabetical", label = "editor.sort_alphabetical" },
+]
+layouts = [
+    { value = "Default", label = "editor.layout_default" },
+    { value = "Card", label = "editor.layout_card" },
+]
+header_positions = [
+    { value = "Top", label = "editor.position_top" },
+    { value = "Bottom", label = "editor.position_bottom" },
+]
+label_positions = [
+    { value = "Bottom", label = "editor.position_bottom" },
+    { value = "Right", label = "editor.position_right" },
+]
+app_themes = [
+    { value = "System", label = "settings.theme_system" },
+    { value = "Light", label = "settings.theme_light" },
+    { value = "Dark", label = "settings.theme_dark" },
+]
+popup_themes = [
+    { value = "WindowsMode", label = "settings.theme_windows_mode" },
+    { value = "Light", label = "settings.theme_light" },
+    { value = "Dark", label = "settings.theme_dark" },
+    { value = "AppMode", label = "settings.theme_app_mode" },
+]
+languages = [
+    { value = "System", label = "language.system" },
+    { value = "en", label = "language.en" },
+    { value = "tr", label = "language.tr" },
+]
+
 [forms]
 window_class = "AppGroupRsForm"
 # Software Direct2D target, as for the popup: keeps the GPU driver out of the resident process.
@@ -228,6 +265,8 @@ segment_pill_h = 3.0
 # Average glyph advance used to size text-bearing controls without measuring
 char_w = 7.4
 text_w = 260.0
+# Title column in front of a wide text box
+label_col_w = 150.0
 text_pad = 10.0
 check_size = 20.0
 note_h = 40.0

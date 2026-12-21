@@ -57,6 +57,7 @@ pub struct FormsConfig {
     pub segment_pill_h: f32,
     pub char_w: f32,
     pub text_w: f32,
+    pub label_col_w: f32,
     pub text_pad: f32,
     pub check_size: f32,
     pub note_h: f32,

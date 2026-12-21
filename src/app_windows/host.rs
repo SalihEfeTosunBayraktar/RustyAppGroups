@@ -9,6 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, IsWindow, GWLP_
 use crate::config::{ConfigBundle, Locale};
 use crate::forms::window::{activate, open, FormParams};
 use crate::forms::window_proc::{dispatch, FormCell};
+use crate::editor::EditorScreen;
 use crate::forms::{Event, Screen};
 use crate::group_ops::{JumpTitles, OpsContext};
 use crate::import::appgroup::default_appgroup_dir;
@@ -92,8 +93,19 @@ impl WindowsHost {
         self.main = self.open_screen(Box::new(screen), self.cfg.app.forms.main_size);
     }
 
+    /// One editor per group id (a new-group editor counts as `None`).
     pub fn show_editor(&mut self, group_id: Option<&str>) {
-        eprintln!("editor requested: {group_id:?}");
+        self.editors.retain(|(_, h)| alive(*h));
+        let key = group_id.map(str::to_string);
+        if let Some((_, hwnd)) = self.editors.iter().find(|(k, _)| *k == key) {
+            activate(*hwnd);
+            return;
+        }
+        let locale = self.locale();
+        let screen = EditorScreen::open(locale.clone(), self.cfg.app.clone(), self.ops(&locale), group_id);
+        if let Some(hwnd) = self.open_screen(Box::new(screen), self.cfg.app.forms.editor_size) {
+            self.editors.push((key, hwnd));
+        }
     }
 
     pub fn show_settings(&mut self) {

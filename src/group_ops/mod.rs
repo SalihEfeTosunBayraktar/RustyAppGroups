@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use crate::paths::DataPaths;
 
 pub use icon_files::IconChoice;
-pub use save::{save_group, GroupDraft, SaveOutcome};
+pub use save::{save_group, GroupDraft, SaveError, SaveOutcome};
 pub use validate::Invalid;
 
 /// Jump list task titles in the active language.

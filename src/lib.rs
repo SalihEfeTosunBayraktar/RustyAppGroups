@@ -18,3 +18,4 @@ pub mod group_ops;
 pub mod forms;
 pub mod main_window;
 pub mod app_windows;
+pub mod editor;

@@ -79,7 +79,10 @@ fn card_box(card: &Card, rect: RectF, cfg: &FormsConfig) -> NodeBox {
     let inner = rect.inset(cfg.card_pad, 0.0);
     let leading = card.leading.as_ref().map(|_| RectF::from_xywh(inner.left, rect.center_y() - cfg.leading_size * 0.5, cfg.leading_size, cfg.leading_size));
     let text_left = leading.map_or(inner.left, |l| l.right + cfg.leading_gap);
-    let (controls, controls_left) = place_controls(&card.controls, text_left, inner.right, rect.center_y(), cfg);
+    // A wide text box starts after a fixed label column, so titled fields line up.
+    let wide = card.controls.iter().any(|c| matches!(c, Control::Text { wide: true, .. }));
+    let fill_left = if wide && !card.title.is_empty() { text_left + cfg.label_col_w } else { text_left };
+    let (controls, controls_left) = place_controls(&card.controls, fill_left, inner.right, rect.center_y(), cfg);
     let text_right = if card.controls.is_empty() { inner.right } else { controls_left - cfg.control_gap * 2.0 };
     NodeBox { rect, leading, text: RectF::new(text_left, rect.top, text_right.max(text_left), rect.bottom), controls }
 }

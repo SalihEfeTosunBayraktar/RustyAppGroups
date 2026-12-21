@@ -177,6 +177,7 @@ pub struct AppConfig {
     pub cli: CliConfig,
     pub launch: LaunchConfig,
     pub forms: super::forms_config::FormsConfig,
+    pub editor: super::editor_config::EditorConfig,
 }
 
 impl AppConfig {
