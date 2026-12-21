@@ -17,6 +17,7 @@ use crate::main_window::MainScreen;
 use crate::model::Settings;
 use crate::paths::DataPaths;
 use crate::process::language;
+use crate::settings_window::SettingsScreen;
 use crate::shell::pinned::pinned_dir;
 use crate::ui_common::theme_registry::read_inputs;
 
@@ -109,7 +110,11 @@ impl WindowsHost {
     }
 
     pub fn show_settings(&mut self) {
-        eprintln!("settings requested");
+        if self.settings_window.is_some_and(activate) {
+            return;
+        }
+        let screen = SettingsScreen::new(self.locale(), self.cfg.app.clone(), self.paths.clone());
+        self.settings_window = self.open_screen(Box::new(screen), self.cfg.app.forms.settings_size);
     }
 
     pub fn show_import(&mut self, source: crate::forms::ImportSource) {

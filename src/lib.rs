@@ -19,3 +19,4 @@ pub mod forms;
 pub mod main_window;
 pub mod app_windows;
 pub mod editor;
+pub mod settings_window;
