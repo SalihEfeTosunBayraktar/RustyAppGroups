@@ -164,6 +164,7 @@ pub struct AppConfig {
     pub group_defaults: GroupDefaults,
     pub settings_defaults: SettingsDefaults,
     pub popup: PopupMetrics,
+    pub popup_view: super::popup_config::PopupView,
     pub position: PositionMetrics,
     pub animation: AnimationTimings,
     pub icons: IconConfig,

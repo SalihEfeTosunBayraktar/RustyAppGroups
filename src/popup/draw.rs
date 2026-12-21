@@ -1,0 +1,131 @@
+//! Draws one popup frame on any D2D render target (window or offscreen).
+
+use windows::Win32::Graphics::Direct2D::Common::D2D1_COLOR_F;
+use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR};
+
+use super::anim::ContentFrame;
+use super::draw_cache::DrawCache;
+use super::layout::{CellLayout, PopupLayout};
+use crate::config::{Palette, PopupPalette, PopupView, RgbaColor};
+use crate::ui_common::path_geometry::fill_icon;
+use crate::ui_common::{d2d, RectF};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Hit {
+    Cell(usize),
+    Edit,
+}
+
+/// Colors for the frame: theme palette, popup palette, accent tint, and whether DWM paints a backdrop.
+pub struct Look<'a> {
+    pub palette: &'a Palette,
+    pub popup: &'a PopupPalette,
+    pub accent_tint: Option<RgbaColor>,
+    pub backdrop: bool,
+}
+
+pub struct Scene<'a> {
+    pub layout: &'a PopupLayout,
+    pub title: &'a str,
+    /// Item titles in display order.
+    pub titles: &'a [String],
+    pub look: Look<'a>,
+    pub view: &'a PopupView,
+    pub hover: Option<Hit>,
+    pub pressed: Option<Hit>,
+    pub scroll: f32,
+    pub content: ContentFrame,
+    /// Per item reveal opacity of its icon (1 = fully shown).
+    pub reveal: &'a [f32],
+    pub scale: f32,
+}
+
+pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
+    // SAFETY: Called between BeginDraw/EndDraw.
+    unsafe {
+        rt.Clear(Some(&D2D1_COLOR_F::default()));
+    }
+    let full = RectF::new(0.0, 0.0, s.layout.width, s.layout.height);
+    if !s.look.backdrop {
+        fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
+    }
+    if let Some(tint) = s.look.accent_tint {
+        fill(rt, cache, full, tint, 1.0);
+    }
+    if let Some((card, line_y)) = s.layout.card {
+        fill(rt, cache, card, s.look.palette.card_fill, 1.0);
+        d2d::set_color(&cache.brush, s.look.palette.card_stroke, 1.0);
+        d2d::line(rt, (card.left, line_y + 0.5), (card.right, line_y + 0.5), s.view.card_border, &cache.brush);
+    }
+    draw_header(rt, cache, s);
+    draw_grid(rt, cache, s);
+}
+
+fn fill(rt: &ID2D1RenderTarget, cache: &DrawCache, r: RectF, c: RgbaColor, opacity: f32) {
+    d2d::set_color(&cache.brush, c, opacity);
+    d2d::fill_rect(rt, r, &cache.brush);
+}
+
+fn state_fill(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, hit: Hit, r: RectF, opacity: f32) {
+    let color = if s.pressed == Some(hit) {
+        s.look.palette.pressed
+    } else if s.hover == Some(hit) {
+        s.look.palette.hover
+    } else {
+        return;
+    };
+    d2d::set_color(&cache.brush, color, opacity);
+    d2d::fill_rounded(rt, r, s.view.hover_radius, &cache.brush);
+}
+
+fn draw_header(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
+    let Some(h) = &s.layout.header else { return };
+    state_fill(rt, cache, s, Hit::Edit, h.edit, 1.0);
+    d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
+    d2d::text(rt, s.title, &cache.header, h.text, &cache.brush);
+    fill_icon(rt, &cache.edit_glyph, s.view.edit_icon_view_box, h.glyph, &cache.brush);
+}
+
+fn draw_grid(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
+    let vp = s.layout.viewport;
+    // SAFETY: Clip pushed and popped within this function, between BeginDraw/EndDraw.
+    unsafe { rt.PushAxisAlignedClip(&d2d::rect(vp), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) };
+    let (dx, dy) = (s.content.dx, s.content.dy - s.scroll);
+    for (i, cell) in s.layout.cells.iter().enumerate() {
+        draw_cell(rt, cache, s, i, cell, (dx, dy));
+    }
+    // SAFETY: Matches the push above.
+    unsafe { rt.PopAxisAlignedClip() };
+}
+
+fn draw_cell(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, i: usize, cell: &CellLayout, (dx, dy): (f32, f32)) {
+    let alpha = s.content.opacity;
+    state_fill(rt, cache, s, Hit::Cell(i), cell.button.offset(dx, dy), alpha);
+    draw_icon(rt, cache, s, i, cell.icon.offset(dx, dy), alpha);
+    if let (Some(label), Some(fmt), Some(title)) = (cell.label, &cache.label, s.titles.get(i)) {
+        d2d::set_color(&cache.brush, s.look.palette.text_primary, alpha * s.view.label_opacity);
+        d2d::text(rt, title, fmt, label.offset(dx, dy), &cache.brush);
+    }
+}
+
+/// Snaps a DIP coordinate to the device pixel grid.
+fn snap(v: f32, scale: f32) -> f32 {
+    (v * scale).round() / scale
+}
+
+fn draw_icon(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, i: usize, r: RectF, alpha: f32) {
+    let reveal = s.reveal.get(i).copied().unwrap_or(1.0);
+    match cache.icons.get(i).and_then(Option::as_ref) {
+        Some((bitmap, w, h)) => {
+            let (dw, dh) = (*w as f32 / s.scale, *h as f32 / s.scale);
+            let c = r.centered(dw, dh);
+            let dest = RectF::from_xywh(snap(c.left, s.scale), snap(c.top, s.scale), dw, dh);
+            // SAFETY: Live bitmap created on this target; called between BeginDraw/EndDraw.
+            unsafe { rt.DrawBitmap(bitmap, Some(&d2d::rect(dest)), alpha * reveal, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, None) };
+        }
+        None => {
+            d2d::set_color(&cache.brush, s.look.popup.placeholder, alpha);
+            d2d::fill_rounded(rt, r, s.view.hover_radius, &cache.brush);
+        }
+    }
+}

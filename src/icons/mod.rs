@@ -8,6 +8,7 @@ pub mod gray;
 pub mod grid;
 pub mod ico;
 pub mod outputs;
+pub mod scaled;
 pub mod service;
 pub mod source;
 pub mod worker;

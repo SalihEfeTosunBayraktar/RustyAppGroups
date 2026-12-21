@@ -14,6 +14,7 @@ use crate::config::{ConfigBundle, Locale};
 use crate::launch::launch_all;
 use crate::model::{GroupStore, Settings};
 use crate::paths::DataPaths;
+use crate::popup::{LazyPopupHost, PopupOutcome};
 use crate::tray::{self, TrayAction, TrayEvent, TrayManager, WM_TRAY};
 
 const TASKBAR_CREATED: windows::core::PCWSTR = w!("TaskbarCreated");
@@ -24,14 +25,14 @@ pub struct ResidentApp {
     pub paths: DataPaths,
     pub settings: Settings,
     pub store: GroupStore,
-    pub router: Router<LogHost, LogHost, LogHost>,
+    pub router: Router<LazyPopupHost, LogHost, LogHost>,
     tray: Option<TrayManager>,
     taskbar_created: u32,
 }
 
 impl ResidentApp {
     pub fn new(cfg: ConfigBundle, paths: DataPaths, settings: Settings, store: GroupStore) -> Self {
-        let router = Router::new(LogHost, LogHost, LogHost);
+        let router = Router::new(LazyPopupHost::new(cfg.clone(), paths.clone()), LogHost, LogHost);
         Self { cfg, paths, settings, store, router, tray: None, taskbar_created: 0 }
     }
 
@@ -44,6 +45,7 @@ impl ResidentApp {
     pub fn attach(&mut self, hwnd: HWND) {
         // SAFETY: registers a system-wide message name.
         self.taskbar_created = unsafe { RegisterWindowMessageW(TASKBAR_CREATED) };
+        self.router.popup.set_controller(hwnd);
         self.tray = Some(TrayManager::new(hwnd, self.cfg.app.tray.clone()));
         self.sync_tray();
     }
@@ -64,6 +66,12 @@ impl ResidentApp {
     pub fn handle(&mut self, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
         if msg == WM_COPYDATA {
             return Some(self.on_copy_data(lparam));
+        }
+        if let Some(outcome) = self.router.popup.handle_message(msg, wparam, lparam) {
+            if let Some(PopupOutcome::Edit(id)) = outcome {
+                self.router.dispatch(&Message::ShowEdit { id });
+            }
+            return Some(LRESULT(0));
         }
         if msg == WM_TRAY {
             self.on_tray(hwnd, wparam.0 as u32, lparam.0);

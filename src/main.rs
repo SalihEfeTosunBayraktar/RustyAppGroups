@@ -44,6 +44,8 @@ fn run_launch_all(command: &Command) -> Result<(), appgroup_rs::AppError> {
 }
 
 fn main() {
+    // Physical cursor coordinates need DPI awareness before the first query
+    appgroup_rs::ui_common::dpi::enable_per_monitor_v2();
     let at = cursor();
     let app = embedded_app();
     let command = process::cli::parse(std::env::args().skip(1), &app.cli);

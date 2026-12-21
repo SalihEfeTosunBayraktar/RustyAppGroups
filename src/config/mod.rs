@@ -1,5 +1,6 @@
 mod app_config;
 mod i18n;
+mod popup_config;
 mod theme_config;
 
 #[cfg(test)]
@@ -7,6 +8,7 @@ mod config_tests;
 
 pub use app_config::*;
 pub use i18n::{Locale, Locales};
+pub use popup_config::{PopupPalette, PopupView};
 pub use theme_config::{FontSizes, Palette, RgbaColor, ThemeConfig};
 
 use std::sync::OnceLock;

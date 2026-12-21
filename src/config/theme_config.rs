@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use super::popup_config::{PopupPalette, RawPopupTheme};
 use crate::AppError;
 
 const HEX_RGB_LEN: usize = 6;
@@ -86,6 +87,7 @@ struct RawTheme {
     font_sizes: FontSizes,
     light: RawPalette,
     dark: RawPalette,
+    popup: RawPopupTheme,
 }
 
 #[derive(Debug, Clone)]
@@ -95,6 +97,8 @@ pub struct ThemeConfig {
     pub font_sizes: FontSizes,
     pub light: Palette,
     pub dark: Palette,
+    pub popup_light: PopupPalette,
+    pub popup_dark: PopupPalette,
 }
 
 impl ThemeConfig {
@@ -107,6 +111,8 @@ impl ThemeConfig {
             font_sizes: raw.font_sizes,
             light: raw.light.resolve()?,
             dark: raw.dark.resolve()?,
+            popup_light: raw.popup.light.resolve()?,
+            popup_dark: raw.popup.dark.resolve()?,
         })
     }
 }

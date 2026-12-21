@@ -1,0 +1,56 @@
+//! Pinned taskbar shortcuts of a group (`TaskbarManager.cs`): lookup and icon swap.
+
+use std::path::{Path, PathBuf};
+
+use windows::core::{Interface, PCWSTR};
+use windows::Win32::System::Com::{CoCreateInstance, IPersistFile, CLSCTX_INPROC_SERVER, STGM_READWRITE};
+use windows::Win32::UI::Shell::{IShellLinkW, SHChangeNotify, ShellLink, SHCNE_ASSOCCHANGED, SHCNF_FLUSH};
+
+use super::lnk::read_lnk;
+
+const APPDATA_VAR: &str = "APPDATA";
+const LNK_EXTENSION: &str = "lnk";
+
+/// `%APPDATA%\<pinned_dir>` (the User Pinned\TaskBar folder).
+pub fn pinned_dir(pinned_dir: &str) -> Option<PathBuf> {
+    std::env::var_os(APPDATA_VAR).map(|base| PathBuf::from(base).join(pinned_dir))
+}
+
+/// AppGroup's rule: the shortcut's arguments contain `"<group name>"` (quoted).
+pub fn args_match(args: &str, group_name: &str) -> bool {
+    args.contains(&format!("\"{group_name}\""))
+}
+
+/// `.lnk` files in `dir`, in directory order.
+pub fn shortcuts_in(dir: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case(LNK_EXTENSION)))
+        .collect()
+}
+
+/// The pinned shortcut of `group_name` in `dir`; COM must be initialised on this thread.
+pub fn find_pinned(dir: &Path, group_name: &str) -> Option<PathBuf> {
+    shortcuts_in(dir).into_iter().find(|lnk| read_lnk(lnk).is_ok_and(|info| args_match(&info.args, group_name)))
+}
+
+/// Points the shortcut's icon at `icon` (index 0) and saves it; COM must be initialised.
+pub fn set_icon(lnk: &Path, icon: &Path) -> windows::core::Result<()> {
+    let wide = |p: &Path| -> Vec<u16> { p.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect() };
+    let (lnk_w, icon_w) = (wide(lnk), wide(icon));
+    // SAFETY: In-process shell link used on this thread; strings are NUL-terminated and live.
+    unsafe {
+        let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+        let file = link.cast::<IPersistFile>()?;
+        file.Load(PCWSTR(lnk_w.as_ptr()), STGM_READWRITE)?;
+        link.SetIconLocation(PCWSTR(icon_w.as_ptr()), 0)?;
+        file.Save(PCWSTR(lnk_w.as_ptr()), true)
+    }
+}
+
+/// Asks the shell to re-read icons (taskbar refresh without restarting Explorer).
+pub fn refresh_shell_icons() {
+    // SAFETY: Global shell notification without item pointers.
+    unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, None, None) };
+}

@@ -27,3 +27,12 @@ card_fill = "#FFFFFF0D"
 card_stroke = "#00000019"
 hover = "#FFFFFF0F"
 pressed = "#FFFFFF0A"
+
+# Popup-only tokens: icon placeholder while an icon loads, and the surface drawn when no backdrop is available.
+[popup.light]
+placeholder = "#0000000F"
+fallback_surface = "#F3F3F3F2"
+
+[popup.dark]
+placeholder = "#FFFFFF14"
+fallback_surface = "#202020F2"
