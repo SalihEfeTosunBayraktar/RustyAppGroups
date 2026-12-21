@@ -52,7 +52,6 @@ sort_mode = "Manual"
 [settings_defaults]
 show_system_tray_icon = true
 run_at_startup = true
-use_grayscale_icon = false
 check_for_updates_on_startup = true
 enable_window_slide_animation = true
 enable_content_slide_animation = true
@@ -114,9 +113,6 @@ grid_cell_inset = 10
 lock_timeout_ms = 2000
 upscale_below_px = 128
 http_timeout_ms = 5000
-gray_r = 0.299
-gray_g = 0.587
-gray_b = 0.114
 
 [tray]
 group_icon_id_base = 4096
@@ -173,10 +169,8 @@ drag_threshold_px = 4
 edit_icon_view_box = 16.0
 edit_icon_path = "M14.236 1.764a2.62 2.62 0 0 0-3.707 0L2.657 9.636a2.960 2.960 0 0 0-.772 1.354l-.87 3.386a.5.5 0 0 0 .61.608l3.385-.869a2.95 2.95 0 0 0 1.354-.772l7.872-7.872a2.62 2.62 0 0 0 0-3.707m-3 .707a1.621 1.621 0 1 1 2.293 2.293l-.779.779l-2.293-2.293zM9.75 3.957l2.293 2.293l-6.386 6.386a1.95 1.95 0 0 1-.896.51l-2.567.66l.66-2.567a1.94 1.94 0 0 1 .51-.896z"
 pinned_taskbar_dir = "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar"
-bw_icon_suffix = "_bw.ico"
-# After a popup closes, the restored pinned shortcut is reported to the shell again after this delay
-# (Q31: the taskbar can drop a second update of the same item that arrives while it still loads the first)
-pin_renotify_ms = 1500
+# Q31: files the removed grayscale taskbar effect left next to group icons; the one-time startup cleanup removes them.
+legacy_icon_suffixes = ["_bw.ico", "_alt.ico"]
 personalize_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
 accent_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent"
 accent_palette_value = "AccentPalette"

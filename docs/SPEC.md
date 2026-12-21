@@ -47,7 +47,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 
 - `appgroups.json`: object keyed by id string; group fields `groupName, groupHeader, groupCol, groupIcon, showLabels(false), labelSize(12; 8,9,10,11,12,14), labelPosition(Bottom|Right), headerPosition(Top|Bottom), layout(Default|Card), path{ "<abs path>": {tooltip,args,icon} }, showOnTray, sortMode(Manual|Alphabetical)`. `path` key order = manual order. Ids are renumbered 1..N on reorder; never treat ids as stable.
 - Sections (RustyAppGroups only, ignored by AppGroup): optional group keys `sections: [{id, name}]` and `sectionStyle: "Columns"` (absent = shelves), item key `section: <id>`; kept in the unknown-field maps so files without them round-trip unchanged. Items without a (known) section form an unnamed first band; empty sections are not drawn; popup drag-reorder is off for sectioned groups; grid icons ignore sections.
-- `settings.json` (PascalCase): ShowSystemTrayIcon(true), RunAtStartup(true), UseGrayscaleIcon(false), CheckForUpdatesOnStartup(true), EnableWindowSlideAnimation(true), EnableContentSlideAnimation(true), AppTheme(System), PopupTheme(WindowsMode; Light|Dark|AppMode|WindowsMode), PopupAccentBackground(true), EnableLaunchAll(false). RustyAppGroups additions (default from `config/app.toml`): EnableItemHoverPreview(true, Q21 window thumbnails on item hover), EnableTaskbarPeek(true, Q27 hovering a pinned group button peeks its popup without a click).
+- `settings.json` (PascalCase): ShowSystemTrayIcon(true), RunAtStartup(true), CheckForUpdatesOnStartup(true), EnableWindowSlideAnimation(true), EnableContentSlideAnimation(true), AppTheme(System), PopupTheme(WindowsMode; Light|Dark|AppMode|WindowsMode), PopupAccentBackground(true), EnableLaunchAll(false). RustyAppGroups additions (default from `config/app.toml`): EnableItemHoverPreview(true, Q21 window thumbnails on item hover), EnableTaskbarPeek(true, Q27 hovering a pinned group button peeks its popup without a click).
 - Layout under data dir: `Groups\<Name>\<Name>.lnk` (target exe, args `"<Name>"`, description `<Name> - AppGroup Shortcut`, icon = group ico, workdir exe dir), `Groups\<Name>\<Name>\<Name>_regular|grid|grid3.ico` + original image (hidden folder), `Icons\*.png` cache, `icon_cache.json` (`path|ticks|size` -> png), `StartAppShortcuts\*.lnk` (pruned at start).
 - Subgroup = item `.lnk` whose description ends with `- AppGroup Shortcut`.
 
@@ -61,7 +61,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 - Dismiss on deactivate (with sub-popup chain: focus polling, 400 ms grace); re-request of same popup within 400 ms ignored; switching groups waits for close.
 - Item click: close chain then launch; subgroup opens sub-popup. Alphabetical sort by title. Title = tooltip, else exe FileDescription, else file stem. Drag-reorder in popup writes JSON (and regenerates grid icon).
 - Context menu: Open, Run as Administrator, Open File Location, separator, Edit this Group, Launch All (if enabled).
-- Grayscale option swaps pinned `.lnk` icon to `_bw.ico` while open (0.299R+0.587G+0.114B).
+- Grayscale pinned-icon swap (`UseGrayscaleIcon`, `_bw.ico`) is intentionally not supported (Q31): the taskbar applies only one per-item icon update per global flush, so buttons got stuck grey. The key in an existing settings.json is preserved and ignored; a one-time startup cleanup restores pins and deletes leftover `_bw`/`_alt` icons.
 
 ### Icons (`IconHelper.cs`, `IconCache.cs`)
 
@@ -74,7 +74,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 
 - Main: search (debounced substring), reload, add, menu (Import .agz, Import TaskbarGroups, Export, Force Taskbar Update, Settings); rows with icon, name, up to 7 item icons + "+N", edit, menu (Open File Location, Duplicate, Delete with confirm); drag-reorder; group icon draggable out (CF_HDROP of the group `.lnk`, Link effect) to taskbar/desktop/editor (subgroup); file watcher refresh; empty state. Upstream author links are not ported.
 - Editor: name, icon chooser (Regular file / Grid 2|3), rename warning, item list with count, add via file picker (.exe .url .lnk), drop from Explorer / Start menu / `shell:AppsFolder` (`IDropTarget`, CF_HDROP + CFSTR_SHELLIDLIST, resolve AUMID or link target, create `StartAppShortcuts` lnk), per-item edit (title, args, icon, reset), remove, drag reorder; customize: sort, columns, layout, header + position, labels + size + position, show on tray. Save validates name/icon/unique/columns, writes ico, lnk, updates pinned taskbar lnk (`TaskbarManager.cs`), JSON, tray sync.
-- Settings: run at startup, tray icon, window/content animation, app theme, popup theme, accent background, launch all, grayscale icon, language (new: EN/TR).
+- Settings: run at startup, tray icon, window/content animation, app theme, popup theme, accent background, launch all, language (new: EN/TR).
 
 ### Backup and import (`BackupHelper.cs`, `TbgImporter.cs`)
 

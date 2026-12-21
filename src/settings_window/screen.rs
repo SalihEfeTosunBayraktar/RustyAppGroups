@@ -58,7 +58,6 @@ impl SettingsScreen {
             self.toggle("settings.window_animation", ID_WINDOW_ANIM, s.enable_window_slide_animation),
             self.toggle("settings.content_animation", ID_CONTENT_ANIM, s.enable_content_slide_animation),
             self.toggle("settings.launch_all", ID_LAUNCH_ALL, s.enable_launch_all),
-            self.toggle("settings.grayscale", ID_GRAYSCALE, s.use_grayscale_icon),
             self.toggle("settings.item_hover_preview", ID_HOVER_PREVIEW, s.enable_item_hover_preview),
             self.toggle("settings.taskbar_peek", ID_TASKBAR_PEEK, s.enable_taskbar_peek),
         ]
@@ -79,7 +78,6 @@ impl SettingsScreen {
             ID_WINDOW_ANIM => s.enable_window_slide_animation = !s.enable_window_slide_animation,
             ID_CONTENT_ANIM => s.enable_content_slide_animation = !s.enable_content_slide_animation,
             ID_LAUNCH_ALL => s.enable_launch_all = !s.enable_launch_all,
-            ID_GRAYSCALE => s.use_grayscale_icon = !s.use_grayscale_icon,
             ID_HOVER_PREVIEW => s.enable_item_hover_preview = !s.enable_item_hover_preview,
             ID_TASKBAR_PEEK => s.enable_taskbar_peek = !s.enable_taskbar_peek,
             _ => return false,

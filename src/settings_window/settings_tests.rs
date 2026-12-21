@@ -27,9 +27,8 @@ fn every_change_is_saved_immediately() {
     s.handle(Event::Activate { id: ID_LANGUAGE, option: 2 });
     s.handle(Event::Activate { id: ID_APP_THEME, option: 2 });
     s.handle(Event::Activate { id: ID_POPUP_THEME, option: 2 });
-    s.handle(Event::Activate { id: ID_GRAYSCALE, option: 0 });
     let saved = Settings::load(&data_paths(dir.path()).settings_file()).unwrap();
-    assert!(!saved.run_at_startup && saved.use_grayscale_icon);
+    assert!(!saved.run_at_startup);
     assert_eq!((saved.language.as_str(), saved.app_theme.as_str(), saved.popup_theme.as_str()), ("tr", "Dark", "Dark"));
     assert_eq!(&saved, s.settings());
 }

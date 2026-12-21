@@ -1,6 +1,5 @@
 use super::bitmap::{fit_size, Bgra};
 use super::cache::{cache_key, hash_hex, png_path, CacheIndex};
-use super::gray::grayscale;
 use super::grid::{grid_allowed, grid_edge, layout, Cell};
 use super::ico::{build_ico, IcoFrame};
 use super::source::expand_env;
@@ -55,13 +54,6 @@ fn ico_header_and_directory_bytes_are_exact() {
     assert_eq!(&ico[22..26], [16, 16, 0, 0]);
     assert_eq!(u32::from_le_bytes(ico[34..38].try_into().unwrap()), 41);
     assert_eq!(ico.len(), 38 + 3 + 5);
-}
-
-#[test]
-fn grayscale_uses_luma_weights_and_keeps_alpha() {
-    let src = Bgra::from_raw(1, 2, vec![0, 0, 255, 128, 255, 0, 0, 255]).unwrap();
-    let gray = grayscale(&src, &cfg());
-    assert_eq!(gray.data, [76, 76, 76, 128, 29, 29, 29, 255]);
 }
 
 #[test]

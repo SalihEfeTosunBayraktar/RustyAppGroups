@@ -1,7 +1,6 @@
 //! Opening popups: request rules, building the window at its final size, first frame, show.
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -15,7 +14,7 @@ use super::guard::Decision;
 use super::manager::{Open, PopupManager, Slide};
 use super::placement::{content_slide, launched_from_taskbar, place, place_sub, slide_origin, MonitorGeo};
 use super::window_input::{FOCUS_TIMER, PROBE_TIMER};
-use super::{grayscale, monitor, window};
+use super::{monitor, window};
 use crate::model::{GroupStore, Settings};
 use crate::process::ClickPoint;
 
@@ -55,9 +54,6 @@ impl PopupManager {
         let how = OpenHow { cursor, geo, is_sub: false, from_taskbar, slide };
         let Some(open) = self.open_group(name, &how) else { return };
         self.guard.opened(name);
-        if self.settings.use_grayscale_icon {
-            self.swap_gray(&open);
-        }
         self.chain.push(open);
     }
 
@@ -87,7 +83,7 @@ impl PopupManager {
         let (cell, slide) = self.build(&group, how, token)?;
         let hwnd = cell.borrow().hwnd;
         crate::trace::mark("pop.built");
-        let open = Open { cell, hwnd, token, group_name: group.group_name.clone(), group_id: id, group_icon: group.group_icon.clone(), slide };
+        let open = Open { cell, hwnd, token, group_name: group.group_name.clone(), group_id: id, slide };
         self.show(&open);
         Some(open)
     }
@@ -148,14 +144,6 @@ impl PopupManager {
         let fin = if how.is_sub { place_sub(how.cursor, size, &how.geo, pos) } else { place(how.cursor, size, &how.geo, pos) };
         let slide = how.slide.then(|| (fin, slide_origin(fin, size, &how.geo, &self.shared.cfg.app.popup_view)));
         (slide.map_or(fin, |(_, origin)| origin), slide)
-    }
-
-    fn swap_gray(&mut self, open: &Open) {
-        let Some(service) = self.icon_service() else { return };
-        let v = &self.shared.cfg.app.popup_view;
-        let icon = PathBuf::from(&open.group_icon);
-        grayscale::swap_in(service, v.pinned_taskbar_dir.clone(), v.bw_icon_suffix.clone(), open.group_name.clone(), icon.clone());
-        self.gray = Some((open.group_name.clone(), icon));
     }
 
     pub(super) fn wrap(cell: super::window_state::PopupWindow) -> Rc<RefCell<super::window_state::PopupWindow>> {

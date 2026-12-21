@@ -151,16 +151,11 @@ fn grid_icon_and_ico_files_load_at_16_32_256() {
     svc.write_png(&grid, &out_dir().join("grid3.png")).unwrap();
     svc.write_png(&svc.render_grid(&items[..2], 2).unwrap(), &out_dir().join("grid2_two_items.png")).unwrap();
     assert!(svc.render_grid(&items[..5], 3).is_err());
-    let (ico, bw) = (out_dir().join("grid3.ico"), out_dir().join("grid3_bw.ico"));
+    let ico = out_dir().join("grid3.ico");
     svc.write_ico(&grid, &ico).unwrap();
-    svc.write_bw_ico(&grid, &bw).unwrap();
-    for file in [&ico, &bw] {
-        for size in [16, 32, 256] {
-            assert_eq!(loaded_size(file, size), size, "{} at {size}", file.display());
-        }
+    for size in [16, 32, 256] {
+        assert_eq!(loaded_size(&ico, size), size, "{} at {size}", ico.display());
     }
-    let gray = svc.load_bitmap(&bw).unwrap();
-    assert!(gray.data.chunks_exact(4).filter(|p| p[3] > 0).all(|p| p[0].abs_diff(p[1]) <= 1 && p[1].abs_diff(p[2]) <= 1));
     std::fs::remove_dir_all(root).ok();
 }
 

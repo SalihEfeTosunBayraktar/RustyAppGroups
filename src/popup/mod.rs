@@ -6,7 +6,6 @@ pub mod animator;
 pub mod draw;
 pub mod draw_cache;
 pub mod foreground;
-pub mod grayscale;
 pub mod guard;
 mod host;
 pub mod items;
@@ -37,13 +36,13 @@ pub use host::LazyPopupHost;
 pub use manager::{PopupManager, PopupOutcome};
 
 #[cfg(test)]
-mod grayscale_tests;
-#[cfg(test)]
 mod items_tests;
 #[cfg(test)]
 mod layout_tests;
 #[cfg(test)]
 mod placement_tests;
+#[cfg(test)]
+mod reorder_tests;
 #[cfg(test)]
 mod present_tests;
 #[cfg(test)]

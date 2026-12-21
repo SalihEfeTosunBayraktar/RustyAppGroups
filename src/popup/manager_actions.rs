@@ -15,7 +15,7 @@ use super::animator::{refresh_interval_ms, spawn, AnimPlan};
 use super::guard::chain_lost_focus;
 use super::items::PopupItem;
 use super::manager::{Open, PopupManager, PopupOutcome};
-use super::{grayscale, reorder};
+use super::reorder;
 use crate::launch;
 use crate::model::GroupStore;
 use crate::shell::com::ComGuard;
@@ -117,9 +117,8 @@ impl PopupManager {
     fn save_order(&mut self, token: u64, order: Vec<String>) {
         let Some(name) = self.chain.iter().find(|o| o.token == token).map(|o| o.group_name.clone()) else { return };
         let (paths, service) = (self.paths.clone(), self.icon_service());
-        let bw_suffix = self.shared.cfg.app.popup_view.bw_icon_suffix.clone();
         std::thread::spawn(move || {
-            if let Err(e) = reorder::save_order(&paths, &name, &order, service.as_deref(), &bw_suffix) {
+            if let Err(e) = reorder::save_order(&paths, &name, &order, service.as_deref()) {
                 eprintln!("save order: {e}");
             }
         });
@@ -132,10 +131,6 @@ impl PopupManager {
         self.chain.drain(1..).for_each(Self::destroy);
         let Some(root) = self.chain.pop() else { return };
         self.guard.closing(Instant::now());
-        if let Some((group, icon)) = self.gray.take() {
-            let v = &self.shared.cfg.app.popup_view;
-            grayscale::restore(v.pinned_taskbar_dir.clone(), group, icon, v.pin_renotify_ms);
-        }
         match root.slide {
             Some((_, origin)) => self.slide_out(root, origin),
             None => {

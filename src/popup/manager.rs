@@ -2,7 +2,6 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
@@ -39,7 +38,6 @@ pub struct Open {
     pub token: u64,
     pub group_name: String,
     pub group_id: String,
-    pub group_icon: String,
     /// Final and off-taskbar origin positions when the window slides.
     pub slide: Option<Slide>,
 }
@@ -59,7 +57,6 @@ pub struct PopupManager {
     pub(super) settings: Settings,
     pub(super) last_sub_open: Instant,
     pub(super) next_token: u64,
-    pub(super) gray: Option<(String, PathBuf)>,
     pub(super) probe_ms: Option<u32>,
     pub(super) request_at: Option<Instant>,
     /// Hover preview window, created on the first preview request.
@@ -78,7 +75,7 @@ impl PopupManager {
         Ok(Self {
             shared: Rc::new(Shared { cfg, d2d, dwrite }), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
             guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
-            settings, last_sub_open: Instant::now(), next_token: 1, gray: None, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
+            settings, last_sub_open: Instant::now(), next_token: 1, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
         })
     }
 

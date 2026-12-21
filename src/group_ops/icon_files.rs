@@ -6,7 +6,6 @@ use super::dirs::io_err;
 use crate::config::embedded_app;
 use crate::icons::grid::grid_allowed;
 use crate::icons::{Bgra, GridItem, IconService};
-use crate::popup::grayscale::remove_stale_bw;
 use crate::AppError;
 
 const ICO_EXT: &str = "ico";
@@ -119,6 +118,5 @@ pub fn write_group_icon(icons: &IconService, choice: &IconChoice, name: &str, hi
             icons.write_ico(&img, &ico).map_err(icon_err)?;
         }
     }
-    remove_stale_bw(&ico, &embedded_app().popup_view.bw_icon_suffix);
     Ok(ico)
 }

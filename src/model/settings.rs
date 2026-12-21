@@ -16,7 +16,6 @@ macro_rules! default_fn {
 
 default_fn!(d_tray, bool, show_system_tray_icon);
 default_fn!(d_startup, bool, run_at_startup);
-default_fn!(d_gray, bool, use_grayscale_icon);
 default_fn!(d_updates, bool, check_for_updates_on_startup);
 default_fn!(d_win_anim, bool, enable_window_slide_animation);
 default_fn!(d_content_anim, bool, enable_content_slide_animation);
@@ -42,8 +41,6 @@ pub struct Settings {
     pub show_system_tray_icon: bool,
     #[serde(default = "d_startup")]
     pub run_at_startup: bool,
-    #[serde(default = "d_gray")]
-    pub use_grayscale_icon: bool,
     #[serde(default = "d_updates")]
     pub check_for_updates_on_startup: bool,
     #[serde(default = "d_win_anim")]

@@ -20,6 +20,9 @@ use crate::model::{GroupStore, Settings};
 use crate::paths::DataPaths;
 use crate::peek::{PeekTracker, PEEK_TIMER};
 use crate::popup::{LazyPopupHost, PopupOutcome};
+use crate::shell::com::ComGuard;
+use crate::shell::pin_cleanup::{cleanup_leftovers, PinGroup};
+use crate::shell::pinned::pinned_dir;
 use crate::tray::{self, TrayAction, TrayEvent, TrayManager, WM_TRAY};
 
 const TASKBAR_CREATED: windows::core::PCWSTR = w!("TaskbarCreated");
@@ -62,10 +65,21 @@ impl ResidentApp {
         self.peek.set_enabled(self.settings.enable_taskbar_peek);
         // Isolated test instances (IPC suffix set) never touch the user's taskbar pins
         if std::env::var_os(&self.cfg.app.ipc.isolate_env).is_none() {
-            let v = &self.cfg.app.popup_view;
-            let groups = self.store.groups.values().map(|g| (g.group_name.clone(), PathBuf::from(&g.group_icon))).collect();
-            crate::popup::grayscale::repair_on_start(v.pinned_taskbar_dir.clone(), v.bw_icon_suffix.clone(), groups);
+            self.clean_legacy_pins();
         }
+    }
+
+    /// Q31 one-time cleanup of grayscale leftovers (pins and `_bw`/`_alt` files); off the UI thread.
+    fn clean_legacy_pins(&self) {
+        let v = &self.cfg.app.popup_view;
+        let groups: Vec<PinGroup> = self.store.groups.values().map(|g| PinGroup { name: g.group_name.clone(), icon: PathBuf::from(&g.group_icon) }).collect();
+        let (dir, root, suffixes) = (pinned_dir(&v.pinned_taskbar_dir), self.paths.groups_dir(), v.legacy_icon_suffixes.clone());
+        let Some(exe) = std::env::current_exe().ok().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned())) else { return };
+        let Some(dir) = dir else { return };
+        std::thread::spawn(move || {
+            let _com = ComGuard::new();
+            cleanup_leftovers(&dir, &exe, &groups, &root, &suffixes);
+        });
     }
 
     /// Re-reads nothing: syncs tray icons with the current store and settings.

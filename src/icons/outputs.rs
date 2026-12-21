@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 use super::bitmap::Bgra;
 use super::error::IconError;
 use super::grid::{compose, grid_allowed, max_items};
-use super::gray::grayscale;
 use super::ico::{build_ico, IcoFrame};
 use super::service::IconService;
 use super::wic::Wic;
@@ -83,10 +82,5 @@ impl IconService {
         let (data, sizes) = (img.clone(), self.cfg.ico_sizes.clone());
         let bytes = self.worker.run(self.timeout() * 2, "ico", move |wic| ico_bytes(wic, &data, &sizes))??;
         write_file(file, &bytes)
-    }
-
-    /// Grayscale ICO variant (`_bw.ico`) of an icon image.
-    pub fn write_bw_ico(&self, img: &Bgra, file: &Path) -> Result<(), IconError> {
-        self.write_ico(&grayscale(img, &self.cfg), file)
     }
 }

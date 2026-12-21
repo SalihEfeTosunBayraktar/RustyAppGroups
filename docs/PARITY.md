@@ -41,7 +41,7 @@ Gaps too large to fix in the closing pass are queued as Q9 and Q10.
 | 19 | Item click closes chain then launches; subgroup opens sub-popup; alphabetical sort; title from tooltip / FileDescription / stem | implemented | |
 | 20 | Drag-reorder in popup writes JSON and regenerates grid icon | implemented | Logic tested; drag unseen |
 | 21 | Context menu: Open, Run as Administrator, Open File Location, Edit this Group, Launch All (if enabled) | implemented | |
-| 22 | Grayscale pinned-icon swap while open | implemented | `_bw.ico`; real pin unseen |
+| 22 | Grayscale pinned-icon swap while open | not supported (intentional) | Removed in Q31: the Windows 11 taskbar applies only one per-item icon update per global flush, so a stuck-grey button could not be avoided |
 | 23 | Mixed-DPI monitors: popup follows `WM_DPICHANGED` | partial | Popup does not handle it (forms do); only matters when a slide origin lies on a monitor of another DPI. Not queued: not in the SPEC list |
 
 ## Icons
@@ -68,7 +68,7 @@ Gaps too large to fix in the closing pass are queued as Q9 and Q10.
 | 36 | Editor customize: sort, columns, layout, header + position, labels + size + position, show on tray | implemented | Columns is a text box, not a stepper (cosmetic) |
 | 37 | Drops from Explorer / Start menu / `shell:AppsFolder` (CF_HDROP + SHELLIDLIST, AUMID, `StartAppShortcuts` lnk) | implemented | Resolution tested; real drag unseen |
 | 38 | Save validates name/icon/unique/columns, writes ico, lnk, pinned lnk, JSON, tray | implemented | |
-| 39 | Settings: startup, tray, animations, app theme, popup theme, accent, launch all, grayscale, language | implemented | |
+| 39 | Settings: startup, tray, animations, app theme, popup theme, accent, launch all, language | implemented | |
 | 40 | Open windows recolour when the app theme changes | implemented | Fixed in Q7 (`WM_FORMS_THEME`) |
 
 ## Backup and import

@@ -153,14 +153,11 @@ fn regen_button_only_shows_for_grid_and_rebuilds_icon() {
     let mut e = editor(dir.path(), Some("1"));
     assert!(has_icon_regen(&e));
     let ico = PathBuf::from(&e.group().group_icon);
-    let bw = ico.with_file_name("Agents_grid_bw.ico");
-    std::fs::write(&bw, b"stale").unwrap();
     let before = std::fs::read(&ico).unwrap();
     let json_before = std::fs::read_to_string(data_paths(dir.path()).groups_file()).unwrap();
     e.handle(Event::Reorder { list: LIST_ITEMS, from: 1, to: 0 });
     let fx = e.handle(Event::Activate { id: ID_ICON_REGEN, option: 0 });
     assert_eq!(fx, vec![Effect::ReloadImages, Effect::Request(AppRequest::DataChanged)]);
-    assert!(!bw.exists(), "stale bw sibling should be removed");
     assert_eq!(e.original_icon, e.group().group_icon);
     assert_ne!(std::fs::read(&ico).unwrap(), before, "reordered items change the grid icon");
     assert_eq!(std::fs::read_to_string(data_paths(dir.path()).groups_file()).unwrap(), json_before);

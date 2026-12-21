@@ -71,7 +71,6 @@ pub struct GroupDefaults {
 pub struct SettingsDefaults {
     pub show_system_tray_icon: bool,
     pub run_at_startup: bool,
-    pub use_grayscale_icon: bool,
     pub check_for_updates_on_startup: bool,
     pub enable_window_slide_animation: bool,
     pub enable_content_slide_animation: bool,
@@ -132,9 +131,6 @@ pub struct IconConfig {
     pub lock_timeout_ms: u32,
     pub upscale_below_px: u32,
     pub http_timeout_ms: u32,
-    pub gray_r: f32,
-    pub gray_g: f32,
-    pub gray_b: f32,
 }
 
 #[derive(Debug, Clone, Deserialize)]

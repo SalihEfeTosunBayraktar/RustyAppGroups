@@ -4,7 +4,6 @@ use std::path::Path;
 
 use indexmap::IndexMap;
 
-use super::grayscale::remove_stale_bw;
 use crate::icons::{GridItem, IconService};
 use crate::model::{Group, GroupStore, PathData};
 use crate::paths::DataPaths;
@@ -50,7 +49,6 @@ pub fn save_order(
     group_name: &str,
     order: &[String],
     icons: Option<&IconService>,
-    bw_suffix: &str,
 ) -> Result<(), AppError> {
     let mut store = GroupStore::load(&paths.groups_file())?;
     let Some(id) = store.find_by_name(group_name).map(|(id, _)| id.clone()) else {
@@ -69,7 +67,6 @@ pub fn save_order(
         let icon_path = Path::new(&icon);
         let image = service.render_grid(&items, grid).map_err(|e| AppError::Storage(e.to_string()))?;
         service.write_ico(&image, icon_path).map_err(|e| AppError::Storage(e.to_string()))?;
-        remove_stale_bw(icon_path, bw_suffix);
     }
     Ok(())
 }

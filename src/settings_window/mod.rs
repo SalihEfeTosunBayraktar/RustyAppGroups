@@ -19,7 +19,6 @@ const ID_ACCENT: Id = 6;
 const ID_WINDOW_ANIM: Id = 7;
 const ID_CONTENT_ANIM: Id = 8;
 const ID_LAUNCH_ALL: Id = 9;
-const ID_GRAYSCALE: Id = 10;
 const ID_UPSTREAM: Id = 11;
 const ID_NOTICE: Id = 12;
 const ID_HOVER_PREVIEW: Id = 13;

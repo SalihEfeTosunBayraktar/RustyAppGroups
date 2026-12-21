@@ -5,7 +5,7 @@ fn empty_object_yields_spec_defaults() {
     let s = Settings::default();
     assert!(s.show_system_tray_icon && s.run_at_startup && s.popup_accent_background);
     assert!(s.check_for_updates_on_startup && s.enable_window_slide_animation);
-    assert!(!s.use_grayscale_icon && !s.enable_launch_all);
+    assert!(!s.enable_launch_all);
     assert_eq!((s.app_theme.as_str(), s.popup_theme.as_str()), ("System", "WindowsMode"));
     assert_eq!(s.language, "System");
     // Shelved (Q31): both hover features are off unless the user turns them on
@@ -40,4 +40,11 @@ fn save_then_load_round_trips() {
     s.save(&file, ".tmp").unwrap();
     assert_eq!(Settings::load(&file).unwrap(), s);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn removed_grayscale_key_loads_as_an_unknown_preserved_field() {
+    let s = Settings::from_json_str(r#"{"UseGrayscaleIcon":true,"RunAtStartup":false}"#).unwrap();
+    assert!(!s.run_at_startup);
+    assert_eq!(s.extra.get("UseGrayscaleIcon"), Some(&serde_json::json!(true)));
 }

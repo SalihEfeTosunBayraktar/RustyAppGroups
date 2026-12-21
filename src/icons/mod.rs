@@ -4,7 +4,6 @@
 pub mod bitmap;
 pub mod cache;
 pub mod error;
-pub mod gray;
 pub mod grid;
 pub mod legacy;
 pub mod ico;
