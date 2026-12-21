@@ -22,4 +22,8 @@ pub struct PeekConfig {
     pub automation_id_prefix: String,
     /// Parents walked up from the element under the cursor to reach the button.
     pub max_parent_steps: u32,
+    /// Px the known button grows by on each side, so a cursor jittering at its edge stays on it (Q29).
+    pub edge_slop_px: i32,
+    /// Content fade-out while a peek closes (ms), alongside the normal slide-out (Q29).
+    pub hide_fade_ms: u32,
 }

@@ -70,6 +70,11 @@ impl ContentAnim {
     }
 }
 
+/// Content opacity `elapsed_ms` into a fade-out lasting `fade_ms` (1 at the start, 0 at the end).
+pub fn fade_out(elapsed_ms: f64, fade_ms: u32) -> f32 {
+    1.0 - (elapsed_ms / f64::from(fade_ms.max(1))).clamp(0.0, 1.0) as f32
+}
+
 /// Opacity of an icon that arrived `elapsed_ms` ago and fades in over `fade_ms`.
 pub fn reveal(elapsed_ms: f64, fade_ms: u32) -> f32 {
     (elapsed_ms / f64::from(fade_ms.max(1))).clamp(0.0, 1.0) as f32

@@ -7,10 +7,10 @@ use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, KillTimer, SetTimer};
 
 use super::logic::{Command, PeekLogic, Seen};
-use super::taskbar::{contains, under_cursor, Button, ButtonProbe, Under};
+use super::taskbar::{contains, under_cursor, Button, Under};
+use super::worker::ProbeWorker;
 use crate::config::{PeekConfig, PopupView};
 use crate::model::GroupStore;
-use crate::shell::com::ComGuard;
 use crate::shell::lnk_write::group_app_id;
 
 /// Timer id on the resident window.
@@ -28,16 +28,15 @@ pub struct PeekTracker {
     cfg: PeekConfig,
     popup_classes: [String; 2],
     logic: PeekLogic,
-    /// UI Automation, created the first time the cursor rests on a taskbar.
-    probe: Option<ButtonProbe>,
+    /// UI Automation thread, started the first time the cursor is over a taskbar.
+    probe: Option<ProbeWorker>,
     cached: Option<Button>,
-    /// Cursor point of the last UI Automation lookup (skipped while the cursor rests off any button).
+    /// Cursor point of the last lookup asked for (none again while the cursor rests off any button).
     probed_at: Option<(i32, i32)>,
     /// Group AUMID (`AppGroupRs.Group.<hash>`) to group name.
     groups: HashMap<String, String>,
     hwnd: HWND,
     interval: u32,
-    _com: Option<ComGuard>,
 }
 
 impl PeekTracker {
@@ -45,7 +44,7 @@ impl PeekTracker {
         let cfg = view.peek.clone();
         let logic = PeekLogic::new(cfg.hover_delay_ms, cfg.hide_grace_ms);
         let popup_classes = [view.window_class.clone(), view.preview.window_class.clone()];
-        Self { cfg, popup_classes, logic, probe: None, cached: None, probed_at: None, groups: HashMap::new(), hwnd: HWND::default(), interval: 0, _com: None }
+        Self { cfg, popup_classes, logic, probe: None, cached: None, probed_at: None, groups: HashMap::new(), hwnd: HWND::default(), interval: 0 }
     }
 
     pub fn set_groups(&mut self, store: &GroupStore) {
@@ -93,7 +92,11 @@ impl PeekTracker {
         if unsafe { GetCursorPos(&mut pt) }.is_err() {
             return;
         }
-        let at = (pt.x, pt.y);
+        self.tick_at((pt.x, pt.y), target);
+    }
+
+    /// One poll with the cursor at `at` (tests pass a synthetic point; the real cursor is never moved).
+    pub fn tick_at(&mut self, at: (i32, i32), target: &mut impl PeekTarget) {
         let classes = [self.popup_classes[0].as_str(), self.popup_classes[1].as_str()];
         let under = under_cursor(at, &self.cfg.taskbar_classes, &classes);
         let group = if under == Under::Taskbar { self.group_at(at) } else { None };
@@ -108,21 +111,31 @@ impl PeekTracker {
         self.arm(if fast { self.cfg.active_poll_ms } else { self.cfg.idle_poll_ms });
     }
 
-    /// The group of the pinned button under `at`; UI Automation runs once per button entered.
-    fn group_at(&mut self, at: (i32, i32)) -> Option<String> {
-        let inside = self.cached.as_ref().is_some_and(|b| contains(&b.rect, at));
+    /// The group of the pinned button under `at`. UI Automation runs on its own thread, once per
+    /// button entered; its answer is used from the next poll on, so this never blocks.
+    pub(super) fn group_at(&mut self, at: (i32, i32)) -> Option<String> {
+        let worker = self.probe.get_or_insert_with(|| ProbeWorker::uia(self.cfg.clone()));
+        if let Some((_, found)) = worker.latest() {
+            self.cached = found;
+        }
+        let slop = self.cfg.edge_slop_px;
+        let inside = self.cached.as_ref().is_some_and(|b| contains(&inflate(&b.rect, slop), at));
         if !inside && self.probed_at != Some(at) {
             self.probed_at = Some(at);
-            self.ensure_probe();
-            self.cached = self.probe.as_ref().and_then(|p| p.button_at(at, &self.cfg));
+            worker.request(at);
         }
-        self.cached.as_ref().and_then(|b| self.groups.get(&b.aumid).cloned())
+        self.cached.as_ref().filter(|_| inside).and_then(|b| self.groups.get(&b.aumid).cloned())
     }
 
-    fn ensure_probe(&mut self) {
-        if self.probe.is_none() {
-            self._com.get_or_insert_with(ComGuard::new);
-            self.probe = ButtonProbe::new().map_err(|e| eprintln!("peek uia: {e}")).ok();
-        }
+    #[cfg(test)]
+    pub(super) fn with_worker(view: &PopupView, worker: ProbeWorker) -> Self {
+        let mut t = Self::new(view);
+        t.probe = Some(worker);
+        t
     }
+}
+
+/// `rect` grown by `px` on every side: once on a button, a jittering cursor at its edge stays on it.
+fn inflate(rect: &windows::Win32::Foundation::RECT, px: i32) -> windows::Win32::Foundation::RECT {
+    windows::Win32::Foundation::RECT { left: rect.left - px, top: rect.top - px, right: rect.right + px, bottom: rect.bottom + px }
 }

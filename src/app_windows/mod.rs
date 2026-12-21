@@ -38,3 +38,6 @@ mod host_tests;
 
 #[cfg(test)]
 mod mem_probe_tests;
+
+#[cfg(test)]
+mod timer_tests;

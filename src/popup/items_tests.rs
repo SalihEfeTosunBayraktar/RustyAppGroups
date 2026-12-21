@@ -79,6 +79,15 @@ fn content_animation_fades_and_settles() {
 }
 
 #[test]
+fn peek_fade_out_goes_from_opaque_to_clear() {
+    assert_eq!(fade_out(0.0, 100), 1.0);
+    assert_eq!(fade_out(50.0, 100), 0.5);
+    assert_eq!(fade_out(100.0, 100), 0.0);
+    assert_eq!(fade_out(500.0, 100), 0.0);
+    assert_eq!(fade_out(0.0, 0), 1.0);
+}
+
+#[test]
 fn guard_ignores_same_group_and_waits_on_switch() {
     let (mut g, t0) = (OpenGuard::default(), Instant::now());
     assert_eq!(g.decide("A", t0, 400), Decision::Open);

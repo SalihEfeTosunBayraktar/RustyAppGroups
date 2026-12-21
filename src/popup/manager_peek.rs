@@ -6,20 +6,30 @@ use super::manager::PopupManager;
 use crate::process::ClickPoint;
 
 impl PopupManager {
-    /// Opens `group` as a peek unless a popup is already open.
+    /// Opens `group` as a peek unless a popup is open or still closing. It skips the click guard's
+    /// re-request window: that window swallows a click's echo, and would swallow a hover that
+    /// returns to the button within it (the peek then never came back until the cursor left).
     pub fn peek(&mut self, group: &str, at: (i32, i32)) {
-        if !self.chain.is_empty() {
+        if !self.chain.is_empty() || !self.guard.is_idle() {
             return;
         }
         self.peek = true;
-        self.request(group, ClickPoint { x: at.0, y: at.1 });
+        self.open_root(group, ClickPoint { x: at.0, y: at.1 });
+        if self.chain.is_empty() {
+            self.peek = false;
+        }
     }
 
-    /// Closes the popup only while it is still a peek.
+    /// Closes the popup only while it is still a peek; its content fades out during the slide-out.
     pub fn hide_peek(&mut self) {
-        if self.peek && !self.chain.is_empty() {
-            self.close_chain();
+        if !self.peek || self.chain.is_empty() {
+            return;
         }
+        let ms = self.shared.cfg.app.popup_view.peek.hide_fade_ms;
+        if let Ok(mut w) = self.chain[0].cell.try_borrow_mut() {
+            w.fade_out = Some((std::time::Instant::now(), ms));
+        }
+        self.close_chain();
     }
 
     /// `(peek_open, normal_open)`.

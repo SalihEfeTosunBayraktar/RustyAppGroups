@@ -49,6 +49,19 @@ pub fn set_icon(lnk: &Path, icon: &Path) -> windows::core::Result<()> {
     }
 }
 
+/// Points the shortcut at `icon` only when it does not already, then reports the single changed
+/// file to `notify`. Returns whether the shortcut was rewritten; COM must be initialised.
+pub fn point_icon(lnk: &Path, icon: &Path, notify: &mut dyn FnMut(&Path)) -> windows::core::Result<bool> {
+    let current = read_lnk(lnk)?;
+    let same = current.icon_index == 0 && Path::new(&current.icon_path).as_os_str().eq_ignore_ascii_case(icon.as_os_str());
+    if same {
+        return Ok(false);
+    }
+    set_icon(lnk, icon)?;
+    notify(lnk);
+    Ok(true)
+}
+
 /// Asks the shell to re-read a single icon or shortcut file.
 pub fn refresh_item(path: &Path) {
     if path.as_os_str().is_empty() || !path.exists() {

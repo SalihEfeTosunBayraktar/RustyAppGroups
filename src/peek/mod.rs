@@ -3,6 +3,7 @@
 pub mod logic;
 pub mod taskbar;
 pub mod tracker;
+pub mod worker;
 
 pub use tracker::{PeekTarget, PeekTracker, PEEK_TIMER};
 
@@ -10,3 +11,7 @@ pub use tracker::{PeekTarget, PeekTracker, PEEK_TIMER};
 mod taskbar_tests;
 #[cfg(test)]
 mod logic_tests;
+#[cfg(test)]
+mod live_tests;
+#[cfg(test)]
+mod tracker_tests;

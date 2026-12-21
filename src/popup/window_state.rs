@@ -16,7 +16,7 @@ use windows::Win32::Graphics::DirectWrite::IDWriteFactory;
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 
-use super::anim::{reveal, ContentAnim, ContentFrame};
+use super::anim::{fade_out, reveal, ContentAnim, ContentFrame};
 use super::draw::{draw, Hit, Look, Scene};
 use super::draw_cache::DrawCache;
 use super::items::PopupItem;
@@ -77,6 +77,8 @@ pub struct PopupWindow {
     pub backdrop: bool,
     pub content: Option<ContentAnim>,
     pub shown_at: Option<Instant>,
+    /// Content fade-out while a peek closes: (start, duration ms).
+    pub fade_out: Option<(Instant, u32)>,
     pub hover: Option<Hit>,
     pub pressed: Option<Hit>,
     pub scroll: f32,
@@ -96,7 +98,7 @@ impl PopupWindow {
         Self {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
-            theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None,
+            theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None, fade_out: None,
             hover: None, pressed: None, scroll: 0.0, drag: None, tracking_leave: false, reorder_allowed: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
@@ -155,11 +157,15 @@ impl PopupWindow {
     }
 
     fn content_frame(&self, now: Instant) -> ContentFrame {
-        match (self.content, self.shown_at) {
+        let mut frame = match (self.content, self.shown_at) {
             (Some(anim), Some(t)) => anim.at(now.duration_since(t).as_secs_f64() * 1000.0),
             (Some(anim), None) => anim.at(0.0),
             _ => ContentFrame::REST,
+        };
+        if let Some((t, ms)) = self.fade_out {
+            frame.opacity *= fade_out(now.duration_since(t).as_secs_f64() * 1000.0, ms);
         }
+        frame
     }
 
     /// Draws one frame; returns true while an icon reveal is still fading in.

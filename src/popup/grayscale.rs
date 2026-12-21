@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::icons::IconService;
 use crate::shell::com::ComGuard;
-use crate::shell::pinned::{find_pinned, pinned_dir, refresh_shell_icons, set_icon};
+use crate::shell::pinned::{find_pinned, pinned_dir, point_icon, refresh_item};
 
 #[derive(Default)]
 pub(super) struct GenTracker {
@@ -87,8 +87,10 @@ pub fn remove_stale_bw(icon: &Path, suffix: &str) {
 fn point_pinned(dir: &str, group: &str, icon: &Path) {
     let _com = ComGuard::new();
     let Some(lnk) = pinned_dir(dir).and_then(|d| find_pinned(&d, group)) else { return };
-    if set_icon(&lnk, icon).is_ok() {
-        refresh_shell_icons();
+    // Per-item notification only, and none when the shortcut already shows `icon`: a global
+    // SHCNE_ASSOCCHANGED here made Explorer repaint the desktop icons on every open/close.
+    if let Err(e) = point_icon(&lnk, icon, &mut refresh_item) {
+        eprintln!("point pinned icon {}: {e}", lnk.display());
     }
 }
 

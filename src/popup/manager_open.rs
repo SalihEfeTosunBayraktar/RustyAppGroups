@@ -43,7 +43,7 @@ impl PopupManager {
         }
     }
 
-    fn open_root(&mut self, name: &str, at: ClickPoint) {
+    pub(super) fn open_root(&mut self, name: &str, at: ClickPoint) {
         if let Ok(settings) = Settings::load(&self.paths.settings_file()) {
             self.settings = settings;
         }

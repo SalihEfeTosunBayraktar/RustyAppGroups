@@ -41,3 +41,22 @@ fn finds_pinned_shortcut_and_swaps_its_icon() {
     assert_eq!(info.icon_path.to_lowercase(), icon.to_string_lossy().to_lowercase());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn point_icon_notifies_only_the_changed_shortcut_and_skips_when_unchanged() {
+    let _com = ComGuard::new();
+    let dir = std::env::temp_dir().join(format!("appgroup-rs-point-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let lnk = dir.join("Dev.lnk");
+    make_lnk(&lnk, "\"Dev\"");
+    let icon = Path::new(r"C:\Windows\System32\shell32.dll");
+    let mut notified: Vec<std::path::PathBuf> = Vec::new();
+    assert!(point_icon(&lnk, icon, &mut |p| notified.push(p.to_path_buf())).unwrap());
+    assert_eq!(notified, vec![lnk.clone()]);
+    let written = std::fs::metadata(&lnk).unwrap().modified().unwrap();
+    // Re-opening with the same icon must not rewrite the file nor notify the shell again.
+    assert!(!point_icon(&lnk, icon, &mut |p| notified.push(p.to_path_buf())).unwrap());
+    assert_eq!(notified.len(), 1);
+    assert_eq!(std::fs::metadata(&lnk).unwrap().modified().unwrap(), written);
+    std::fs::remove_dir_all(&dir).ok();
+}

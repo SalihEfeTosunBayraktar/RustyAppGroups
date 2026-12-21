@@ -129,7 +129,12 @@ fn timer(hwnd: HWND, wparam: WPARAM) -> Event {
 fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     let mut event = None;
     match msg {
-        WM_PAINT => paint(hwnd, cell),
+        WM_PAINT => {
+            // Re-invalidating here would keep WM_PAINT pending forever and starve the thread's
+            // WM_TIMERs (the resident's taskbar peek poll runs on this thread)
+            paint(hwnd, cell);
+            return Some(LRESULT(0));
+        }
         WM_ERASEBKGND => return Some(LRESULT(1)),
         WM_SIZE => cell.try_borrow_mut().ok()?.on_resize(),
         WM_GETMINMAXINFO => min_size(cell, lparam),
