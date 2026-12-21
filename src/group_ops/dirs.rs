@@ -39,6 +39,7 @@ pub fn set_hidden(dir: &Path) {
     }
 }
 
+#[cfg(test)]
 pub fn is_hidden(path: &Path) -> bool {
     let wide: Vec<u16> = path.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
     // SAFETY: NUL-terminated path.

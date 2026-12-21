@@ -9,6 +9,7 @@ pub mod resident;
 pub mod router;
 
 mod resident_events;
+mod resident_requests;
 mod window;
 
 pub use cli::Command;

@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use super::forms_config::{FormsPalette, RawFormsTheme};
 use super::popup_config::{PopupPalette, RawPopupTheme};
 use crate::AppError;
 
@@ -88,6 +89,7 @@ struct RawTheme {
     light: RawPalette,
     dark: RawPalette,
     popup: RawPopupTheme,
+    forms: RawFormsTheme,
 }
 
 #[derive(Debug, Clone)]
@@ -99,6 +101,8 @@ pub struct ThemeConfig {
     pub dark: Palette,
     pub popup_light: PopupPalette,
     pub popup_dark: PopupPalette,
+    pub forms_light: FormsPalette,
+    pub forms_dark: FormsPalette,
 }
 
 impl ThemeConfig {
@@ -113,6 +117,8 @@ impl ThemeConfig {
             dark: raw.dark.resolve()?,
             popup_light: raw.popup.light.resolve()?,
             popup_dark: raw.popup.dark.resolve()?,
+            forms_light: raw.forms.light.resolve()?,
+            forms_dark: raw.forms.dark.resolve()?,
         })
     }
 }

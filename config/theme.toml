@@ -36,3 +36,26 @@ fallback_surface = "#F3F3F3F2"
 [popup.dark]
 placeholder = "#FFFFFF14"
 fallback_surface = "#202020F2"
+
+# Main window, editor, settings, import dialogs: one accent on a neutral base.
+[forms.light]
+accent = "#005FB8FF"
+accent_hover = "#196EBFFF"
+on_accent = "#FFFFFFFF"
+control = "#FFFFFFB3"
+control_hover = "#F9F9F980"
+control_pressed = "#F9F9F94D"
+control_border = "#0000001A"
+control_strong = "#00000072"
+error = "#C42B1CFF"
+
+[forms.dark]
+accent = "#60CDFFFF"
+accent_hover = "#5AB9E6FF"
+on_accent = "#000000FF"
+control = "#FFFFFF0F"
+control_hover = "#FFFFFF15"
+control_pressed = "#FFFFFF08"
+control_border = "#FFFFFF14"
+control_strong = "#FFFFFF8B"
+error = "#FF99A4FF"

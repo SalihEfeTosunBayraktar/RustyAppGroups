@@ -12,6 +12,9 @@ pub struct AppMeta {
     pub group_shortcut_description: String,
     pub group_app_id: String,
     pub upstream_data_dir_name: String,
+    pub upstream_url: String,
+    pub import_offered_key: String,
+    pub notice_file: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -134,6 +137,7 @@ pub struct TrayConfig {
 pub struct MainWindowConfig {
     pub search_debounce_ms: u32,
     pub max_row_icons: usize,
+    pub watch_ms: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -172,6 +176,7 @@ pub struct AppConfig {
     pub main_window: MainWindowConfig,
     pub cli: CliConfig,
     pub launch: LaunchConfig,
+    pub forms: super::forms_config::FormsConfig,
 }
 
 impl AppConfig {

@@ -9,6 +9,10 @@ group_shortcut_suffix = "- AppGroup Shortcut"
 group_shortcut_description = "{name} - AppGroup Shortcut"
 group_app_id = "AppGroupRs.Group.{hash}"
 upstream_data_dir_name = "AppGroup"
+upstream_url = "https://github.com/iandiv/AppGroup"
+# settings.json key recording that the one-time AppGroup import was offered
+import_offered_key = "AppGroupImportOffered"
+notice_file = "NOTICE.md"
 
 [paths]
 data_dir_name = "appgroup-rs"
@@ -111,6 +115,8 @@ main_icon_resource_id = 1
 [main_window]
 search_debounce_ms = 250
 max_row_icons = 7
+# appgroups.json change check while the main window is open
+watch_ms = 1000
 
 [cli]
 edit_command = "EditGroupWindow"
@@ -166,3 +172,86 @@ icon_memory_cache_max = 512
 software_render = true
 # Probe mode (value = auto-close delay in ms): invisible, click-through, non-activating popup that logs timings to stderr.
 probe_env = "APPGROUP_RS_POPUP_PROBE"
+
+# Main window, editor, settings and import dialogs (Windows 11 settings look). DIPs unless noted.
+[forms]
+window_class = "AppGroupRsForm"
+# Software Direct2D target, as for the popup: keeps the GPU driver out of the resident process.
+software_render = true
+mica = true
+# When set, form windows are created but never shown (RAM probes)
+hidden_env = "APPGROUP_RS_FORMS_HIDDEN"
+# Empty the working set when the last form window closes (pages return to the OS; private bytes unchanged)
+trim_after_close = true
+main_size = [720.0, 640.0]
+editor_size = [680.0, 720.0]
+settings_size = [640.0, 680.0]
+import_size = [560.0, 600.0]
+min_size = [440.0, 360.0]
+pad_x = 28.0
+pad_top = 12.0
+pad_bottom = 16.0
+header_gap = 8.0
+title_h = 56.0
+title_font = 24.0
+title_weight = 600
+section_h = 40.0
+section_font = 14.0
+section_weight = 600
+body_font = 14.0
+caption_font = 12.0
+card_h = 68.0
+card_h_compact = 52.0
+card_gap = 4.0
+card_radius = 6.0
+card_pad = 16.0
+text_gap = 2.0
+leading_size = 32.0
+leading_gap = 16.0
+glyph_size = 16.0
+glyph_view_box = 20.0
+row_icon = 20.0
+row_icon_gap = 6.0
+control_h = 32.0
+control_gap = 8.0
+control_radius = 4.0
+toggle_w = 40.0
+toggle_h = 20.0
+knob_r = 6.0
+knob_r_off = 5.0
+button_min_w = 96.0
+button_pad = 14.0
+icon_button = 32.0
+segment_pad = 12.0
+segment_pill_w = 16.0
+segment_pill_h = 3.0
+# Average glyph advance used to size text-bearing controls without measuring
+char_w = 7.4
+text_w = 260.0
+text_pad = 10.0
+check_size = 20.0
+note_h = 40.0
+empty_h = 180.0
+link_h = 32.0
+toolbar_h = 48.0
+caret_w = 1.0
+stroke = 1.0
+scroll_step = 48.0
+drag_threshold = 4.0
+insert_line = 2.0
+drag_alpha = 0.85
+dim_alpha = 0.45
+image_cache_max = 512
+
+# Fluent UI System Icons 20 px regular (MIT), from iconify; view box = glyph_view_box.
+[forms.glyphs]
+search = "M13.73 14.436a6.5 6.5 0 1 1 .707-.707l3.416 3.418a.5.5 0 0 1-.637.764l-.07-.057zm-.71-.71q.385-.32.707-.706a5.5 5.5 0 1 0-.707.707"
+refresh = "M4 10a6 6 0 0 1 10.472-4H12.5a.5.5 0 0 0 0 1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-1 0v1.601a7 7 0 1 0 1.98 4.361a.5.5 0 1 0-.998.076Q16 9.766 16 10a6 6 0 0 1-12 0"
+add = "M10 2.5a.5.5 0 0 1 .5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3a.5.5 0 0 1 .5-.5"
+more = "M6.25 10a1.25 1.25 0 1 1-2.5 0a1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0a1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5a1.25 1.25 0 0 0 0 2.5"
+edit = "M17.181 2.927a2.975 2.975 0 0 0-4.259-.054l-9.375 9.375a2.44 2.44 0 0 0-.656 1.194l-.877 3.950a.5.5 0 0 0 .596.597l3.927-.873a2.5 2.5 0 0 0 1.234-.678l9.358-9.358a2.975 2.975 0 0 0 .052-4.153m-3.552.653a1.975 1.975 0 1 1 2.793 2.793l-.671.671l-2.793-2.792zm-1.378 1.380l2.793 2.792l-7.980 7.980a1.5 1.5 0 0 1-.744.409l-3.160.702l.708-3.183c.059-.267.193-.511.386-.704z"
+close = "m4.089 4.216l.057-.07a.5.5 0 0 1 .638-.057l.07.057L10 9.293l5.146-5.147a.5.5 0 0 1 .638-.057l.07.057a.5.5 0 0 1 .057.638l-.057.07L10.707 10l5.147 5.146a.5.5 0 0 1 .057.638l-.057.07a.5.5 0 0 1-.638.057l-.07-.057L10 10.707l-5.146 5.147a.5.5 0 0 1-.638.057l-.07-.057a.5.5 0 0 1-.057-.638l.057-.07L9.293 10L4.146 4.854a.5.5 0 0 1-.057-.638l.057-.07z"
+grip = "M7 5a1 1 0 1 0 0-2a1 1 0 0 0 0 2m0 6a1 1 0 1 0 0-2a1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0a1 1 0 0 1 2 0m5-11a1 1 0 1 0 0-2a1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0a1 1 0 0 1 2 0m-1 7a1 1 0 1 0 0-2a1 1 0 0 0 0 2"
+check = "M3.374 10.168a.5.5 0 0 0-.748.664l4 4.5a.5.5 0 0 0 .728.022l10.5-10.5a.5.5 0 0 0-.707-.708L7.020 14.271z"
+back = "M9.159 16.867a.5.5 0 1 0 .674-.739l-6.168-5.630h13.831a.5.5 0 0 0 0-1H3.668l6.165-5.629a.5.5 0 0 0-.674-.738L2.243 9.445a.75.75 0 0 0-.24.631a.75.75 0 0 0 .24.477z"
+apps = "M4.5 17a1.5 1.5 0 0 1-1.493-1.355L3 15.501v-11a1.5 1.5 0 0 1 1.356-1.493L4.5 3H9a1.5 1.5 0 0 1 1.493 1.355l.007.145v.254l2.189-2.269a1.5 1.5 0 0 1 2.007-.138l.116.101l2.757 2.725a1.5 1.5 0 0 1 .111 2.011l-.103.116l-2.311 2.2h.234a1.5 1.5 0 0 1 1.493 1.356L17 11v4.5a1.5 1.5 0 0 1-1.355 1.493L15.5 17zm5-6.5H4v5a.5.5 0 0 0 .326.47l.084.023l.09.008h5zm6 0h-5V16h5a.5.5 0 0 0 .492-.41L16 15.5V11a.5.5 0 0 0-.41-.491zm-5-2.79V9.5h1.79zM9 4H4.5a.5.5 0 0 0-.492.411L4 4.501v5h5.5v-5a.5.5 0 0 0-.326-.469L9.09 4.010zm5.122-.826a.5.5 0 0 0-.645-.053l-.068.06l-2.616 2.713a.5.5 0 0 0-.057.623l.063.078l2.616 2.615a.5.5 0 0 0 .62.07l.078-.061l2.758-2.627a.5.5 0 0 0 .054-.638l-.059-.069z"

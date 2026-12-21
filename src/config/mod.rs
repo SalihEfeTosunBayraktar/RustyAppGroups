@@ -1,4 +1,5 @@
 mod app_config;
+mod forms_config;
 mod i18n;
 mod popup_config;
 mod theme_config;
@@ -7,6 +8,7 @@ mod theme_config;
 mod config_tests;
 
 pub use app_config::*;
+pub use forms_config::{FormsConfig, FormsPalette};
 pub use i18n::{Locale, Locales};
 pub use popup_config::{PopupPalette, PopupView};
 pub use theme_config::{FontSizes, Palette, RgbaColor, ThemeConfig};

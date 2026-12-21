@@ -9,8 +9,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::language;
 use super::message::{ClickPoint, Message};
-use super::router::{LogHost, Router};
+use super::router::Router;
+use crate::app_windows::{EditorWin, MainWin, SharedHost, WindowsHost};
 use crate::config::{ConfigBundle, Locale};
+use crate::forms::requests::{self, WM_FORMS_REQUEST};
 use crate::launch::launch_all;
 use crate::model::{GroupStore, Settings};
 use crate::paths::DataPaths;
@@ -21,19 +23,20 @@ const TASKBAR_CREATED: windows::core::PCWSTR = w!("TaskbarCreated");
 
 pub struct ResidentApp {
     pub cfg: ConfigBundle,
-    #[allow(dead_code)] // read by the popup and editor hosts (Q4, Q5)
     pub paths: DataPaths,
     pub settings: Settings,
     pub store: GroupStore,
-    pub router: Router<LazyPopupHost, LogHost, LogHost>,
+    pub router: Router<LazyPopupHost, MainWin, EditorWin>,
+    pub windows: SharedHost,
     tray: Option<TrayManager>,
     taskbar_created: u32,
 }
 
 impl ResidentApp {
     pub fn new(cfg: ConfigBundle, paths: DataPaths, settings: Settings, store: GroupStore) -> Self {
-        let router = Router::new(LazyPopupHost::new(cfg.clone(), paths.clone()), LogHost, LogHost);
-        Self { cfg, paths, settings, store, router, tray: None, taskbar_created: 0 }
+        let windows: SharedHost = std::rc::Rc::new(std::cell::RefCell::new(WindowsHost::new(cfg.clone(), paths.clone())));
+        let router = Router::new(LazyPopupHost::new(cfg.clone(), paths.clone()), MainWin(windows.clone()), EditorWin(windows.clone()));
+        Self { cfg, paths, settings, store, router, windows, tray: None, taskbar_created: 0 }
     }
 
     fn locale(&self) -> &Locale {
@@ -46,6 +49,7 @@ impl ResidentApp {
         // SAFETY: registers a system-wide message name.
         self.taskbar_created = unsafe { RegisterWindowMessageW(TASKBAR_CREATED) };
         self.router.popup.set_controller(hwnd);
+        requests::set_controller(hwnd);
         self.tray = Some(TrayManager::new(hwnd, self.cfg.app.tray.clone()));
         self.sync_tray();
     }
@@ -71,6 +75,10 @@ impl ResidentApp {
             if let Some(PopupOutcome::Edit(id)) = outcome {
                 self.router.dispatch(&Message::ShowEdit { id });
             }
+            return Some(LRESULT(0));
+        }
+        if msg == WM_FORMS_REQUEST {
+            self.on_requests();
             return Some(LRESULT(0));
         }
         if msg == WM_TRAY {

@@ -43,6 +43,11 @@ impl LazyPopupHost {
         self.manager.as_mut()
     }
 
+    /// Drops the manager so the next popup picks up changed settings.
+    pub fn reset(&mut self) {
+        self.manager = None;
+    }
+
     /// Popup messages sent to the controller; `None` when `msg` is not one of them.
     pub fn handle_message(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<Option<PopupOutcome>> {
         self.manager.as_mut()?.handle_message(msg, wparam, lparam)
