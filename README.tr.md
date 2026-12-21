@@ -10,11 +10,12 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.0-4CC2FF?style=flat-square" alt="Sürüm v0.1.0" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.0-4CC2FF?style=flat-square" alt="Sürüm v0.1.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011-0067C0?style=flat-square" alt="Windows 11" />
   <img src="https://img.shields.io/badge/boyut-~2.5%20MB-2ea043?style=flat-square" alt="Boyut ~2.5 MB" />
   <img src="https://img.shields.io/badge/dil-Rust-dea584?style=flat-square" alt="Rust ile geliştirildi" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-8b949e?style=flat-square" alt="MIT Lisansı" /></a>
+  <a href="https://rustyard.store/apps/rustyappgroups/"><img src="https://rustyard.store/badge.svg" alt="Rustyard'da listelendi"></a>
 </p>
 
 <p>
@@ -22,7 +23,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest">
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest">
     <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.0)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.0) İndir" />
   </a>
 </p>
@@ -99,7 +100,7 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 
 ## Hızlı Başlangıç
 
-1. **`RustyAppGroups.exe`** dosyasını [Son Sürüm](https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest) sayfasından indirip herhangi bir klasörden çalıştırın. Kurulum veya çalışma zamanı gerekmez.
+1. **`RustyAppGroups.exe`** dosyasını [Son Sürüm](https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest) sayfasından indirip herhangi bir klasörden çalıştırın. Kurulum veya çalışma zamanı gerekmez.
 2. Ana penceredeki **+** düğmesine tıklayın, gruba ad verin, birkaç uygulama ekleyip kaydedin.
 3. Grup simgesini ana pencereden görev çubuğuna sürükleyin (veya `%LOCALAPPDATA%\appgroup-rs\Groups\<Ad>` klasörünü açıp kısayolu sabitleyin). Sabitlenen düğmeye tıklayınca açılır pencere görünür.
 4. Komut satırı: `RustyAppGroups.exe "<Grup>"` açılır pencere açar, `RustyAppGroups.exe LaunchAll --groupName="<Grup>"` tüm öğeleri başlatır, `--silent` yerleşik süreci pencere açmadan başlatır (otomatik başlatma bunu kullanır).
