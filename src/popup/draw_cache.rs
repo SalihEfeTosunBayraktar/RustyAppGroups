@@ -18,6 +18,8 @@ pub struct DrawCache {
     pub brush: ID2D1SolidColorBrush,
     pub header: IDWriteTextFormat,
     pub label: Option<IDWriteTextFormat>,
+    /// Section band labels, only for sectioned popups.
+    pub section: Option<IDWriteTextFormat>,
     pub edit_glyph: Vec<Seg>,
     /// Per item: bitmap and its pixel size.
     pub icons: Vec<Option<(ID2D1Bitmap, u32, u32)>>,
@@ -34,7 +36,11 @@ impl DrawCache {
             LabelMode::Bottom => Some(dwrite::text_format(dw, family, spec.label_size, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?),
             LabelMode::Right => Some(dwrite::text_format(dw, family, spec.label_size, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?),
         };
-        Ok(Self { brush: d2d::brush(rt, OPAQUE)?, header, label, edit_glyph: parse(&v.edit_icon_path), icons: vec![None; spec.items] })
+        let section = match spec.sections {
+            Some(_) => Some(dwrite::text_format(dw, family, theme.font_sizes.caption, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?),
+            None => None,
+        };
+        Ok(Self { brush: d2d::brush(rt, OPAQUE)?, header, label, section, edit_glyph: parse(&v.edit_icon_path), icons: vec![None; spec.items] })
     }
 
     /// Uploads straight-alpha pixels as the icon of item `index`.

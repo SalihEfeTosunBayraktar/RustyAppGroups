@@ -8,7 +8,8 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::actions::{post, Action, WM_POPUP_FRAME};
 use super::draw::Hit;
-use super::window::set_dark;
+use super::window::{set_backdrop, set_dark};
+use super::window_hover::HOVER_TIMER;
 use super::window_state::{Drag, Handled, PopupWindow};
 use crate::ui_common::theme::{is_theme_setting, resolve};
 use crate::ui_common::theme_registry::read_inputs;
@@ -29,12 +30,14 @@ impl PopupWindow {
             WM_PAINT => self.on_paint(),
             WM_POPUP_FRAME => {
                 self.render();
+                crate::trace::mark("pop.frame");
             }
             WM_ERASEBKGND => return Handled::Result(LRESULT(1)),
             WM_TIMER => self.on_timer(wparam.0),
             WM_MOUSEMOVE => self.on_move(xy(lparam)),
             WM_MOUSELEAVE => {
                 (self.hover, self.tracking_leave) = (None, false);
+                self.hover_changed();
                 self.invalidate();
             }
             WM_LBUTTONDOWN => self.on_down(xy(lparam)),
@@ -83,6 +86,7 @@ impl PopupWindow {
         match id {
             FOCUS_TIMER => return post(Action::FocusPoll),
             PROBE_TIMER => return post(Action::Close),
+            HOVER_TIMER => return self.hover_due(),
             _ => {}
         }
         if !self.render() {
@@ -110,6 +114,7 @@ impl PopupWindow {
         let hover = self.hit(pt);
         if hover != self.hover {
             self.hover = hover;
+            self.hover_changed();
             self.invalidate();
         }
     }
@@ -132,6 +137,7 @@ impl PopupWindow {
 
     fn on_down(&mut self, pt: (i32, i32)) {
         self.pressed = self.hit(pt);
+        self.hover_changed();
         if let (Some(Hit::Cell(i)), true) = (self.pressed, self.reorder_allowed) {
             self.drag = Some(Drag { current: i, start: pt, active: false });
         }
@@ -183,6 +189,7 @@ impl PopupWindow {
         let inputs = read_inputs(&cfg.app.popup_view);
         self.theme = resolve(self.theme_mode, self.accent_setting, &inputs, cfg.theme.accent_tint_opacity);
         set_dark(self.hwnd, self.theme.dark);
+        self.backdrop = set_backdrop(self.hwnd, self.theme.transparency);
         self.invalidate();
     }
 }

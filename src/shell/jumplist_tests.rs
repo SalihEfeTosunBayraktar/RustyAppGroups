@@ -25,7 +25,7 @@ fn task_arguments_follow_the_cli_grammar() {
     let spec = JumpListSpec {
         group_id: "7",
         group_name: "Dev Tools",
-        exe: Path::new(r"C:\x\appgroup-rs.exe"),
+        exe: Path::new(r"C:\x\RustyAppGroups.exe"),
         edit_title: "Edit",
         launch_all_title: "All",
     };

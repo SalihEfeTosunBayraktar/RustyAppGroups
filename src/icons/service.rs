@@ -25,7 +25,7 @@ pub struct IconOutput {
 pub struct IconService {
     pub(super) worker: IconWorker,
     pub(super) cfg: IconConfig,
-    paths: DataPaths,
+    pub(super) paths: DataPaths,
     index: Mutex<CacheIndex>,
     inflight: Mutex<HashMap<PathBuf, Vec<Sender<Shared>>>>,
 }
@@ -68,11 +68,12 @@ impl IconService {
         if leader {
             let (owned, canvas) = (path.to_path_buf(), self.cfg.png_size);
             let label = path.display().to_string();
-            let result: Shared = self
-                .worker
-                .run(self.timeout(), &label, move |wic| source::extract(wic, &owned, canvas))
-                .and_then(|r| r)
-                .map(Arc::new);
+            let result: Shared = self.remote_icon(path).unwrap_or_else(|| {
+                self.worker
+                    .run(self.timeout(), &label, move |wic| source::extract(wic, &owned, canvas))
+                    .and_then(|r| r)
+                    .map(Arc::new)
+            });
             let waiters = self.inflight.lock().map_err(poisoned)?.remove(path).unwrap_or_default();
             waiters.iter().for_each(|w| drop(w.send(result.clone())));
         }

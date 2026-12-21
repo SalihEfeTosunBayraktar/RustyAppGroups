@@ -96,7 +96,7 @@ impl PopupWindow {
         Self {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
-            theme: ResolvedTheme { dark: true, accent_tint: None }, backdrop: false, content: None, shown_at: None,
+            theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None,
             hover: None, pressed: None, scroll: 0.0, drag: None, tracking_leave: false, reorder_allowed: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
@@ -141,6 +141,7 @@ impl PopupWindow {
         let rt = unsafe { self.shared.d2d.CreateHwndRenderTarget(&props, &hwnd_props)? };
         // SAFETY: Live target; ClearType fringes on a transparent surface, so use grayscale text.
         unsafe { rt.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE) };
+        crate::trace::mark("pop.rt_created");
         let base: &ID2D1RenderTarget = &rt;
         let mut cache = DrawCache::new(base, &self.shared.dwrite, &self.shared.cfg.theme, &self.shared.cfg.app.popup_view, &self.spec)?;
         for (i, slot) in self.slots.iter().enumerate() {
@@ -148,6 +149,7 @@ impl PopupWindow {
                 cache.set_icon(base, i, img);
             }
         }
+        crate::trace::mark("pop.cache_built");
         (self.target, self.cache) = (Some(rt), Some(cache));
         Ok(())
     }

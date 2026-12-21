@@ -37,13 +37,14 @@ fn read_binary(key: &str, value: &str) -> Option<Vec<u8>> {
     })
 }
 
-/// Current values of SystemUsesLightTheme, AppsUseLightTheme, ColorPrevalence and the accent palette.
+/// Current values of SystemUsesLightTheme, AppsUseLightTheme, ColorPrevalence, EnableTransparency and the accent palette.
 pub fn read_inputs(view: &PopupView) -> ThemeInputs {
     let key = view.personalize_key.as_str();
     ThemeInputs {
         system_uses_light: read_dword(key, "SystemUsesLightTheme").map(|v| v == 1),
         apps_use_light: read_dword(key, "AppsUseLightTheme").map(|v| v == 1),
         color_prevalence: read_dword(key, "ColorPrevalence") == Some(1),
+        enable_transparency: read_dword(key, "EnableTransparency").map(|v| v == 1),
         accent_dark2: read_binary(&view.accent_key, &view.accent_palette_value)
             .and_then(|b| palette_color(&b, view.accent_palette_index)),
     }

@@ -104,3 +104,50 @@ fn text_editing_on_char_boundaries() {
     assert_eq!(t.key("aç", EditKey::Delete), Some("ç".into()));
     assert_eq!(t.key("ç", EditKey::Left), None);
 }
+
+#[test]
+fn dragging_items_across_bands_and_activating_swatches() {
+    let header = |band: usize| {
+        Node::Card(Card {
+            title: format!("Band {band}"),
+            band: Some((10, band)),
+            band_header: true,
+            ..Card::default()
+        })
+    };
+    let item = |idx: usize, band: usize| {
+        Node::Card(Card {
+            title: format!("Item {idx}"),
+            reorder: Some((10, idx)),
+            band: Some((10, band)),
+            indent: true,
+            ..Card::default()
+        })
+    };
+    let swatch = Node::Card(Card {
+        controls: vec![Control::Swatches { id: 99, colors: vec![None, Some(crate::config::RgbaColor::from_hex("#5B8DEF").unwrap())], selected: 0 }],
+        ..Card::default()
+    });
+    let f = frame(vec![header(0), item(0, 0), header(1), swatch, header(2), item(1, 2)]);
+    let top = f.viewport.top;
+    let mut inter = Interaction::default();
+    let from = f.body.boxes[1].rect;
+    let empty_header = f.body.boxes[2].rect;
+    inter.mouse_down(&f, from.center_x(), from.center_y() + top);
+    inter.mouse_move(&f, empty_header.center_x(), empty_header.center_y() + top, cfg().drag_threshold);
+    assert_eq!(
+        inter.mouse_up(&f, empty_header.center_x(), empty_header.center_y() + top),
+        Some(Event::MoveToBand { list: 10, from: 0, band: 1, slot: usize::MAX })
+    );
+    let sw = f.body.boxes[3].controls[0].parts[1];
+    inter.mouse_down(&f, sw.center_x(), sw.center_y() + top);
+    assert_eq!(inter.mouse_up(&f, sw.center_x(), sw.center_y() + top), Some(Event::Activate { id: 99, option: 1 }));
+    let back = f.body.boxes[5].rect;
+    let top_header = f.body.boxes[0].rect;
+    inter.mouse_down(&f, back.center_x(), back.center_y() + top);
+    inter.mouse_move(&f, top_header.center_x(), top_header.center_y() + top, cfg().drag_threshold);
+    assert_eq!(
+        inter.mouse_up(&f, top_header.center_x(), top_header.center_y() + top),
+        Some(Event::MoveToBand { list: 10, from: 1, band: 0, slot: 0 })
+    );
+}

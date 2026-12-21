@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use windows::core::{Interface, PCWSTR};
 use windows::Win32::System::Com::{CoCreateInstance, IPersistFile, CLSCTX_INPROC_SERVER, STGM_READWRITE};
-use windows::Win32::UI::Shell::{IShellLinkW, SHChangeNotify, ShellLink, SHCNE_ASSOCCHANGED, SHCNF_FLUSH};
+use windows::Win32::UI::Shell::{IShellLinkW, SHChangeNotify, ShellLink, SHCNE_ASSOCCHANGED, SHCNE_UPDATEITEM, SHCNF_FLUSH, SHCNF_PATHW};
 
 use super::lnk::read_lnk;
 
@@ -47,6 +47,16 @@ pub fn set_icon(lnk: &Path, icon: &Path) -> windows::core::Result<()> {
         link.SetIconLocation(PCWSTR(icon_w.as_ptr()), 0)?;
         file.Save(PCWSTR(lnk_w.as_ptr()), true)
     }
+}
+
+/// Asks the shell to re-read a single icon or shortcut file.
+pub fn refresh_item(path: &Path) {
+    if path.as_os_str().is_empty() || !path.exists() {
+        return;
+    }
+    let wide: Vec<u16> = path.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
+    // SAFETY: NUL-terminated path that lives across the call.
+    unsafe { SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH, Some(wide.as_ptr().cast()), None) };
 }
 
 /// Asks the shell to re-read icons (taskbar refresh without restarting Explorer).

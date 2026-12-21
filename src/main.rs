@@ -48,6 +48,9 @@ fn main() {
     appgroup_rs::ui_common::dpi::enable_per_monitor_v2();
     let at = cursor();
     let app = embedded_app();
+    appgroup_rs::trace::init(&app.popup_view.trace_env);
+    appgroup_rs::trace::mark_process_start("helper.created");
+    appgroup_rs::trace::mark("helper.main");
     let command = process::cli::parse(std::env::args().skip(1), &app.cli);
     if matches!(command, Command::LaunchAllByName(_) | Command::LaunchAllById(_)) {
         if let Err(err) = run_launch_all(&command) {
@@ -57,7 +60,7 @@ fn main() {
     }
     let message = message_for(&command, at);
     match process::forward_or_claim(&app.ipc, message.as_ref()) {
-        Outcome::Forwarded => {}
+        Outcome::Forwarded => appgroup_rs::trace::mark("helper.forwarded"),
         Outcome::BecomeResident(guard) => {
             if let Err(err) = process::run_resident(guard, message) {
                 eprintln!("{err}");

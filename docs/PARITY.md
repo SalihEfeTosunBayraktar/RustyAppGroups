@@ -12,8 +12,8 @@ Gaps too large to fix in the closing pass are queued as Q9 and Q10.
 | --- | --- | --- | --- |
 | 1 | One binary; helper records cursor, forwards `Name\|x,y` via `WM_COPYDATA` (dwData 100, UTF-16), exits before heavy init | implemented | Helper wall time 37 ms median ([PERFORMANCE](PERFORMANCE.md)) |
 | 2 | Args: none, `"<Group>"`, `EditGroupWindow --id=N`, `LaunchAll --groupName/--groupId`, `--silent` | implemented | `process/cli.rs` with tests |
-| 3 | Autostart `Run\appgroup-rs` = `"<exe>" --silent`, default on, reconciled on load | implemented | Reconciled at start and after settings changes |
-| 4 | Main tray icon: Show, Exit, double-click shows main, re-add on `TaskbarCreated` | implemented | Not seen live (tray off in probes) |
+| 3 | Autostart `Run\RustyAppGroups` = `"<exe>" --silent`, default on, reconciled on load | implemented | Reconciled at start and after settings changes |
+| 4 | Main tray icon: Show, Exit, click/double-click shows main, re-add on `TaskbarCreated` | implemented | Single left-click opens main directly (Q24) |
 | 5 | Per-group tray icons (`showOnTray`, uID 0x1000+id, click opens popup, menu Edit / Launch All) | implemented | Plan logic unit tested; not seen live |
 | 6 | Jump list on the pinned shortcut: Edit this Group, Launch All | implemented | Store content verified; not on a real pinned button |
 
@@ -52,7 +52,7 @@ Gaps too large to fix in the closing pass are queued as Q9 and Q10.
 | 25 | Other `.lnk`: UWP package logo, then IconLocation, then target | partial | IconLocation and target work; the UWP manifest logo lookup is replaced by `IShellItemImageFactory` |
 | 26 | `.url` icons: `IconFile=` http download (5 s) or local file | partial | Local files only; http download missing, see **Q9** |
 | 27 | Per-file lock with 2 s timeout | partial | Lock and timeout exist; a hung shell call keeps the single worker busy, see **Q10** |
-| 28 | Grid icon: grid 2 / grid 3 (>= 9 items), 2 items diagonal, `cell-10`, 5 px padding | implemented | |
+| 28 | Grid icon: grid 2 / grid 3 (>= 9 items), 2 items row-major on top row, `cell-10`, 5 px padding | implemented | Intentional divergence from AppGroup's diagonal 2-item placement on user request (Q23) |
 | 29 | ICO writer, PNG frames 256/128/64/32/16, 32 bpp | implemented | Loaded back with `LoadImageW` |
 | 30 | Popup draws 256 px PNGs scaled at draw time | implemented | |
 

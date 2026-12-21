@@ -23,6 +23,14 @@ pub fn cell_size(labels: LabelMode, m: &PopupMetrics) -> (f32, f32) {
 /// Grid width in DIPs: `columns` cells, at least two with a header (unless right labels),
 /// at least `min_width_right_labels` with right labels.
 pub fn grid_width(spec: &PopupSpec, m: &PopupMetrics) -> f32 {
+    match &spec.sections {
+        Some(plan) => plan.grid_size(spec, m).0,
+        None => plain_grid_width(spec, m),
+    }
+}
+
+/// Grid width without section bands.
+pub fn plain_grid_width(spec: &PopupSpec, m: &PopupMetrics) -> f32 {
     let (cell_w, _) = cell_size(spec.labels, m);
     let right = spec.labels == LabelMode::Right;
     let mut cols = spec.columns;
@@ -34,6 +42,9 @@ pub fn grid_width(spec: &PopupSpec, m: &PopupMetrics) -> f32 {
 }
 
 pub fn grid_height(spec: &PopupSpec, m: &PopupMetrics) -> f32 {
+    if let Some(plan) = &spec.sections {
+        return plan.grid_size(spec, m).1;
+    }
     spec.rows() as f32 * cell_size(spec.labels, m).1
 }
 

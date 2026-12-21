@@ -2,6 +2,7 @@
 
 use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, ID2D1SolidColorBrush, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE};
 
+use super::band_drag::band_drop;
 use super::frame::{Area, Frame, Hit};
 use super::images::{BitmapCache, ImageStore};
 use super::input::{drop_index, Interaction};
@@ -85,7 +86,14 @@ impl Painter<'_> {
         let frame = self.s.frame;
         let Some(drag) = self.s.inter.drag.filter(|d| d.active) else { return };
         let dy = frame.offset(Area::Body, self.s.inter.scroll);
-        if let Some(line) = insertion_y(frame, &drag, self.s.inter.scroll) {
+        if let Some(drop) = band_drop(frame, &drag, self.s.inter.scroll) {
+            if let Some(b) = drop.highlight_header.and_then(|i| frame.body.boxes.get(i)) {
+                self.stroke_rounded(b.rect.offset(0.0, dy), self.s.cfg.card_radius, self.s.look.forms.accent);
+            }
+            let left = frame.viewport.left + self.s.cfg.pad_x + if drop.indent { self.s.cfg.indent_x } else { 0.0 };
+            let r = RectF::new(left, drop.line_y + dy - self.s.cfg.insert_line, frame.viewport.right - self.s.cfg.pad_x, drop.line_y + dy + self.s.cfg.insert_line);
+            d2d::fill_rounded(self.rt, r, self.s.cfg.insert_line, self.set(self.s.look.forms.accent));
+        } else if let Some(line) = insertion_y(frame, &drag, self.s.inter.scroll) {
             let r = RectF::new(frame.viewport.left + self.s.cfg.pad_x, line + dy - self.s.cfg.insert_line, frame.viewport.right - self.s.cfg.pad_x, line + dy + self.s.cfg.insert_line);
             d2d::fill_rounded(self.rt, r, self.s.cfg.insert_line, self.set(self.s.look.forms.accent));
         }

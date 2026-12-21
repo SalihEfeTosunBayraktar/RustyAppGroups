@@ -46,11 +46,15 @@ pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
         rt.Clear(Some(&D2D1_COLOR_F::default()));
     }
     let full = RectF::new(0.0, 0.0, s.layout.width, s.layout.height);
-    if !s.look.backdrop {
-        fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
-    }
     if let Some(tint) = s.look.accent_tint {
+        if !s.look.backdrop {
+            fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
+        }
         fill(rt, cache, full, tint, 1.0);
+    } else if s.look.backdrop {
+        fill(rt, cache, full, s.look.popup.acrylic_tint, 1.0);
+    } else {
+        fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
     }
     if let Some((card, line_y)) = s.layout.card {
         fill(rt, cache, card, s.look.palette.card_fill, 1.0);
@@ -91,6 +95,7 @@ fn draw_grid(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     // SAFETY: Clip pushed and popped within this function, between BeginDraw/EndDraw.
     unsafe { rt.PushAxisAlignedClip(&d2d::rect(vp), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) };
     let (dx, dy) = (s.content.dx, s.content.dy - s.scroll);
+    super::section_draw::draw_bands(rt, cache, s, (dx, dy));
     for (i, cell) in s.layout.cells.iter().enumerate() {
         draw_cell(rt, cache, s, i, cell, (dx, dy));
     }

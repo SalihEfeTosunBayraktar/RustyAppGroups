@@ -51,7 +51,10 @@ impl<'a> Look<'a> {
     }
 }
 
-const ALL_GLYPHS: [Glyph; 10] = [Glyph::Search, Glyph::Refresh, Glyph::Add, Glyph::More, Glyph::Edit, Glyph::Close, Glyph::Grip, Glyph::Check, Glyph::Back, Glyph::Apps];
+const ALL_GLYPHS: [Glyph; 12] = [
+    Glyph::Search, Glyph::Refresh, Glyph::Add, Glyph::More, Glyph::Edit, Glyph::Close,
+    Glyph::Grip, Glyph::Check, Glyph::Back, Glyph::Apps, Glyph::ChevronDown, Glyph::ChevronRight,
+];
 
 fn formats(dw: &IDWriteFactory, family: &str, cfg: &FormsConfig) -> windows::core::Result<Formats> {
     let normal = DWRITE_FONT_WEIGHT_NORMAL;

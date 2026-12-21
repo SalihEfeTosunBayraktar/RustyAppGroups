@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use super::dirs::io_err;
 use crate::config::embedded_app;
 use crate::icons::grid::grid_allowed;
-use crate::icons::{Bgra, IconService};
+use crate::icons::{Bgra, GridItem, IconService};
+use crate::popup::grayscale::remove_stale_bw;
 use crate::AppError;
 
 const ICO_EXT: &str = "ico";
@@ -105,8 +106,8 @@ fn write_regular(icons: &IconService, src: &Path, hidden: &Path, base: &str, ico
 }
 
 /// Writes the icon for group `name` into `hidden` and returns the `.ico` path.
-/// `items` are the item paths in display order (used by grid icons).
-pub fn write_group_icon(icons: &IconService, choice: &IconChoice, name: &str, hidden: &Path, items: &[PathBuf]) -> Result<PathBuf, AppError> {
+/// `items` are the items in display order (used by grid icons).
+pub fn write_group_icon(icons: &IconService, choice: &IconChoice, name: &str, hidden: &Path, items: &[GridItem]) -> Result<PathBuf, AppError> {
     let base = format!("{name}_{}", choice.kind());
     let ico = hidden.join(format!("{base}.{ICO_EXT}"));
     match choice {
@@ -118,5 +119,6 @@ pub fn write_group_icon(icons: &IconService, choice: &IconChoice, name: &str, hi
             icons.write_ico(&img, &ico).map_err(icon_err)?;
         }
     }
+    remove_stale_bw(&ico, &embedded_app().popup_view.bw_icon_suffix);
     Ok(ico)
 }

@@ -46,6 +46,8 @@ impl Painter<'_> {
             Control::Text { text, placeholder, .. } => self.text_box(cb.rect, text, placeholder, st),
             Control::Button { label, primary, enabled, .. } => self.button(cb.rect, label, *primary && *enabled, st),
             Control::IconButton { glyph, .. } => self.icon_button(cb.rect, *glyph, st),
+            Control::ColorDot { color, .. } => self.color_dot(cb.rect, *color, st),
+            Control::Swatches { colors, selected, .. } => self.swatches(cb, colors, *selected, st),
             Control::Check { on, .. } => self.check(cb.rect, *on),
             Control::Images { keys, more } => self.images(cb.rect, keys, more.as_deref()),
             Control::Label(t) => d2d::text(self.rt, t, &self.s.res.formats.caption, cb.rect, self.set(self.s.look.palette.text_secondary)),
@@ -136,6 +138,50 @@ impl Painter<'_> {
         }
         let r = rect.centered(cfg.glyph_size, cfg.glyph_size);
         fill_icon(self.rt, self.s.res.glyph(glyph), cfg.glyph_view_box, r, self.set(self.s.look.palette.text_primary));
+    }
+
+    fn stroke_circle(&self, x: f32, y: f32, r: f32, width: f32, color: crate::config::RgbaColor) {
+        let e = D2D1_ELLIPSE { point: d2d::point(x, y), radiusX: r, radiusY: r };
+        // SAFETY: Inside BeginDraw/EndDraw.
+        unsafe { self.rt.DrawEllipse(&e, self.set(color), width, None) };
+    }
+
+    fn draw_dot(&self, rect: RectF, size: f32, color: Option<crate::config::RgbaColor>) {
+        let (cx, cy, r) = (rect.center_x(), rect.center_y(), size * 0.5);
+        match color {
+            Some(c) => {
+                self.circle(cx, cy, r, c);
+                self.stroke_circle(cx, cy, r, self.s.cfg.stroke, self.s.look.forms.control_border);
+            }
+            None => {
+                let f = self.s.look.forms;
+                self.circle(cx, cy, r, f.control);
+                self.stroke_circle(cx, cy, r, self.s.cfg.stroke, f.control_strong);
+                let d = r * 0.55;
+                d2d::line(self.rt, (cx - d, cy + d), (cx + d, cy - d), self.s.cfg.stroke, self.set(f.control_strong));
+            }
+        }
+    }
+
+    fn color_dot(&self, rect: RectF, color: Option<crate::config::RgbaColor>, st: State) {
+        let (cfg, f) = (self.s.cfg, self.s.look.forms);
+        if st.hover.is_some() {
+            d2d::fill_rounded(self.rt, rect, cfg.control_radius, self.set(if st.pressed { f.control_pressed } else { f.control_hover }));
+        }
+        self.draw_dot(rect, cfg.color_dot_size, color);
+    }
+
+    fn swatches(&self, cb: &ControlBox, colors: &[Option<crate::config::RgbaColor>], selected: usize, st: State) {
+        let (cfg, f) = (self.s.cfg, self.s.look.forms);
+        for (i, (part, color)) in cb.parts.iter().zip(colors).enumerate() {
+            let dot = if selected == i { cfg.swatch_size - cfg.stroke * 5.0 } else { cfg.swatch_size - cfg.stroke * 2.0 };
+            self.draw_dot(*part, dot, *color);
+            if selected == i {
+                self.stroke_circle(part.center_x(), part.center_y(), cfg.swatch_size * 0.5, cfg.insert_line, f.accent);
+            } else if st.hover == Some(i) {
+                self.stroke_circle(part.center_x(), part.center_y(), cfg.swatch_size * 0.5, cfg.stroke, f.control_strong);
+            }
+        }
     }
 
     fn check(&self, rect: RectF, on: bool) {

@@ -62,6 +62,8 @@ pub struct PopupManager {
     pub(super) gray: Option<(String, PathBuf)>,
     pub(super) probe_ms: Option<u32>,
     pub(super) request_at: Option<Instant>,
+    /// Hover preview window, created on the first preview request.
+    pub(super) preview: Option<super::preview::Preview>,
     _com: ComGuard,
 }
 
@@ -74,7 +76,7 @@ impl PopupManager {
         Ok(Self {
             shared: Rc::new(Shared { cfg, d2d, dwrite }), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
             guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
-            settings, last_sub_open: Instant::now(), next_token: 1, gray: None, probe_ms, request_at: None, _com: ComGuard::new(),
+            settings, last_sub_open: Instant::now(), next_token: 1, gray: None, probe_ms, request_at: None, preview: None, _com: ComGuard::new(),
         })
     }
 
@@ -112,6 +114,7 @@ impl PopupManager {
         let now = Instant::now();
         for r in self.loader.drain() {
             let Some(img) = r.image else { continue };
+            crate::trace::mark("pop.icon");
             if let Some(open) = self.chain.iter().chain(self.closing.iter()).find(|o| o.token == r.token) {
                 if let Ok(mut w) = open.cell.try_borrow_mut() {
                     if w.set_icon(&r.key, img, Some(now)) {

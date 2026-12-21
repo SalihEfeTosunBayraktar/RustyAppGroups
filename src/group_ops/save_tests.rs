@@ -87,7 +87,12 @@ fn validation_rejects_bad_drafts_before_writing() {
     assert_eq!(err(draft(group("  ", &[]), IconChoice::Grid(2))), Invalid::NameRequired);
     assert_eq!(err(draft(group("a/b", &[]), IconChoice::Grid(2))), Invalid::NameInvalid);
     assert_eq!(err(draft(group("A", &[]), IconChoice::None)), Invalid::IconRequired);
-    assert_eq!(err(draft(group("A", &[NOTEPAD]), IconChoice::Grid(3))), Invalid::IconRequired);
+    assert_eq!(err(draft(group("A", &[]), IconChoice::Grid(2))), Invalid::IconRequired);
+    assert_eq!(err(draft(group("A", &[NOTEPAD, REGEDIT]), IconChoice::Grid(3))), Invalid::Grid3NeedsItems);
+    assert_eq!(Invalid::Grid3NeedsItems.locale_key(), "dialog.grid3_needs_items");
+    let locales = &crate::config::ConfigBundle::load_embedded().unwrap().locales;
+    assert!(locales.en.get(Invalid::Grid3NeedsItems.locale_key()).is_some());
+    assert!(locales.tr.get(Invalid::Grid3NeedsItems.locale_key()).is_some());
     let mut g = group("A", &[NOTEPAD]);
     g.group_col = Some(0);
     assert_eq!(err(draft(g, IconChoice::Grid(2))), Invalid::ColumnsInvalid);

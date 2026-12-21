@@ -18,6 +18,7 @@ pub fn run_resident(_guard: InstanceGuard, first: Option<Message>) -> Result<(),
     let paths = DataPaths::from_local_appdata(cfg.app.paths.clone())?;
     paths.ensure_dirs()?;
     let settings = Settings::load(&paths.settings_file())?;
+    crate::group_ops::rename_apps::migrate_saved(&paths);
     let store = GroupStore::load(&paths.groups_file())?;
     if let Ok(exe) = std::env::current_exe() {
         let _ = autostart::reconcile(&cfg.app.app, &exe, settings.run_at_startup);

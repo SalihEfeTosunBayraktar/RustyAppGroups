@@ -17,6 +17,8 @@ pub enum Event {
     /// Enter inside a text box.
     Submit { id: Id },
     Reorder { list: Id, from: usize, to: usize },
+    /// Dragged an item card into `band` at `slot` within that band (`usize::MAX` = end).
+    MoveToBand { list: Id, from: usize, band: usize, slot: usize },
     /// The leading image of a `drag_out` card started a drag.
     DragOut { list: Id, index: usize },
     Menu { tag: u32, pick: usize },
@@ -69,6 +71,8 @@ pub enum Effect {
     Timer { id: u32, ms: u32 },
     OpenPath(String),
     Request(AppRequest),
+    /// Clears cached bitmaps so overwritten icons are reloaded from disk.
+    ReloadImages,
     /// Re-read the title (rename).
     Retitle,
     Close,

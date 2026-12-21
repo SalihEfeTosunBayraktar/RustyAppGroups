@@ -1,4 +1,4 @@
-# appgroup-rs specification
+# RustyAppGroups specification
 
 Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference source, read-only:
 `C:\MyProjects\AI-Assisted\AppGroup\AppGroup\`. File and line references below point there.
@@ -22,7 +22,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 
 ## Decisions (differences from AppGroup)
 
-| Topic | AppGroup | appgroup-rs |
+| Topic | AppGroup | RustyAppGroups |
 | --- | --- | --- |
 | Data dir | `<exe>\config` or `%LOCALAPPDATA%\AppGroup` | `%LOCALAPPDATA%\appgroup-rs` always. AppGroup data is imported once, read-only (Q6). The two apps can coexist. |
 | JSON schema | `appgroups.json` keyed by id string | Same schema and field names, so files stay compatible; unknown fields preserved on round-trip. |
@@ -37,15 +37,16 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 
 ### Process model (`Program.cs`, `App.xaml.cs`, `NativeMethods.cs:480-812`)
 
-- One binary. Pinned group shortcut runs `appgroup-rs.exe "<GroupName>"`. The helper records `GetCursorPos` first, finds the resident process, sends `Name|x,y` via `WM_COPYDATA` (`dwData=100`, UTF-16) and exits before any heavy init. Cold: becomes resident.
+- One binary. Pinned group shortcut runs `RustyAppGroups.exe "<GroupName>"`. The helper records `GetCursorPos` first, finds the resident process, sends `Name|x,y` via `WM_COPYDATA` (`dwData=100`, UTF-16) and exits before any heavy init. Cold: becomes resident.
 - Args: none (show main), `"<GroupName>"`, `EditGroupWindow --id=N`, `LaunchAll --groupName="X"` / `--groupId=N`, `--silent` (autostart).
-- Autostart: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\appgroup-rs` = `"<exe>" --silent`, default on, reconciled on settings load.
+- Autostart: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\RustyAppGroups` = `"<exe>" --silent`, default on, reconciled on settings load.
 - Main tray icon (Show, Exit; double-click shows main; re-add on `TaskbarCreated`). Optional per-group tray icons (`showOnTray`, uID 0x1000+id, left click opens popup, menu: Edit this Group, Launch All).
 - Jump list on the pinned shortcut: Edit this Group, Launch All (`ICustomDestinationList`).
 
 ### Data (`JsonConfigHelper.cs`, `SettingsHelper.cs`, `AppPaths.cs`, `IconCache.cs`)
 
 - `appgroups.json`: object keyed by id string; group fields `groupName, groupHeader, groupCol, groupIcon, showLabels(false), labelSize(12; 8,9,10,11,12,14), labelPosition(Bottom|Right), headerPosition(Top|Bottom), layout(Default|Card), path{ "<abs path>": {tooltip,args,icon} }, showOnTray, sortMode(Manual|Alphabetical)`. `path` key order = manual order. Ids are renumbered 1..N on reorder; never treat ids as stable.
+- Sections (RustyAppGroups only, ignored by AppGroup): optional group keys `sections: [{id, name}]` and `sectionStyle: "Columns"` (absent = shelves), item key `section: <id>`; kept in the unknown-field maps so files without them round-trip unchanged. Items without a (known) section form an unnamed first band; empty sections are not drawn; popup drag-reorder is off for sectioned groups; grid icons ignore sections.
 - `settings.json` (PascalCase): ShowSystemTrayIcon(true), RunAtStartup(true), UseGrayscaleIcon(false), CheckForUpdatesOnStartup(true), EnableWindowSlideAnimation(true), EnableContentSlideAnimation(true), AppTheme(System), PopupTheme(WindowsMode; Light|Dark|AppMode|WindowsMode), PopupAccentBackground(true), EnableLaunchAll(false).
 - Layout under data dir: `Groups\<Name>\<Name>.lnk` (target exe, args `"<Name>"`, description `<Name> - AppGroup Shortcut`, icon = group ico, workdir exe dir), `Groups\<Name>\<Name>\<Name>_regular|grid|grid3.ico` + original image (hidden folder), `Icons\*.png` cache, `icon_cache.json` (`path|ticks|size` -> png), `StartAppShortcuts\*.lnk` (pruned at start).
 - Subgroup = item `.lnk` whose description ends with `- AppGroup Shortcut`.
@@ -55,7 +56,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 - Borderless topmost tool window, acrylic backdrop, not in Alt-Tab. Cells: button 40 (56 with bottom label; right label 180x40), icon 24, margin 4; width `groupCol` cells (min 2 with header unless right labels; min 188 for right labels); rows `ceil(n/col)`; header +40, padding +30/+20, card+header +15; DPI of click monitor; height capped at work area - 30.
 - Layout Default/Card (card needs header), header Top/Bottom with group name and edit button; card colors in `PopupWindow.xaml.cs:1291-1306`.
 - Positioning (`NativeMethods.cs:906-1090`): anchor = helper click point; monitor under click; taskbar edge from work vs monitor rect, `SHAppBarMessage` for auto-hide; spacing 6*dpi (10*dpi top; auto-hide 52/11); centred on click along the taskbar; clamped to work area. Sub-popup offset 10 px from click away from taskbar.
-- Animations: window slide 200 ms expo-out only when opened from taskbar, stepped at refresh rate with `DwmFlush`; slide-out 150 ms circ-in; content fade 150 ms + 40 px translate 350 ms circ-out. Never change z-order of a visible topmost popup (AppGroup Q2 notification-area flicker).
+- Animations: window slide 110 ms expo-out only when opened from taskbar (AppGroup: 200 ms; shortened in Q12), stepped at refresh rate with `DwmFlush`; slide-out 100 ms circ-in (AppGroup 150); content fade 90 ms (150) + 40 px translate 140 ms (350) circ-out. Never change z-order of a visible topmost popup (AppGroup Q2 notification-area flicker).
 - Theme: PopupTheme resolution via Personalize registry; accent background when WindowsMode + PopupAccentBackground + ColorPrevalence=1 (dark, tint accent dark2 at 0.8). Follow live theme changes.
 - Dismiss on deactivate (with sub-popup chain: focus polling, 400 ms grace); re-request of same popup within 400 ms ignored; switching groups waits for close.
 - Item click: close chain then launch; subgroup opens sub-popup. Alphabetical sort by title. Title = tooltip, else exe FileDescription, else file stem. Drag-reorder in popup writes JSON (and regenerates grid icon).
@@ -65,7 +66,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 ### Icons (`IconHelper.cs`, `IconCache.cs`)
 
 - PNG 256 cache. `.exe`/files: jumbo system image list; `.lnk` to `shell:AppsFolder\` via `IShellItemImageFactory`; other `.lnk`: UWP package logo, then IconLocation, then target; `.url`: `IconFile=` (http download with 5 s timeout or local); folders: jumbo. Per-file lock, 2 s timeout.
-- Grid icon 256: first 4 (grid 2) or 9 (grid 3, needs >= 9 items); 2 items diagonal; else `ceil(sqrt)` grid, icon `cell-10`, 5 px padding.
+- Grid icon 256: first 4 (grid 2) or 9 (grid 3, needs >= 9 items); 2 items use a 2x2 grid filled row-major (left to right on top row, intentional divergence from AppGroup on user request, Q23); else `ceil(sqrt)` grid, icon `cell-10`, 5 px padding.
 - ICO writer: PNG frames 256/128/64/32/16, 32bpp.
 - Popup draws 256 px PNGs scaled at draw time (DPI correct).
 

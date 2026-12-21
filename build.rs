@@ -1,7 +1,7 @@
 //! Embeds the Windows executable icon and version metadata at build time.
 
 const ICON_PATH: &str = "assets/appgroup-rs.ico";
-const PRODUCT_NAME: &str = "appgroup-rs";
+const PRODUCT_NAME: &str = "RustyAppGroups";
 const FILE_DESCRIPTION: &str = "Taskbar app groups with a lightweight popup";
 
 fn main() {

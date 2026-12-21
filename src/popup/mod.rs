@@ -16,20 +16,27 @@ mod manager;
 mod manager_actions;
 mod manager_build;
 mod manager_open;
+mod manager_preview;
 pub mod menu;
 pub mod metrics;
 pub mod monitor;
 pub mod placement;
+pub mod preview;
 pub mod reorder;
+pub mod section_draw;
+pub mod sections;
 pub mod spec;
 pub mod version_info;
 pub mod window;
+mod window_hover;
 pub mod window_input;
 pub mod window_state;
 
 pub use host::LazyPopupHost;
 pub use manager::{PopupManager, PopupOutcome};
 
+#[cfg(test)]
+mod grayscale_tests;
 #[cfg(test)]
 mod items_tests;
 #[cfg(test)]
@@ -40,3 +47,5 @@ mod placement_tests;
 mod present_tests;
 #[cfg(test)]
 mod render_tests;
+#[cfg(test)]
+mod sections_tests;

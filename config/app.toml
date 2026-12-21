@@ -1,7 +1,8 @@
 # Centralized application configuration. Sizes in DIPs (96 dpi), times in ms.
 
 [app]
-app_name = "appgroup-rs"
+app_name = "RustyAppGroups"
+legacy_autostart_names = ["appgroup-rs"]
 default_language = "System"
 registry_run_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 autostart_arg = "--silent"
@@ -35,6 +36,7 @@ show_edit_token = "__SHOW_EDIT__"
 send_timeout_ms = 2000
 cold_start_wait_ms = 3000
 cold_start_poll_ms = 25
+isolate_env = "APPGROUP_RS_IPC_SUFFIX"
 
 [group_defaults]
 group_col = 3
@@ -75,6 +77,15 @@ padding_y = 20
 card_header_extra = 15
 height_cap_margin = 30
 
+# Sections inside a group: soft tinted bands (shelves, or columns side by side).
+[popup.sections]
+pad = 4
+gap = 6
+label_height = 18
+label_inset = 6
+radius = 6.0
+label_opacity = 0.9
+
 [position]
 spacing = 6
 spacing_top = 10
@@ -83,10 +94,11 @@ spacing_autohide_alt = 11
 sub_popup_offset = 10
 
 [animation]
-window_slide_in_ms = 200
-window_slide_out_ms = 150
-content_fade_ms = 150
-content_translate_ms = 350
+# Q12: click to fully visible must stay near 150 ms with ~55 ms of process start and ~15 ms of build before the first frame.
+window_slide_in_ms = 110
+window_slide_out_ms = 100
+content_fade_ms = 90
+content_translate_ms = 140
 content_translate_px = 40
 reopen_ignore_ms = 400
 focus_grace_ms = 400
@@ -172,6 +184,30 @@ icon_memory_cache_max = 512
 software_render = true
 # Probe mode (value = auto-close delay in ms): invisible, click-through, non-activating popup that logs timings to stderr.
 probe_env = "APPGROUP_RS_POPUP_PROBE"
+# Timing marks (value = file to append to): see docs/PERFORMANCE.md.
+trace_env = "APPGROUP_RS_TRACE"
+
+# Live previews of an item's open windows on hover (Q21); DIPs unless noted. Nothing runs until the delay passes.
+[popup_view.preview]
+window_class = "AppGroupRsPreview"
+hover_delay_ms = 450
+hide_grace_ms = 250
+max_windows = 4
+thumb_max_width = 200.0
+thumb_max_height = 128.0
+thumb_min_height = 56.0
+padding = 8.0
+gap = 4.0
+box_padding = 6.0
+title_gap = 6.0
+title_height = 16.0
+title_font_size = 12.0
+radius = 6.0
+offset = 8.0
+tooltip_max_width = 360.0
+tooltip_min_width = 120.0
+tooltip_line_gap = 2.0
+path_font_size = 11.0
 
 # Main window, editor, settings and import dialogs (Windows 11 settings look). DIPs unless noted.
 [editor]
@@ -286,6 +322,11 @@ insert_line = 2.0
 drag_alpha = 0.85
 dim_alpha = 0.45
 image_cache_max = 512
+indent_x = 20.0
+swatch_size = 20.0
+swatch_gap = 8.0
+color_dot_size = 16.0
+section_accent_w = 3.0
 
 # Fluent UI System Icons 20 px regular (MIT), from iconify; view box = glyph_view_box.
 [forms.glyphs]
@@ -299,3 +340,23 @@ grip = "M7 5a1 1 0 1 0 0-2a1 1 0 0 0 0 2m0 6a1 1 0 1 0 0-2a1 1 0 0 0 0 2m1 5a1 1
 check = "M3.374 10.168a.5.5 0 0 0-.748.664l4 4.5a.5.5 0 0 0 .728.022l10.5-10.5a.5.5 0 0 0-.707-.708L7.020 14.271z"
 back = "M9.159 16.867a.5.5 0 1 0 .674-.739l-6.168-5.630h13.831a.5.5 0 0 0 0-1H3.668l6.165-5.629a.5.5 0 0 0-.674-.738L2.243 9.445a.75.75 0 0 0-.24.631a.75.75 0 0 0 .24.477z"
 apps = "M4.5 17a1.5 1.5 0 0 1-1.493-1.355L3 15.501v-11a1.5 1.5 0 0 1 1.356-1.493L4.5 3H9a1.5 1.5 0 0 1 1.493 1.355l.007.145v.254l2.189-2.269a1.5 1.5 0 0 1 2.007-.138l.116.101l2.757 2.725a1.5 1.5 0 0 1 .111 2.011l-.103.116l-2.311 2.2h.234a1.5 1.5 0 0 1 1.493 1.356L17 11v4.5a1.5 1.5 0 0 1-1.355 1.493L15.5 17zm5-6.5H4v5a.5.5 0 0 0 .326.47l.084.023l.09.008h5zm6 0h-5V16h5a.5.5 0 0 0 .492-.41L16 15.5V11a.5.5 0 0 0-.41-.491zm-5-2.79V9.5h1.79zM9 4H4.5a.5.5 0 0 0-.492.411L4 4.501v5h5.5v-5a.5.5 0 0 0-.326-.469L9.09 4.010zm5.122-.826a.5.5 0 0 0-.645-.053l-.068.06l-2.616 2.713a.5.5 0 0 0-.057.623l.063.078l2.616 2.615a.5.5 0 0 0 .62.07l.078-.061l2.758-2.627a.5.5 0 0 0 .054-.638l-.059-.069z"
+chevron_down = "M15.854 7.646a.5.5 0 0 1 .001.707l-5.465 5.484a.55.55 0 0 1-.78 0L4.147 8.353a.5.5 0 1 1 .708-.706L10 12.812l5.147-5.165a.5.5 0 0 1 .707-.001"
+chevron_right = "M7.646 4.147a.5.5 0 0 1 .707-.001l5.484 5.465a.55.55 0 0 1 0 .779l-5.484 5.465a.5.5 0 0 1-.706-.708L12.812 10L7.647 4.854a.5.5 0 0 1-.001-.707"
+
+# "Add from running apps" picker (Q15).
+[picker]
+title_chars = 256
+path_chars = 1024
+# Shell windows that are visible but are not apps.
+skip_classes = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"]
+# Frame host of UWP apps; its windows are only listed when they carry an AUMID.
+frame_host_exe = "applicationframehost.exe"
+
+# Following items whose exe path changed after an app update (Q15).
+[heal]
+# Ancestor folders checked for a version in their name (app-1.2.3, Foo_1.2.3.0_x64__id).
+version_depth = 4
+# Folder depth searched below each Start menu Programs folder.
+start_menu_depth = 4
+start_menu_subdir = 'Microsoft\Windows\Start Menu\Programs'
+start_menu_roots = ["APPDATA", "ProgramData"]

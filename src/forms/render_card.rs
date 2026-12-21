@@ -23,8 +23,17 @@ impl Painter<'_> {
     }
 
     pub fn card(&mut self, area: Area, index: usize, card: &Card, b: &NodeBox) {
-        let (p, cfg) = (self.s.look.palette, self.s.cfg);
+        let (p, cfg, forms) = (self.s.look.palette, self.s.cfg, self.s.look.forms);
         d2d::fill_rounded(self.rt, b.rect, cfg.card_radius, self.set(p.card_fill));
+        if let Some(tint) = card.tint {
+            let soft = crate::config::RgbaColor { a: forms.section_color_alpha, ..tint };
+            d2d::fill_rounded(self.rt, b.rect, cfg.card_radius, self.set(soft));
+        }
+        if let Some(bar) = card.accent_bar {
+            let w = cfg.section_accent_w;
+            let bar_r = RectF::new(b.rect.left + w, b.rect.top + w * 2.5, b.rect.left + w * 2.0, b.rect.bottom - w * 2.5);
+            d2d::fill_rounded(self.rt, bar_r, w * 0.5, self.set(bar));
+        }
         self.stroke_rounded(b.rect, cfg.card_radius, p.card_stroke);
         let interactive = card.id.is_some() || card.reorder.is_some();
         let on_card = |h: Option<crate::forms::frame::Hit>| h.is_some_and(|h| !matches!(h.target, Target::Control { .. }));

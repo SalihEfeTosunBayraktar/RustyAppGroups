@@ -8,7 +8,7 @@ impl IconService {
     /// Icon of `path` (or the `custom` image file when it exists) fitted into a `px` square
     /// with high-quality scaling, ready to draw 1:1.
     pub fn icon_scaled(&self, path: &Path, custom: Option<&Path>, px: u32) -> Result<Bgra, IconError> {
-        let full = match custom.filter(|c| c.is_file()) {
+        let full = match self.usable_custom(path, custom) {
             Some(file) => self.load_bitmap(file)?,
             None => {
                 let out = self.icon_for(path)?;

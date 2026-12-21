@@ -33,22 +33,25 @@ pub struct ThemeInputs {
     pub system_uses_light: Option<bool>,
     pub apps_use_light: Option<bool>,
     pub color_prevalence: bool,
+    pub enable_transparency: Option<bool>,
     pub accent_dark2: Option<RgbaColor>,
 }
 
-/// Concrete popup look: dark or light, plus the accent tint (alpha already applied) when active.
+/// Concrete popup look: dark or light, accent tint (alpha applied) when active, and whether acrylic is enabled.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ResolvedTheme {
     pub dark: bool,
     pub accent_tint: Option<RgbaColor>,
+    pub transparency: bool,
 }
 
 /// AppGroup rule: accent background only for WindowsMode + PopupAccentBackground + ColorPrevalence=1,
-/// and then always dark. A missing light flag means dark, as AppGroup reads it.
+/// and then always dark. Missing light flags mean dark (as AppGroup reads them); missing transparency means on.
 pub fn resolve(mode: PopupThemeMode, accent_background: bool, inputs: &ThemeInputs, tint_opacity: f32) -> ResolvedTheme {
+    let transparency = inputs.enable_transparency.unwrap_or(true);
     if mode == PopupThemeMode::WindowsMode && accent_background && inputs.color_prevalence {
         let accent_tint = inputs.accent_dark2.map(|c| RgbaColor { a: tint_opacity, ..c });
-        return ResolvedTheme { dark: true, accent_tint };
+        return ResolvedTheme { dark: true, accent_tint, transparency };
     }
     let dark = match mode {
         PopupThemeMode::Light => false,
@@ -56,7 +59,7 @@ pub fn resolve(mode: PopupThemeMode, accent_background: bool, inputs: &ThemeInpu
         PopupThemeMode::AppMode => !inputs.apps_use_light.unwrap_or(false),
         PopupThemeMode::WindowsMode => !inputs.system_uses_light.unwrap_or(false),
     };
-    ResolvedTheme { dark, accent_tint: None }
+    ResolvedTheme { dark, accent_tint: None, transparency }
 }
 
 /// Color `index` of the `AccentPalette` binary value (RGBA entries).

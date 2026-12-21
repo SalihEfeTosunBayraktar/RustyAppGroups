@@ -1,6 +1,7 @@
 //! Pointer interaction over a frame: hover, press, click activation, scrolling and card drags.
 //! Pure state machine; the window feeds it messages and forwards the produced events.
 
+use super::band_drag::{band_drop, is_band_item_drag};
 use super::frame::{Area, Frame, Hit, Target};
 use super::screen::Event;
 use super::spec::{Control, Id, Node};
@@ -34,7 +35,7 @@ fn activation(frame: &Frame, hit: &Hit) -> Option<Event> {
         }
         let Target::Control { part, .. } = hit.target else { return None };
         return match control {
-            Control::Segmented { id, .. } => Some(Event::Activate { id: *id, option: part }),
+            Control::Segmented { id, .. } | Control::Swatches { id, .. } => Some(Event::Activate { id: *id, option: part }),
             Control::Text { .. } | Control::Images { .. } | Control::Label(_) => None,
             other => other.id().map(|id| Event::Activate { id, option: 0 }),
         };
@@ -102,6 +103,10 @@ impl Interaction {
     pub fn mouse_up(&mut self, frame: &Frame, x: f32, y: f32) -> Option<Event> {
         let pressed = self.pressed.take();
         if let Some(drag) = self.drag.take().filter(|d| d.active) {
+            if is_band_item_drag(frame, &drag) {
+                let drop = band_drop(frame, &drag, self.scroll)?;
+                return Some(Event::MoveToBand { list: drag.list, from: drag.from, band: drop.band, slot: drop.slot });
+            }
             let to = drop_index(frame, &drag, self.scroll)?;
             return (to != drag.from).then_some(Event::Reorder { list: drag.list, from: drag.from, to });
         }

@@ -9,6 +9,7 @@ use super::layout::layout;
 use super::manager::{PopupManager, Slide};
 use super::manager_open::OpenHow;
 use super::metrics::window_size_px;
+use super::sections::{plan, SectionPlan};
 use super::spec::PopupSpec;
 use super::version_info::file_description;
 use super::window::{self, CreateParams};
@@ -76,9 +77,19 @@ impl PopupManager {
         slots
     }
 
+    /// Section bands in display order; groups without sections skip the item pass.
+    fn section_plan(&mut self, group: &Group) -> Option<SectionPlan> {
+        if group.sections().is_empty() {
+            return None;
+        }
+        let items = self.items_of(group);
+        plan(group, &items.iter().map(|i| i.path.as_str()).collect::<Vec<_>>())
+    }
+
     pub(super) fn build(&mut self, group: &Group, how: &OpenHow, token: u64) -> Option<Built> {
+        let sections = self.section_plan(group);
         let app = &self.shared.cfg.app;
-        let spec = PopupSpec::from_group(group);
+        let spec = PopupSpec { sections, ..PopupSpec::from_group(group) };
         let scale = how.geo.scale;
         let size = window_size_px(&spec, &app.popup, scale, how.geo.work.bottom - how.geo.work.top);
         let lay = layout(&spec, &app.popup, &app.popup_view, size.0 as f32 / scale, size.1 as f32 / scale);
@@ -86,12 +97,15 @@ impl PopupManager {
         let probe = self.probe_ms.is_some();
         let params = CreateParams { class: &app.popup_view.window_class, pos: start, size, topmost: !how.slide, probe };
         let hwnd = window::create(&params).ok()?;
+        crate::trace::mark("pop.window_created");
         let (theme_mode, theme) = self.theme();
-        let backdrop = window::apply_dwm(hwnd, theme.dark);
+        let backdrop = window::apply_dwm(hwnd, theme.dark, theme.transparency);
+        crate::trace::mark("pop.dwm_applied");
         let px = (app.popup.icon_size as f32 * scale).round() as u32;
-        let (reorder, content, menu) = (!is_alphabetical(group), self.content_anim(how), self.menu_labels());
+        let (reorder, content, menu) = (!is_alphabetical(group) && spec.sections.is_none(), self.content_anim(how), self.menu_labels());
         let items = self.items_of(group);
         let slots = self.slots(items, px, token);
+        crate::trace::mark("pop.slots");
         let mut w = PopupWindow::new(hwnd, token, spec, lay, slots, self.shared.clone());
         (w.scale, w.theme_mode, w.theme, w.backdrop, w.content, w.menu) = (scale, theme_mode, theme, backdrop, content, menu);
         (w.accent_setting, w.reorder_allowed) = (self.settings.popup_accent_background, reorder);

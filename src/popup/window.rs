@@ -6,8 +6,9 @@ use std::ffi::c_void;
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{BOOL, COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
-    DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
-    DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DWMWINDOWATTRIBUTE,
+    DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMSBT_MAINWINDOW, DWMSBT_TRANSIENTWINDOW,
+    DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
+    DWMWINDOWATTRIBUTE,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Controls::MARGINS;
@@ -63,17 +64,30 @@ fn set_attr<T>(hwnd: HWND, attr: DWMWINDOWATTRIBUTE, value: &T) -> bool {
     unsafe { DwmSetWindowAttribute(hwnd, attr, std::ptr::from_ref(value).cast::<c_void>(), std::mem::size_of::<T>() as u32) }.is_ok()
 }
 
-/// Rounded corners, dark/light frame and the acrylic (transient window) backdrop. Returns whether
-/// the backdrop is active; without it the popup paints its own surface.
-pub fn apply_dwm(hwnd: HWND, dark: bool) -> bool {
+/// Applies rounded corners, dark/light frame, and backdrop matching Windows transparency mode.
+/// Returns whether the translucent acrylic backdrop is active; when false, the popup paints its opaque surface.
+pub fn apply_dwm(hwnd: HWND, dark: bool, transparency: bool) -> bool {
     set_attr(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &DWMWCP_ROUND);
     set_dark(hwnd, dark);
-    if !set_attr(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &DWMSBT_TRANSIENTWINDOW) {
+    set_backdrop(hwnd, transparency)
+}
+
+/// Switches between acrylic (transparency on) and Mica base frame (transparency off).
+/// Returns true only when acrylic is active so `draw` chooses tint vs opaque fallback.
+pub fn set_backdrop(hwnd: HWND, transparency: bool) -> bool {
+    let kind = if transparency { DWMSBT_TRANSIENTWINDOW } else { DWMSBT_MAINWINDOW };
+    if !set_attr(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &kind) {
         return false;
     }
     let margins = MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 };
     // SAFETY: Extends the DWM frame over the client area so the backdrop shows through.
-    unsafe { DwmExtendFrameIntoClientArea(hwnd, &margins) }.is_ok()
+    let extended = unsafe { DwmExtendFrameIntoClientArea(hwnd, &margins) }.is_ok();
+    transparency && extended
+}
+
+/// Rounded window corners (Windows 11).
+pub fn round_corners(hwnd: HWND) {
+    set_attr(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &DWMWCP_ROUND);
 }
 
 pub fn set_dark(hwnd: HWND, dark: bool) {

@@ -1,6 +1,7 @@
 //! Rectangles (DIPs, window coordinates, unscrolled) for header, card and cells.
 
 use super::metrics::{button_size, cell_size, grid_height, grid_width};
+use super::sections::SectionBands;
 use super::spec::{HeaderPos, LabelMode, PopupSpec};
 use crate::config::{PopupMetrics, PopupView};
 use crate::ui_common::RectF;
@@ -31,6 +32,8 @@ pub struct PopupLayout {
     pub viewport: RectF,
     pub cells: Vec<CellLayout>,
     pub max_scroll: f32,
+    /// Tinted section bands under the cells, if the group has sections.
+    pub sections: Option<SectionBands>,
 }
 
 /// Lays out a popup of `height` DIPs (already capped) for `spec`.
@@ -51,9 +54,15 @@ pub fn layout(spec: &PopupSpec, m: &PopupMetrics, v: &PopupView, width: f32, hei
     let (grid_w, grid_h) = (grid_width(spec, m), grid_height(spec, m));
     let origin_x = (width - grid_w) * 0.5;
     let origin_y = viewport.top + ((viewport.height() - grid_h) * 0.5).max(v.padding_top_no_header as f32 * 0.5);
-    let cells = (0..spec.items).map(|i| cell(spec, m, v, i, (origin_x, origin_y))).collect();
+    let (cells, sections) = match &spec.sections {
+        Some(plan) => {
+            let (cells, bands) = plan.place(spec, m, v, (origin_x, origin_y));
+            (cells, Some(bands))
+        }
+        None => ((0..spec.items as u32).map(|i| cell(spec, m, v, (i % spec.columns, i / spec.columns), (origin_x, origin_y))).collect(), None),
+    };
     let content_bottom = origin_y + grid_h + (origin_y - viewport.top);
-    PopupLayout { width, height, header, card, viewport, cells, max_scroll: (content_bottom - viewport.bottom).max(0.0) }
+    PopupLayout { width, height, header, card, viewport, cells, max_scroll: (content_bottom - viewport.bottom).max(0.0), sections }
 }
 
 fn header(spec: &PopupSpec, v: &PopupView, band: RectF) -> HeaderLayout {
@@ -66,9 +75,10 @@ fn header(spec: &PopupSpec, v: &PopupView, band: RectF) -> HeaderLayout {
     HeaderLayout { band, text, edit, glyph }
 }
 
-fn cell(spec: &PopupSpec, m: &PopupMetrics, v: &PopupView, index: usize, origin: (f32, f32)) -> CellLayout {
+/// Cell at grid position `(col, row)` from `origin`.
+pub(super) fn cell(spec: &PopupSpec, m: &PopupMetrics, v: &PopupView, (col, row): (u32, u32), origin: (f32, f32)) -> CellLayout {
     let (cw, ch) = cell_size(spec.labels, m);
-    let (col, row) = ((index as u32 % spec.columns) as f32, (index as u32 / spec.columns) as f32);
+    let (col, row) = (col as f32, row as f32);
     let margin = m.cell_margin as f32;
     let (bw, bh) = button_size(spec.labels, m);
     let button = RectF::from_xywh(origin.0 + col * cw + margin, origin.1 + row * ch + margin, bw, bh);

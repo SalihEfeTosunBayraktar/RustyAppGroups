@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="appgroup-rs logo" width="96" height="96" />
+<img src="assets/logo.png" alt="RustyAppGroups logo" width="96" height="96" />
 
-<h1>appgroup-rs</h1>
+<h1>RustyAppGroups</h1>
 
 <p>
   <strong>Taskbar app groups for Windows 11, rewritten in native Rust.</strong><br />
@@ -23,7 +23,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest">
-    <img src="https://img.shields.io/badge/Download-appgroup--rs.exe%20(v0.1.0)-0067C0?style=for-the-badge" alt="Download appgroup-rs.exe (v0.1.0)" />
+    <img src="https://img.shields.io/badge/Download-RustyAppGroups.exe%20(v0.1.0)-0067C0?style=for-the-badge" alt="Download RustyAppGroups.exe (v0.1.0)" />
   </a>
 </p>
 
@@ -72,11 +72,11 @@
 
 ---
 
-## Why `appgroup-rs`?
+## Why RustyAppGroups?
 
-AppGroup is a great idea: group apps into one taskbar button and open them from a Windows 11 style popup. The original is a C# / WinUI 3 app and keeps a few hundred MB resident. `appgroup-rs` keeps the behaviour and the data format and replaces the stack with Win32 + Direct2D + DirectWrite, so it stays small while it waits for your click.
+AppGroup is a great idea: group apps into one taskbar button and open them from a Windows 11 style popup. The original is a C# / WinUI 3 app and keeps a few hundred MB resident. RustyAppGroups keeps the behaviour and the data format and replaces the stack with Win32 + Direct2D + DirectWrite, so it stays small while it waits for your click.
 
-| | AppGroup (WinUI 3) | `appgroup-rs` (Native Rust) |
+| | AppGroup (WinUI 3) | RustyAppGroups (Native Rust) |
 | :--- | :--- | :--- |
 | **Working set, resident idle** | 165 MB | **12.3 MB** |
 | **Working set, after 20 popup opens** | n/a | **35 MB** |
@@ -99,16 +99,16 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 
 ## Quick Start
 
-1. Download **`appgroup-rs.exe`** from the [Latest Release](https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest) and run it from any folder. No installer or runtime needed.
+1. Download **`RustyAppGroups.exe`** from the [Latest Release](https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest) and run it from any folder. No installer or runtime needed.
 2. Click **+** in the main window, name the group, add some apps and save.
 3. Drag the group icon from the main window to the taskbar (or open `%LOCALAPPDATA%\appgroup-rs\Groups\<Name>` and pin the shortcut). Click the pinned button to open the popup.
-4. Command line: `appgroup-rs.exe "<Group>"` opens a popup, `appgroup-rs.exe LaunchAll --groupName="<Group>"` starts every item, `--silent` starts the resident without a window (used by autostart).
+4. Command line: `RustyAppGroups.exe "<Group>"` opens a popup, `RustyAppGroups.exe LaunchAll --groupName="<Group>"` starts every item, `--silent` starts the resident without a window (used by autostart).
 
 Data lives in `%LOCALAPPDATA%\appgroup-rs` (`appgroups.json`, `settings.json`, `Groups\`, `Icons\`).
 
 ## Migrating from AppGroup
 
-`appgroup-rs` never touches AppGroup's data and can run next to it. Use **Import from AppGroup** in the main window menu to bring your groups over once (it only reads `%LOCALAPPDATA%\AppGroup`); `appgroups.json` uses the same schema, and AppGroup `.agz` backups can be imported too. Re-pin the new group shortcuts, since pins point at the exe that created them.
+RustyAppGroups never touches AppGroup's data and can run next to it. Use **Import from AppGroup** in the main window menu to bring your groups over once (it only reads `%LOCALAPPDATA%\AppGroup`); `appgroups.json` uses the same schema, and AppGroup `.agz` backups can be imported too. Re-pin the new group shortcuts, since pins point at the exe that created them.
 
 ## Build from Source
 
@@ -120,7 +120,7 @@ cargo clippy --all-targets
 cargo build --release
 ```
 
-Output binary: `target\release\appgroup-rs.exe`
+Output binary: `target\release\RustyAppGroups.exe`
 
 ## Architecture
 
@@ -137,7 +137,7 @@ src/
 
 ## Credits
 
-- [AppGroup](https://github.com/iandiv/AppGroup) by IanDiv (MIT). The idea, the behaviour, the popup design and the data format of appgroup-rs come from this project; the app icon is AppGroup's. If you like it, please star the original. See [NOTICE](NOTICE.md).
+- [AppGroup](https://github.com/iandiv/AppGroup) by IanDiv (MIT). The idea, the behaviour, the popup design and the data format of RustyAppGroups come from this project. If you like it, please star the original. See [NOTICE](NOTICE.md).
 - Vector UI glyphs come from [Iconify](https://iconify.design/) icon sets.
 
 ## License

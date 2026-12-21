@@ -1,5 +1,6 @@
 pub mod config;
 pub mod error;
+pub mod trace;
 pub mod icons;
 pub mod model;
 pub mod paths;
@@ -15,6 +16,7 @@ pub use error::AppError;
 pub mod ui_common;
 pub mod popup;
 pub mod group_ops;
+pub mod running;
 pub mod forms;
 pub mod main_window;
 pub mod app_windows;

@@ -67,15 +67,12 @@ impl Screen for MainScreen {
     }
 
     fn header(&self) -> Vec<Node> {
-        vec![
-            Node::Title(self.t("main.title")),
-            Node::Toolbar(vec![
-                Control::Text { id: ID_SEARCH, text: self.search.clone(), placeholder: self.t("main.search"), wide: true },
-                Control::IconButton { id: ID_RELOAD, glyph: Glyph::Refresh },
-                Control::IconButton { id: ID_ADD, glyph: Glyph::Add },
-                Control::IconButton { id: ID_MORE, glyph: Glyph::More },
-            ]),
-        ]
+        vec![Node::Toolbar(vec![
+            Control::Text { id: ID_SEARCH, text: self.search.clone(), placeholder: self.t("main.search"), wide: true },
+            Control::IconButton { id: ID_RELOAD, glyph: Glyph::Refresh },
+            Control::IconButton { id: ID_ADD, glyph: Glyph::Add },
+            Control::IconButton { id: ID_MORE, glyph: Glyph::More },
+        ])]
     }
 
     fn body(&self) -> Vec<Node> {

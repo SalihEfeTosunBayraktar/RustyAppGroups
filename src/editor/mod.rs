@@ -4,11 +4,21 @@ mod actions;
 mod customize;
 mod item_page;
 mod nodes;
+mod picker;
+mod preview;
 mod save_flow;
 mod screen;
+mod section_actions;
+mod sections;
 
 #[cfg(test)]
 mod editor_tests;
+#[cfg(test)]
+mod picker_tests;
+#[cfg(test)]
+mod preview_tests;
+#[cfg(test)]
+mod sections_tests;
 
 pub use screen::EditorScreen;
 
@@ -29,17 +39,37 @@ const ID_LABEL_POS: Id = 12;
 const ID_TRAY: Id = 13;
 const ID_SAVE: Id = 14;
 const ID_CANCEL: Id = 15;
+const ID_ICON_REGEN: Id = 16;
+const ID_ADD_RUNNING: Id = 17;
+const ID_SECTION_ADD: Id = 18;
+const ID_SECTION_STYLE: Id = 19;
 const ID_ITEM_TITLE: Id = 20;
 const ID_ITEM_ARGS: Id = 21;
 const ID_ITEM_ICON: Id = 22;
 const ID_ITEM_RESET: Id = 23;
 const ID_ITEM_DONE: Id = 24;
+const ID_PICK_SEARCH: Id = 25;
+const ID_PICK_REFRESH: Id = 26;
+const ID_PICK_ADD: Id = 27;
+const ID_PICK_CANCEL: Id = 28;
+const ID_ITEM_SECTION: Id = 29;
 const LIST_ITEMS: Id = 30;
+const LIST_SECTIONS: Id = 31;
+const ID_SECTION_UNSECTIONED_TOGGLE: Id = 32;
+const ID_SECTION_SWATCHES: Id = 33;
 /// Item rows: `ITEM_BASE + index * ITEM_STRIDE + {ITEM_EDIT, ITEM_REMOVE}`.
 const ITEM_BASE: Id = 1000;
 const ITEM_STRIDE: Id = 4;
 const ITEM_EDIT: Id = 0;
 const ITEM_REMOVE: Id = 1;
+/// Section rows: `SECTION_BASE + index * ITEM_STRIDE + {NAME, REMOVE, TOGGLE, COLOR}`.
+const SECTION_BASE: Id = 500_000;
+const SECTION_NAME: Id = 0;
+const SECTION_REMOVE: Id = 1;
+const SECTION_TOGGLE: Id = 2;
+const SECTION_COLOR: Id = 3;
+/// Picker rows: `PICK_BASE + entry index` (card click and check box).
+const PICK_BASE: Id = 1_000_000;
 
 const TAG_ADD: u32 = 1;
 const TAG_ICON: u32 = 2;
@@ -50,7 +80,7 @@ fn item_id(index: usize, part: Id) -> Id {
 }
 
 fn item_of(id: Id) -> Option<(usize, Id)> {
-    id.checked_sub(ITEM_BASE).map(|r| ((r / ITEM_STRIDE) as usize, r % ITEM_STRIDE))
+    id.checked_sub(ITEM_BASE).filter(|r| *r < SECTION_BASE - ITEM_BASE).map(|r| ((r / ITEM_STRIDE) as usize, r % ITEM_STRIDE))
 }
 
 /// Which page the editor shows.
@@ -58,4 +88,5 @@ fn item_of(id: Id) -> Option<(usize, Id)> {
 enum Page {
     Main,
     Item(usize),
+    Picker,
 }

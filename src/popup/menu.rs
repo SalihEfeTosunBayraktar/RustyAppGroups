@@ -55,6 +55,8 @@ pub fn run_menu(hwnd: HWND, cell: &RefCell<PopupWindow>, index: usize, at: (i32,
     }) else {
         return;
     };
+    // The hover preview must not cover the menu
+    post(Action::Hover { token, index: None });
     let picked = track(hwnd, &rows, at);
     if let Ok(mut w) = cell.try_borrow_mut() {
         w.menu_open = false;

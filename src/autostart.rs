@@ -98,8 +98,18 @@ pub fn reconcile_named(meta: &AppMeta, value_name: &str, exe: &Path, enabled: bo
     Ok(action)
 }
 
-/// Reconciles the real entry (`app_name`) with `Settings.RunAtStartup`.
+/// Removes legacy Run entries from prior names without touching `current_name`.
+pub fn remove_legacy(key: &str, current_name: &str, legacy_names: &[String]) {
+    for legacy in legacy_names {
+        if !legacy.eq_ignore_ascii_case(current_name) {
+            delete_value(key, legacy);
+        }
+    }
+}
+
+/// Reconciles the real entry (`app_name`) with `Settings.RunAtStartup` and removes legacy names.
 pub fn reconcile(meta: &AppMeta, exe: &Path, enabled: bool) -> Result<Action, AppError> {
+    remove_legacy(&meta.registry_run_key, &meta.app_name, &meta.legacy_autostart_names);
     reconcile_named(meta, &meta.app_name, exe, enabled)
 }
 

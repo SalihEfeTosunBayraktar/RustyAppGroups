@@ -5,6 +5,8 @@ use crate::AppError;
 #[derive(Debug, Clone, Deserialize)]
 pub struct AppMeta {
     pub app_name: String,
+    #[serde(default)]
+    pub legacy_autostart_names: Vec<String>,
     pub default_language: String,
     pub registry_run_key: String,
     pub autostart_arg: String,
@@ -41,6 +43,15 @@ pub struct IpcConfig {
     pub send_timeout_ms: u32,
     pub cold_start_wait_ms: u32,
     pub cold_start_poll_ms: u32,
+    /// Environment variable whose value is appended to the mutex and window class (isolated test instances).
+    pub isolate_env: String,
+}
+
+impl IpcConfig {
+    /// Copy whose mutex and window class carry `suffix`, so a test instance never meets the user's resident.
+    pub fn with_suffix(&self, suffix: &str) -> Self {
+        Self { mutex_name: format!("{}{suffix}", self.mutex_name), window_class: format!("{}{suffix}", self.window_class), ..self.clone() }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -86,6 +97,7 @@ pub struct PopupMetrics {
     pub padding_y: u32,
     pub card_header_extra: u32,
     pub height_cap_margin: u32,
+    pub sections: super::section_config::SectionMetrics,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -178,6 +190,8 @@ pub struct AppConfig {
     pub launch: LaunchConfig,
     pub forms: super::forms_config::FormsConfig,
     pub editor: super::editor_config::EditorConfig,
+    pub picker: super::picker_config::PickerConfig,
+    pub heal: super::picker_config::HealConfig,
 }
 
 impl AppConfig {
@@ -185,6 +199,10 @@ impl AppConfig {
         let parsed: Self = toml::from_str(source)
             .map_err(|err| AppError::Config(format!("failed to parse app.toml: {err}")))?;
         parsed.validate()?;
+        let mut parsed = parsed;
+        if let Ok(suffix) = std::env::var(&parsed.ipc.isolate_env) {
+            parsed.ipc = parsed.ipc.with_suffix(&suffix);
+        }
         Ok(parsed)
     }
 

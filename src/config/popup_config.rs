@@ -40,26 +40,39 @@ pub struct PopupView {
     pub icon_memory_cache_max: usize,
     pub software_render: bool,
     pub probe_env: String,
+    pub trace_env: String,
+    pub preview: super::preview_config::PreviewConfig,
 }
 
 #[derive(Debug, Deserialize)]
 pub(super) struct RawPopupPalette {
     placeholder: String,
+    acrylic_tint: String,
     fallback_surface: String,
+    section_tints: Vec<String>,
+    section_color_alpha: f32,
 }
 
 /// Popup-only colors for one theme variant.
 #[derive(Debug, Clone)]
 pub struct PopupPalette {
     pub placeholder: RgbaColor,
+    pub acrylic_tint: RgbaColor,
     pub fallback_surface: RgbaColor,
+    /// Alternating soft backgrounds of section bands.
+    pub section_tints: Vec<RgbaColor>,
+    /// Opacity applied to a section's user-chosen color.
+    pub section_color_alpha: f32,
 }
 
 impl RawPopupPalette {
     pub(super) fn resolve(self) -> Result<PopupPalette, AppError> {
         Ok(PopupPalette {
             placeholder: RgbaColor::from_hex(&self.placeholder)?,
+            acrylic_tint: RgbaColor::from_hex(&self.acrylic_tint)?,
             fallback_surface: RgbaColor::from_hex(&self.fallback_surface)?,
+            section_tints: self.section_tints.iter().map(|c| RgbaColor::from_hex(c)).collect::<Result<_, _>>()?,
+            section_color_alpha: self.section_color_alpha,
         })
     }
 }

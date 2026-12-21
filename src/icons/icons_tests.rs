@@ -17,15 +17,15 @@ fn temp_dir(tag: &str) -> std::path::PathBuf {
 }
 
 #[test]
-fn grid_edge_follows_ceil_sqrt_with_two_as_diagonal() {
+fn grid_edge_follows_ceil_sqrt_with_two_as_2x2() {
     let edges: Vec<u32> = (0..=9).map(grid_edge).collect();
     assert_eq!(edges, [0, 1, 2, 2, 2, 3, 3, 3, 3, 3]);
 }
 
 #[test]
-fn two_items_sit_on_the_diagonal_with_padding() {
+fn two_items_fill_left_to_right_on_top_row() {
     let cells = layout(2, 256, &cfg());
-    assert_eq!(cells[0], Cell { x: 5, y: 133, size: 118 });
+    assert_eq!(cells[0], Cell { x: 5, y: 5, size: 118 });
     assert_eq!(cells[1], Cell { x: 133, y: 5, size: 118 });
 }
 

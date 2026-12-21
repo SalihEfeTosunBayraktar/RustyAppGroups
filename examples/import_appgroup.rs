@@ -1,5 +1,5 @@
-//! One-shot import of an existing AppGroup data dir into the appgroup-rs data dir.
-//! Usage: cargo run --release --example import_appgroup -- <path to appgroup-rs.exe>
+//! One-shot import of an existing AppGroup data dir into the RustyAppGroups data dir.
+//! Usage: cargo run --release --example import_appgroup -- <path to RustyAppGroups.exe>
 
 use appgroup_rs::config::embedded_app;
 use appgroup_rs::import::{self, ImportContext, ImportOptions};

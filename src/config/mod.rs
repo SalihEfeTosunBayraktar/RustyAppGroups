@@ -2,7 +2,10 @@ mod app_config;
 mod editor_config;
 mod forms_config;
 mod i18n;
+mod picker_config;
 mod popup_config;
+mod preview_config;
+mod section_config;
 mod theme_config;
 
 #[cfg(test)]
@@ -12,7 +15,10 @@ pub use app_config::*;
 pub use editor_config::{Choice, EditorConfig};
 pub use forms_config::{FormsConfig, FormsPalette};
 pub use i18n::{Locale, Locales};
+pub use picker_config::{HealConfig, PickerConfig};
 pub use popup_config::{PopupPalette, PopupView};
+pub use preview_config::PreviewConfig;
+pub use section_config::SectionMetrics;
 pub use theme_config::{FontSizes, Palette, RgbaColor, ThemeConfig};
 
 use std::sync::OnceLock;
@@ -50,4 +56,10 @@ impl ConfigBundle {
 pub fn embedded_app() -> &'static AppConfig {
     static CELL: OnceLock<AppConfig> = OnceLock::new();
     CELL.get_or_init(|| AppConfig::from_toml_str(APP_TOML).expect("embedded app.toml is valid"))
+}
+
+/// Embedded theme config, parsed once; provides default section swatch colors.
+pub fn embedded_theme() -> &'static ThemeConfig {
+    static CELL: OnceLock<ThemeConfig> = OnceLock::new();
+    CELL.get_or_init(|| ThemeConfig::from_toml_str(THEME_TOML).expect("embedded theme.toml is valid"))
 }

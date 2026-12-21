@@ -1,7 +1,7 @@
 # Hidden resident-process measurement (RAM, threads, helper wall time, warm popup latency).
 # Everything runs against a temp LOCALAPPDATA; popups are invisible probe popups and form windows are
 # created hidden, so nothing is shown and no input is sent. Usage: pwsh scripts/measure.ps1 [exe]
-param([string]$Exe = (Join-Path $PSScriptRoot '..\target\release\appgroup-rs.exe'))
+param([string]$Exe = (Join-Path $PSScriptRoot '..\target\release\RustyAppGroups.exe'))
 $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path $Exe).Path
 $Popups = 20; $SettleMs = 3000; $GapMs = 700; $ProbeMs = 250
@@ -45,6 +45,8 @@ function Run-Helper($argList) {
 }
 
 $env:LOCALAPPDATA = $Root
+# Own mutex/window class (Q26): the test resident must never find or forward to the user's running app
+$env:APPGROUP_RS_IPC_SUFFIX = "-measure$PID"
 $env:APPGROUP_RS_POPUP_PROBE = "$ProbeMs"
 $env:APPGROUP_RS_FORMS_HIDDEN = '1'
 $log = Join-Path $Root 'resident.err'

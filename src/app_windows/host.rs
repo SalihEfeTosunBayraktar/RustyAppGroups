@@ -106,7 +106,8 @@ impl WindowsHost {
             return;
         }
         let locale = self.locale();
-        let screen = EditorScreen::open(locale.clone(), self.cfg.app.clone(), self.ops(&locale), group_id);
+        let screen = EditorScreen::open(locale.clone(), self.cfg.app.clone(), self.ops(&locale), group_id)
+            .with_section_colors(self.cfg.theme.forms_light.section_colors.clone());
         if let Some(hwnd) = self.open_screen(Box::new(screen), self.cfg.app.forms.editor_size) {
             self.editors.push((key, hwnd));
         }

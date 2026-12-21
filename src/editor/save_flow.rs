@@ -2,7 +2,7 @@
 
 use super::screen::EditorScreen;
 use crate::forms::{AppRequest, Effect};
-use crate::group_ops::{save_group, GroupDraft, SaveError, SaveOutcome};
+use crate::group_ops::{regenerate_group_icon, save_group, GroupDraft, IconChoice, SaveError, SaveOutcome};
 use crate::icons::IconService;
 
 impl EditorScreen {
@@ -40,6 +40,38 @@ impl EditorScreen {
         match self.try_save() {
             Some(_) => vec![Effect::Request(AppRequest::DataChanged), Effect::Close],
             None => Vec::new(),
+        }
+    }
+
+    /// Rebuilds the active grid icon from current editor items and asks windows to reload bitmaps.
+    pub(super) fn regenerate_icon(&mut self) -> Vec<Effect> {
+        if !matches!(self.icon, IconChoice::Grid(_)) {
+            return Vec::new();
+        }
+        let icons = match IconService::new(self.app.icons.clone(), self.ctx.paths.clone()) {
+            Ok(icons) => icons,
+            Err(e) => {
+                self.failed(&e.to_string());
+                return Vec::new();
+            }
+        };
+        match regenerate_group_icon(&self.ctx, &icons, &self.draft()) {
+            Ok(ico) => {
+                let path = ico.to_string_lossy().into_owned();
+                self.group.group_icon = path.clone();
+                self.original_icon = path;
+                self.clear_preview();
+                self.error = None;
+                vec![Effect::ReloadImages, Effect::Request(AppRequest::DataChanged)]
+            }
+            Err(SaveError::Invalid(invalid)) => {
+                self.error = Some(self.t(invalid.locale_key()));
+                Vec::new()
+            }
+            Err(SaveError::Failed(e)) => {
+                self.failed(&e.to_string());
+                Vec::new()
+            }
         }
     }
 }

@@ -1,8 +1,10 @@
+use std::borrow::Cow;
 use std::path::Path;
 
 use super::error::LaunchError;
 use super::shell_exec::execute;
 use crate::config::LaunchConfig;
+use crate::group_ops::heal::resolve_for_launch;
 
 /// The folder containing `path`, if it exists on disk (AppsFolder and URLs yield `None`).
 pub fn working_dir_for(path: &str) -> Option<String> {
@@ -10,14 +12,21 @@ pub fn working_dir_for(path: &str) -> Option<String> {
     parent.is_dir().then(|| parent.to_string_lossy().into_owned())
 }
 
+/// `path`, or where its app moved after an update when `path` is gone.
+fn effective(path: &str) -> Cow<'_, str> {
+    resolve_for_launch(path).map_or(Cow::Borrowed(path), Cow::Owned)
+}
+
 /// Opens an item with its arguments.
 pub fn open(cfg: &LaunchConfig, path: &str, args: &str) -> Result<(), LaunchError> {
-    execute(&cfg.open_verb, path, args, working_dir_for(path).as_deref())
+    let path = effective(path);
+    execute(&cfg.open_verb, &path, args, working_dir_for(&path).as_deref())
 }
 
 /// Opens an item elevated. A cancelled UAC prompt is not an error.
 pub fn run_as_admin(cfg: &LaunchConfig, path: &str, args: &str) -> Result<(), LaunchError> {
-    let result = execute(&cfg.admin_verb, path, args, working_dir_for(path).as_deref());
+    let path = effective(path);
+    let result = execute(&cfg.admin_verb, &path, args, working_dir_for(&path).as_deref());
     ignore_cancel(result, cfg.cancelled_code)
 }
 

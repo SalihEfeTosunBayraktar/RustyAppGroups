@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="cardGrad" x1="7" y1="35" x2="249" y2="221" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB04A" />
+      <stop offset="52%" stop-color="#F66E24" />
+      <stop offset="100%" stop-color="#D84A24" />
+    </linearGradient>
+    <linearGradient id="pillDarkGrad" x1="32" y1="63" x2="156" y2="99" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#641E0E" />
+      <stop offset="100%" stop-color="#4F160A" />
+    </linearGradient>
+    <linearGradient id="pillMidGrad" x1="174" y1="63" x2="224" y2="99" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A2E10" />
+      <stop offset="100%" stop-color="#7E220B" />
+    </linearGradient>
+    <linearGradient id="seg1Grad" x1="32" y1="121" x2="94" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFDB6B" />
+      <stop offset="100%" stop-color="#FFB236" />
+    </linearGradient>
+    <linearGradient id="seg2Grad" x1="94" y1="158" x2="156" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B0320C" />
+      <stop offset="100%" stop-color="#C63E12" />
+    </linearGradient>
+    <linearGradient id="seg3Grad" x1="156" y1="121" x2="224" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#641E0E" />
+      <stop offset="100%" stop-color="#4F160A" />
+    </linearGradient>
+    <clipPath id="bottomBarClip">
+      <rect x="32" y="121" width="192" height="74" rx="18" ry="18" />
+    </clipPath>
+  </defs>
+
+  <rect x="7" y="35" width="242" height="186" rx="28" ry="28" fill="url(#cardGrad)" />
+  <rect x="32" y="63" width="124" height="36" rx="16" ry="16" fill="url(#pillDarkGrad)" />
+  <rect x="174" y="63" width="50" height="36" rx="16" ry="16" fill="url(#pillMidGrad)" />
+
+  <g clip-path="url(#bottomBarClip)">
+    <rect x="32" y="121" width="62" height="74" fill="url(#seg1Grad)" />
+    <rect x="94" y="121" width="62" height="74" fill="url(#seg2Grad)" />
+    <rect x="156" y="121" width="68" height="74" fill="url(#seg3Grad)" />
+  </g>
+</svg>

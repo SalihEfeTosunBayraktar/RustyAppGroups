@@ -28,7 +28,7 @@ pub fn grid_allowed(grid: u32, available: usize, cfg: &IconConfig) -> bool {
     available > 0 && (grid < 3 || available >= cfg.grid3_count)
 }
 
-/// Draw cells (after padding) for `count` icons on a `canvas` square.
+/// Draw cells (after padding) for `count` icons on a `canvas` square, filled row-major.
 pub fn layout(count: usize, canvas: u32, cfg: &IconConfig) -> Vec<Cell> {
     let edge = grid_edge(count);
     if edge == 0 {
@@ -38,7 +38,7 @@ pub fn layout(count: usize, canvas: u32, cfg: &IconConfig) -> Vec<Cell> {
     let inner = cell.saturating_sub(cfg.grid_padding * 2).max(1);
     (0..count as u32)
         .map(|i| {
-            let (col, row) = if count == 2 { (i, 1 - i) } else { (i % edge, i / edge) };
+            let (col, row) = (i % edge, i / edge);
             Cell { x: col * cell + cfg.grid_padding, y: row * cell + cfg.grid_padding, size: inner }
         })
         .collect()

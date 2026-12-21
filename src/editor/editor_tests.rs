@@ -138,6 +138,39 @@ fn regular_icon_kind_asks_for_a_file() {
     assert_eq!(e.icon, IconChoice::Image(PathBuf::from(EXES[0])));
 }
 
+fn has_icon_regen(e: &EditorScreen) -> bool {
+    e.body().iter().any(|n| match n {
+        Node::Card(c) => c.controls.iter().any(|ctrl| ctrl.id() == Some(ID_ICON_REGEN)),
+        _ => false,
+    })
+}
+
+#[test]
+fn regen_button_only_shows_for_grid_and_rebuilds_icon() {
+    let _com = ComGuard::new();
+    let dir = TempDir::new("editor-regen");
+    new_group(dir.path(), "Agents", 2).try_save().unwrap();
+    let mut e = editor(dir.path(), Some("1"));
+    assert!(has_icon_regen(&e));
+    let ico = PathBuf::from(&e.group().group_icon);
+    let bw = ico.with_file_name("Agents_grid_bw.ico");
+    std::fs::write(&bw, b"stale").unwrap();
+    let before = std::fs::read(&ico).unwrap();
+    let json_before = std::fs::read_to_string(data_paths(dir.path()).groups_file()).unwrap();
+    e.handle(Event::Reorder { list: LIST_ITEMS, from: 1, to: 0 });
+    let fx = e.handle(Event::Activate { id: ID_ICON_REGEN, option: 0 });
+    assert_eq!(fx, vec![Effect::ReloadImages, Effect::Request(AppRequest::DataChanged)]);
+    assert!(!bw.exists(), "stale bw sibling should be removed");
+    assert_eq!(e.original_icon, e.group().group_icon);
+    assert_ne!(std::fs::read(&ico).unwrap(), before, "reordered items change the grid icon");
+    assert_eq!(std::fs::read_to_string(data_paths(dir.path()).groups_file()).unwrap(), json_before);
+    e.handle(Event::Activate { id: ID_ICON_KIND, option: 2 });
+    assert!(e.handle(Event::Activate { id: ID_ICON_REGEN, option: 0 }).is_empty());
+    assert!(e.error.is_some(), "grid 3x3 with 2 items reports an error");
+    e.handle(Event::Files { tag: TAG_ICON, paths: vec![PathBuf::from(EXES[0])] });
+    assert!(!has_icon_regen(&e));
+}
+
 #[test]
 fn screenshots_of_the_editor() {
     let _com = ComGuard::new();

@@ -1,10 +1,11 @@
 //! Drag-reorder inside the popup: index moves, new `path` order, grid icon refresh.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use indexmap::IndexMap;
 
-use crate::icons::IconService;
+use super::grayscale::remove_stale_bw;
+use crate::icons::{GridItem, IconService};
 use crate::model::{Group, GroupStore, PathData};
 use crate::paths::DataPaths;
 use crate::AppError;
@@ -44,18 +45,31 @@ pub fn grid_of(group_icon: &str) -> Option<u32> {
 }
 
 /// Writes the new order of `group_name` to appgroups.json and regenerates its grid icon if it has one.
-pub fn save_order(paths: &DataPaths, group_name: &str, order: &[String], icons: Option<&IconService>) -> Result<(), AppError> {
+pub fn save_order(
+    paths: &DataPaths,
+    group_name: &str,
+    order: &[String],
+    icons: Option<&IconService>,
+    bw_suffix: &str,
+) -> Result<(), AppError> {
     let mut store = GroupStore::load(&paths.groups_file())?;
     let Some(id) = store.find_by_name(group_name).map(|(id, _)| id.clone()) else {
         return Ok(());
     };
     let group = store.groups.get_mut(&id).ok_or_else(|| AppError::Storage(group_name.to_string()))?;
     group.path = reordered(group, order);
-    let (icon, items): (String, Vec<PathBuf>) = (group.group_icon.clone(), group.path.keys().map(PathBuf::from).collect());
+    let icon = group.group_icon.clone();
+    let items: Vec<GridItem> = group
+        .path
+        .iter()
+        .map(|(path, data)| GridItem::new(path, data.icon.as_deref()))
+        .collect();
     store.save(&paths.groups_file(), paths.temp_suffix())?;
     if let (Some(grid), Some(service)) = (grid_of(&icon), icons) {
+        let icon_path = Path::new(&icon);
         let image = service.render_grid(&items, grid).map_err(|e| AppError::Storage(e.to_string()))?;
-        service.write_ico(&image, Path::new(&icon)).map_err(|e| AppError::Storage(e.to_string()))?;
+        service.write_ico(&image, icon_path).map_err(|e| AppError::Storage(e.to_string()))?;
+        remove_stale_bw(icon_path, bw_suffix);
     }
     Ok(())
 }

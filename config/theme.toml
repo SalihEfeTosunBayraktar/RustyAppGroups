@@ -28,14 +28,21 @@ card_stroke = "#00000019"
 hover = "#FFFFFF0F"
 pressed = "#FFFFFF0A"
 
-# Popup-only tokens: icon placeholder while an icon loads, and the surface drawn when no backdrop is available.
+# Popup-only tokens: icon placeholder while loading, translucent tint over DWM acrylic, and opaque fallback when transparency is off.
 [popup.light]
 placeholder = "#0000000F"
-fallback_surface = "#F3F3F3F2"
+acrylic_tint = "#F3F3F3BF"
+fallback_surface = "#F3F3F3FF"
+# Section bands alternate a whisper of the accent with a neutral shade.
+section_tints = ["#005FB80F", "#0000000A"]
+section_color_alpha = 0.14
 
 [popup.dark]
 placeholder = "#FFFFFF14"
-fallback_surface = "#202020F2"
+acrylic_tint = "#202020BF"
+fallback_surface = "#202020FF"
+section_tints = ["#60CDFF12", "#FFFFFF0C"]
+section_color_alpha = 0.18
 
 # Main window, editor, settings, import dialogs: one accent on a neutral base.
 [forms.light]
@@ -48,6 +55,8 @@ control_pressed = "#F9F9F94D"
 control_border = "#0000001A"
 control_strong = "#00000072"
 error = "#C42B1CFF"
+section_color_alpha = 0.12
+section_colors = ["#5B8DEF", "#34A87E", "#E09A3E", "#D96B6B", "#9B72CF", "#3CA6B5", "#C77EB5", "#7B8794"]
 
 [forms.dark]
 accent = "#60CDFFFF"
@@ -59,3 +68,5 @@ control_pressed = "#FFFFFF08"
 control_border = "#FFFFFF14"
 control_strong = "#FFFFFF8B"
 error = "#FF99A4FF"
+section_color_alpha = 0.16
+section_colors = ["#5B8DEF", "#34A87E", "#E09A3E", "#D96B6B", "#9B72CF", "#3CA6B5", "#C77EB5", "#7B8794"]

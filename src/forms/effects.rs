@@ -74,6 +74,11 @@ fn simple(hwnd: HWND, cell: &FormCell, effect: Effect) {
         Effect::Request(request) => {
             requests::push(request);
         }
+        Effect::ReloadImages => {
+            if let Ok(mut w) = cell.try_borrow_mut() {
+                w.reload_images();
+            }
+        }
         Effect::Retitle => {
             let Ok(title) = cell.try_borrow().map(|w| w.screen.title()) else { return };
             let wide: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();

@@ -1,5 +1,7 @@
 //! Declarative content of a form window: screens rebuild these nodes every frame.
 
+use crate::config::RgbaColor;
+
 /// Screen-local control id; only the screen knows its meaning.
 pub type Id = u32;
 
@@ -29,6 +31,8 @@ pub enum Glyph {
     Check,
     Back,
     Apps,
+    ChevronDown,
+    ChevronRight,
 }
 
 impl Glyph {
@@ -44,6 +48,8 @@ impl Glyph {
             Self::Check => "check",
             Self::Back => "back",
             Self::Apps => "apps",
+            Self::ChevronDown => "chevron_down",
+            Self::ChevronRight => "chevron_right",
         }
     }
 }
@@ -63,6 +69,10 @@ pub enum Control {
     Button { id: Id, label: String, primary: bool, enabled: bool },
     IconButton { id: Id, glyph: Glyph },
     Check { id: Id, on: bool },
+    /// Small color indicator button (`None` = default neutral ring).
+    ColorDot { id: Id, color: Option<RgbaColor> },
+    /// Row of clickable circular swatches; activates with `option = swatch index`.
+    Swatches { id: Id, colors: Vec<Option<RgbaColor>>, selected: usize },
     /// Small item icons with an optional trailing "+N".
     Images { keys: Vec<ImageKey>, more: Option<String> },
     Label(String),
@@ -73,6 +83,7 @@ impl Control {
         match self {
             Self::Toggle { id, .. } | Self::Segmented { id, .. } | Self::Text { id, .. } => Some(*id),
             Self::Button { id, .. } | Self::IconButton { id, .. } | Self::Check { id, .. } => Some(*id),
+            Self::ColorDot { id, .. } | Self::Swatches { id, .. } => Some(*id),
             Self::Images { .. } | Self::Label(_) => None,
         }
     }
@@ -97,6 +108,16 @@ pub struct Card {
     pub controls: Vec<Control>,
     /// `(list, index)`: the card can be dragged to reorder within `list`.
     pub reorder: Option<(Id, usize)>,
+    /// `(list, band)`: groups cards into bands so dragged items can move between them.
+    pub band: Option<(Id, usize)>,
+    /// Marks this card as the collapsible/drop header of `band`.
+    pub band_header: bool,
+    /// Soft background tint color (opacity comes from the active forms theme).
+    pub tint: Option<RgbaColor>,
+    /// Thin vertical accent bar along the left inner edge.
+    pub accent_bar: Option<RgbaColor>,
+    /// Indents the card's left edge by `cfg.indent_x`.
+    pub indent: bool,
     /// The leading image can be dragged out of the window.
     pub drag_out: bool,
     pub dim: bool,

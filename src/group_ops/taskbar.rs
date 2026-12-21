@@ -8,7 +8,7 @@ use crate::model::GroupStore;
 use crate::shell::com::ComGuard;
 use crate::shell::jumplist::{delete_group_jumplist, set_group_jumplist, JumpListSpec};
 use crate::shell::lnk_write::{group_lnk_spec, write_group_shortcut, write_lnk};
-use crate::shell::pinned::{find_pinned, refresh_shell_icons};
+use crate::shell::pinned::{find_pinned, refresh_item, refresh_shell_icons};
 
 /// Rewrites the pinned shortcut of `old_name` for `new_name` (arguments, description, icon, app id).
 /// The file keeps its name so the taskbar pin stays attached. Returns the shortcut when one was found.
@@ -21,8 +21,10 @@ pub fn update_pinned(dir: &Path, old_name: &str, new_name: &str, exe: &Path, ico
 
 /// Pinned shortcut + jump list for one saved group; failures are not fatal for a save.
 pub fn sync_group(ctx: &OpsContext, id: &str, old_name: Option<&str>, name: &str, icon: &Path) {
+    refresh_item(icon);
     if let Some(dir) = &ctx.pinned_dir {
-        if update_pinned(dir, old_name.unwrap_or(name), name, &ctx.exe, icon).is_some() {
+        if let Some(lnk) = update_pinned(dir, old_name.unwrap_or(name), name, &ctx.exe, icon) {
+            refresh_item(&lnk);
             refresh_shell_icons();
         }
     }

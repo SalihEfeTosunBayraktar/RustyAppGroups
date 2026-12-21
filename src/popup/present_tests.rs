@@ -87,7 +87,7 @@ fn run(kind: D2D1_RENDER_TARGET_TYPE) -> (Pair, Pair) {
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, std::ptr::from_ref(&cloak).cast(), std::mem::size_of::<BOOL>() as u32);
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
-    apply_dwm(hwnd, true);
+    apply_dwm(hwnd, true, true);
     // SAFETY: Plain factory creation.
     let f: ID2D1Factory = unsafe { D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None) }.unwrap();
     draw(&f, hwnd, kind);

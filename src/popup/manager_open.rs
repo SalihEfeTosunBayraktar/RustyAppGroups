@@ -47,10 +47,11 @@ impl PopupManager {
         if let Ok(settings) = Settings::load(&self.paths.settings_file()) {
             self.settings = settings;
         }
+        crate::trace::mark("pop.open_root");
         let cursor = (at.x, at.y);
         let geo = monitor::geo_at(at.x, at.y);
         let from_taskbar = launched_from_taskbar(cursor, &geo, &self.shared.cfg.app.popup_view);
-        let slide = from_taskbar && self.settings.enable_window_slide_animation && self.probe_ms.is_none();
+        let slide = from_taskbar && self.settings.enable_window_slide_animation;
         let how = OpenHow { cursor, geo, is_sub: false, from_taskbar, slide };
         let Some(open) = self.open_group(name, &how) else { return };
         self.guard.opened(name);
@@ -79,11 +80,13 @@ impl PopupManager {
 
     fn open_group(&mut self, name: &str, how: &OpenHow) -> Option<Open> {
         let store = GroupStore::load(&self.paths.groups_file()).ok()?;
+        crate::group_ops::heal::heal_in_background(self.paths.clone(), name.to_string());
         let (id, group) = store.find_by_name(name).map(|(i, g)| (i.clone(), g.clone()))?;
         let token = self.next_token;
         self.next_token += 1;
         let (cell, slide) = self.build(&group, how, token)?;
         let hwnd = cell.borrow().hwnd;
+        crate::trace::mark("pop.built");
         let open = Open { cell, hwnd, token, group_name: group.group_name.clone(), group_id: id, group_icon: group.group_icon.clone(), slide };
         self.show(&open);
         Some(open)
@@ -91,6 +94,7 @@ impl PopupManager {
 
     fn show(&mut self, open: &Open) {
         open.cell.borrow_mut().render();
+        crate::trace::mark("pop.rendered");
         let probe = self.probe_ms.is_some();
         // SAFETY: Our own window, shown without holding any state borrow.
         unsafe {
@@ -100,6 +104,7 @@ impl PopupManager {
             activate(open.hwnd);
         }
         open.cell.borrow_mut().shown_at = Some(Instant::now());
+        crate::trace::mark("pop.shown");
         self.trace_open(open, probe);
         self.animate_in(open);
     }

@@ -25,6 +25,10 @@ pub enum Action {
     Edit { token: u64 },
     Close,
     Reordered { token: u64, order: Vec<String> },
+    /// The hovered cell changed (`None`: no cell); drives hiding of the hover preview.
+    Hover { token: u64, index: Option<usize> },
+    /// A cell has been hovered for the preview delay.
+    HoverDue { token: u64, index: usize },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

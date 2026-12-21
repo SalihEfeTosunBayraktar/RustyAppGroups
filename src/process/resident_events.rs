@@ -106,6 +106,7 @@ impl ResidentApp {
         if cds.dwData != self.cfg.app.ipc.copydata_id || cds.lpData.is_null() {
             return LRESULT(0);
         }
+        crate::trace::mark("res.copydata");
         let units = cds.cbData as usize / std::mem::size_of::<u16>();
         // SAFETY: the sender supplied `cbData` bytes of UTF-16 at `lpData`.
         let wide = unsafe { std::slice::from_raw_parts(cds.lpData as *const u16, units) };
@@ -124,7 +125,7 @@ impl ResidentApp {
         let is_main = self.tray.as_ref().is_some_and(|t| t.is_main(uid));
         let group_id = tray::group_id_for_uid(uid, &self.cfg.app.tray).filter(|_| !is_main);
         match (event, is_main, group_id) {
-            (TrayEvent::DoubleClick, true, _) => self.router.dispatch(&Message::ShowMain),
+            (TrayEvent::Click | TrayEvent::DoubleClick, true, _) => self.router.dispatch(&Message::ShowMain),
             (TrayEvent::Menu, true, _) => self.run_menu(hwnd, None),
             (TrayEvent::Click, false, Some(id)) => self.open_group_popup(&id),
             (TrayEvent::Menu, false, Some(id)) => self.run_menu(hwnd, Some(id)),

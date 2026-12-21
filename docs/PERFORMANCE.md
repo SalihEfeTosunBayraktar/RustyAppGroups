@@ -12,10 +12,10 @@ Baseline: the installed AppGroup (C# / WinUI 3), resident idle, measured earlier
 | Stage | Working set | Private bytes | Threads |
 | --- | --- | --- | --- |
 | AppGroup, resident idle (baseline) | 165 MB | 128 MB | 59 |
-| appgroup-rs, resident idle | 12.3 MB | 2.5 MB | 5 |
-| appgroup-rs, after 20 popup opens | 35.0 to 35.1 MB | 13.1 to 13.4 MB | 16 |
-| appgroup-rs, main + editor windows open (hidden) | 36.4 to 36.5 MB | 14.0 MB | 16 |
-| appgroup-rs, after closing them (working set trimmed on close) | 0.3 MB | 13.3 to 14.0 MB | 16 |
+| RustyAppGroups, resident idle | 12.3 MB | 2.5 MB | 5 |
+| RustyAppGroups, after 20 popup opens | 35.0 to 35.1 MB | 13.1 to 13.4 MB | 16 |
+| RustyAppGroups, main + editor windows open (hidden) | 36.4 to 36.5 MB | 14.0 MB | 16 |
+| RustyAppGroups, after closing them (working set trimmed on close) | 0.3 MB | 13.3 to 14.0 MB | 16 |
 
 Target was <= 50 MB working set when resident: met at every stage: 13x less working set than AppGroup at idle and
 4.7x less after 20 popups. The settings window cannot be opened without UI input, so it is not part of the
@@ -32,6 +32,32 @@ resident run; it is covered by the in-process probe below.
 Warm click-to-first-frame is the helper time plus the warm open, about 42 ms, inside the 100 ms target. The probe
 popup skips the slide animation and activation, so these are the render and show costs only; the slide itself
 adds the configured 200 ms of motion that does not delay the first frame. AppGroup's own latency was not measured.
+
+## Click to visible (Q12)
+
+Measured 2026-12-21 with [`scripts/measure-click.ps1`](../scripts/measure-click.ps1): hidden resident in a temporary
+data dir, isolated mutex/window class (`APPGROUP_RS_IPC_SUFFIX`), invisible probe popup, timing marks from
+`APPGROUP_RS_TRACE` (`src/trace.rs`). The slide runs for real on the invisible window (fabricated click on the
+taskbar strip). Medians of 9 to 11 warm runs; the machine was busy with other builds, so single numbers move by
+about 10 ms.
+
+| Stage (ms) | Before | After | Note |
+| --- | --- | --- | --- |
+| Process start to `main` of the helper | 36 to 55 | 36 to 55 | OS floor: an empty Rust exe takes 33 to 37 ms here; delay-loading the heavy DLLs was tried and saved only ~2 ms, so it was not kept |
+| Helper `main` to message forwarded | < 1 | < 1 | FindWindow + WM_COPYDATA |
+| Resident receives message to popup built | 6 | 6 | window, DWM, items, icon cache hits |
+| Built to first frame shown | 5 | 5 | render + ShowWindow |
+| First frame to fully visible (fade) | 150 | 90 | content fade |
+| First frame to animation end (slide, translate) | about 350 | about 140 | `pop.in_done` 364 before, 154 to 162 after |
+| Click to fully visible (estimate) | about 205 | about 145 | helper ~40 + resident ~11 + fade |
+
+Root cause: the helper and the render path were already near the floor (about 55 ms, of which about 40 ms is the OS
+process start); the time was the entrance animation (150 ms linear fade from opacity 0, 350 ms translate, 200 ms
+slide), copied from AppGroup. Now 90 / 140 / 110 ms in `config/app.toml` `[animation]`; slide-out 150 to 100 ms.
+
+Cold first popup after the resident starts: 53 to 70 ms in the resident (software render target 29 ms, DirectWrite
+and format setup), plus icons arriving 230 to 250 ms later when the disk cache is empty. Not changed: prewarming
+would add the 20 MB of Direct2D/DirectWrite pages to the idle working set.
 
 ## Where the memory goes
 

@@ -39,7 +39,7 @@ impl MainScreen {
             Event::DragOut { list: LIST_GROUPS, index } => self.drag_out(index),
             Event::DataChanged => {
                 self.reload();
-                Vec::new()
+                vec![Effect::ReloadImages]
             }
             _ => Vec::new(),
         }
@@ -59,10 +59,13 @@ impl MainScreen {
 
     /// File watcher: reloads when `appgroups.json` changed on disk.
     fn on_watch(&mut self) -> Vec<Effect> {
+        let mut effects = Vec::new();
         if self.mtime() != self.seen_mtime {
             self.reload();
+            effects.push(Effect::ReloadImages);
         }
-        vec![self.watch_timer()]
+        effects.push(self.watch_timer());
+        effects
     }
 
     fn group_id_at(&self, index: usize) -> Option<String> {
@@ -73,7 +76,7 @@ impl MainScreen {
         match id {
             ID_RELOAD => {
                 self.reload();
-                Vec::new()
+                vec![Effect::ReloadImages]
             }
             ID_ADD => vec![Effect::Request(AppRequest::OpenEditor(None))],
             ID_MORE => vec![Effect::Menu { tag: TAG_MORE, anchor: ID_MORE, items: MORE_ITEMS.iter().map(|(_, k)| self.t(k)).collect() }],
@@ -142,10 +145,11 @@ impl MainScreen {
         if lnk.is_file() { vec![Effect::DragOut(lnk)] } else { Vec::new() }
     }
 
-    /// After a data change: reload, tell the resident (tray, popup), report errors.
+    /// After a data change: reload, drop cached icons, tell the resident (tray, popup), report errors.
     fn changed(&mut self, result: Result<(), AppError>) -> Vec<Effect> {
         self.reload();
         let mut effects = self.result(result);
+        effects.push(Effect::ReloadImages);
         effects.push(Effect::Request(AppRequest::DataChanged));
         effects
     }

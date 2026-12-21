@@ -14,6 +14,7 @@ use windows::Win32::UI::WindowsAndMessaging::{GetIconInfo, LoadImageW, DestroyIc
 
 use super::bitmap::Bgra;
 use super::error::IconError;
+use super::outputs::GridItem;
 use super::service::IconService;
 use super::wic::wide;
 use crate::config::embedded_app;
@@ -36,7 +37,7 @@ fn service(tag: &str) -> (IconService, PathBuf) {
     (IconService::new(app.icons.clone(), paths).unwrap(), root)
 }
 
-fn make_lnk(path: &Path, target: &str, args: &str) {
+pub(super) fn make_lnk(path: &Path, target: &str, args: &str) {
     // SAFETY: Test-thread STA COM use; the link object is local.
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -142,9 +143,9 @@ fn loaded_size(file: &Path, want: i32) -> i32 {
 fn grid_icon_and_ico_files_load_at_16_32_256() {
     let (svc, root) = service("ico");
     let sys = Path::new(r"C:\Windows\System32");
-    let items: Vec<PathBuf> = ["notepad.exe", "msinfo32.exe", "calc.exe", "cmd.exe", "charmap.exe", "taskmgr.exe", "mstsc.exe", "magnify.exe"]
-        .iter().map(|n| sys.join(n)).chain([PathBuf::from(r"C:\Windows\explorer.exe")]).collect();
-    assert!(items.iter().all(|p| p.exists()), "fixture items must exist");
+    let items: Vec<GridItem> = ["notepad.exe", "msinfo32.exe", "calc.exe", "cmd.exe", "charmap.exe", "taskmgr.exe", "mstsc.exe", "magnify.exe"]
+        .iter().map(|n| GridItem::from(sys.join(n))).chain([GridItem::from(PathBuf::from(r"C:\Windows\explorer.exe"))]).collect();
+    assert!(items.iter().all(|p| p.path.exists()), "fixture items must exist");
     let grid = svc.render_grid(&items, 3).unwrap();
     assert!(grid.data.chunks_exact(4).filter(|p| p[3] > 128).count() > 5000);
     svc.write_png(&grid, &out_dir().join("grid3.png")).unwrap();
@@ -160,5 +161,20 @@ fn grid_icon_and_ico_files_load_at_16_32_256() {
     }
     let gray = svc.load_bitmap(&bw).unwrap();
     assert!(gray.data.chunks_exact(4).filter(|p| p[3] > 0).all(|p| p[0].abs_diff(p[1]) <= 1 && p[1].abs_diff(p[2]) <= 1));
+    std::fs::remove_dir_all(root).ok();
+}
+
+#[test]
+fn app_icon_asset_loads_at_all_standard_windows_dpi_sizes() {
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    let ico = assets.join("appgroup-rs.ico");
+    // Tüm standart Windows DPI boyutlarında LoadImageW doğrulaması / Verify LoadImageW across all standard Windows DPI sizes
+    for size in [16, 20, 24, 32, 40, 48, 64, 96, 128, 256] {
+        assert_eq!(loaded_size(&ico, size), size, "{} at {size}", ico.display());
+    }
+    let (svc, root) = service("applogo");
+    let logo = svc.load_bitmap(&assets.join("logo.png")).unwrap();
+    assert_eq!((logo.width, logo.height), (256, 256));
+    assert!(logo.data.chunks_exact(4).filter(|p| p[3] > 128).count() > MIN_OPAQUE_PIXELS);
     std::fs::remove_dir_all(root).ok();
 }

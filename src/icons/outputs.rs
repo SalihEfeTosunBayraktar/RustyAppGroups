@@ -21,20 +21,52 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), IconError> {
     std::fs::write(path, bytes).map_err(|e| IconError::Cache(format!("write {}: {e}", path.display())))
 }
 
+/// Item entry for grid icon rendering: target path plus optional saved custom icon file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GridItem {
+    pub path: PathBuf,
+    pub custom_icon: Option<PathBuf>,
+}
+
+impl GridItem {
+    pub fn new(path: impl Into<PathBuf>, custom_icon: Option<&str>) -> Self {
+        let custom_icon = custom_icon.map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from);
+        Self { path: path.into(), custom_icon }
+    }
+}
+
+impl From<PathBuf> for GridItem {
+    fn from(path: PathBuf) -> Self {
+        Self { path, custom_icon: None }
+    }
+}
+
 impl IconService {
+    // Popup yüklemesiyle aynı öncelik: önce kayıtlı özel ikon, olmazsa hedef dosyadan çıkar
+    // Same priority as popup loading: saved custom icon first, fallback to extracting from target
+    fn grid_cell_bitmap(&self, item: &GridItem) -> Result<Bgra, IconError> {
+        if let Some(custom) = self.usable_custom(&item.path, item.custom_icon.as_deref()) {
+            if let Ok(bitmap) = self.load_bitmap(custom) {
+                return Ok(bitmap);
+            }
+        }
+        let out = self.icon_for(&item.path)?;
+        match out.bitmap {
+            Some(bitmap) => Ok((*bitmap).clone()),
+            None => self.load_bitmap(&out.png),
+        }
+    }
+
     /// Grid icon from the first items (grid 2 = 4, grid 3 = 9 and needs at least 9 items).
-    pub fn render_grid(&self, items: &[PathBuf], grid: u32) -> Result<Bgra, IconError> {
+    pub fn render_grid(&self, items: &[GridItem], grid: u32) -> Result<Bgra, IconError> {
         if !grid_allowed(grid, items.len(), &self.cfg) {
             return Err(IconError::Empty(format!("grid {grid} needs more items")));
         }
-        let mut icons = Vec::new();
-        for item in items.iter().take(max_items(grid, &self.cfg)) {
-            let loaded = self.icon_for(item).and_then(|out| match out.bitmap {
-                Some(bitmap) => Ok((*bitmap).clone()),
-                None => self.load_bitmap(&out.png),
-            });
-            icons.extend(loaded.ok());
-        }
+        let icons: Vec<Bgra> = items
+            .iter()
+            .take(max_items(grid, &self.cfg))
+            .filter_map(|item| self.grid_cell_bitmap(item).ok())
+            .collect();
         let (cfg, canvas) = (self.cfg.clone(), self.cfg.png_size);
         self.worker.run(self.timeout(), "grid", move |wic| {
             compose(&icons, canvas, &cfg, &mut |b, w, h| wic.scale(b, w, h).ok())

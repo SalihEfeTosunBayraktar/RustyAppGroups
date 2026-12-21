@@ -74,7 +74,7 @@ fn row_menu_duplicate_delete_and_reorder_change_the_store() {
     let menu = s.handle(Event::Activate { id: row_id(0, ROW_MENU), option: 0 });
     assert!(matches!(&menu[0], Effect::Menu { tag: TAG_ROW, items, .. } if items.len() == 3));
     let fx = s.handle(Event::Menu { tag: TAG_ROW, pick: ROW_DUPLICATE });
-    assert_eq!(fx, vec![Effect::Request(AppRequest::DataChanged)]);
+    assert_eq!(fx, vec![Effect::ReloadImages, Effect::Request(AppRequest::DataChanged)]);
     assert_eq!(names(&s), vec!["A", "B", "A - Copy"]);
     s.handle(Event::Reorder { list: LIST_GROUPS, from: 2, to: 0 });
     assert_eq!(names(&s), vec!["A - Copy", "A", "B"]);
@@ -88,11 +88,23 @@ fn row_menu_duplicate_delete_and_reorder_change_the_store() {
 }
 
 #[test]
+fn header_has_only_toolbar_without_redundant_title() {
+    let dir = TempDir::new("main-header");
+    let s = screen(dir.path(), None);
+    assert_eq!(s.title(), "RustyAppGroups");
+    let header = s.header();
+    assert_eq!(header.len(), 1);
+    assert!(matches!(header[0], Node::Toolbar(_)));
+    assert!(!header.iter().any(|n| matches!(n, Node::Title(_))));
+}
+
+#[test]
 fn edit_add_drag_out_and_menu_requests() {
     let _com = ComGuard::new();
     let dir = TempDir::new("main-req");
     seed(dir.path(), &[("A", 1)]);
     let mut s = screen(dir.path(), None);
+    assert_eq!(s.title(), "RustyAppGroups");
     assert_eq!(s.handle(Event::Activate { id: row_id(0, ROW_EDIT), option: 0 }), vec![Effect::Request(AppRequest::OpenEditor(Some("1".into())))]);
     assert_eq!(s.handle(Event::Activate { id: ID_ADD, option: 0 }), vec![Effect::Request(AppRequest::OpenEditor(None))]);
     let lnk = data_paths(dir.path()).groups_dir().join("A").join("A.lnk");
@@ -127,8 +139,16 @@ fn file_watcher_reloads_external_changes() {
     assert!(names(&s).is_empty());
     std::thread::sleep(std::time::Duration::from_millis(20));
     seed(dir.path(), &[("Later", 1)]);
-    assert_eq!(s.handle(Event::Timer(TIMER_WATCH)), vec![Effect::Timer { id: TIMER_WATCH, ms: 1000 }]);
+    assert_eq!(s.handle(Event::Timer(TIMER_WATCH)), vec![Effect::ReloadImages, Effect::Timer { id: TIMER_WATCH, ms: 1000 }]);
     assert_eq!(names(&s), vec!["Later"]);
+}
+
+#[test]
+fn data_changed_and_reload_emit_reload_images() {
+    let dir = TempDir::new("main-reload-images");
+    let mut s = screen(dir.path(), None);
+    assert_eq!(s.handle(Event::DataChanged), vec![Effect::ReloadImages]);
+    assert_eq!(s.handle(Event::Activate { id: ID_RELOAD, option: 0 }), vec![Effect::ReloadImages]);
 }
 
 #[test]

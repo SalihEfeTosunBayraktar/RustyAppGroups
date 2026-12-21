@@ -43,7 +43,9 @@ fn about_links_open_upstream_and_notice() {
     let fx = s.handle(Event::Activate { id: ID_NOTICE, option: 0 });
     let Effect::OpenPath(path) = &fx[0] else { panic!("{fx:?}") };
     let text = std::fs::read_to_string(path).unwrap();
-    assert!(text.contains("IanDiv") && text.contains("MIT License"));
+    assert!(text.contains("RustyAppGroups") && text.contains("IanDiv") && text.contains("MIT License"));
+    let has_about = s.body().iter().any(|n| matches!(n, crate::forms::Node::Card(c) if c.title.starts_with("RustyAppGroups ")));
+    assert!(has_about);
 }
 
 #[test]

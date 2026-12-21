@@ -12,7 +12,7 @@ use crate::AppError;
 /// Item kinds the editor accepts (AppGroup's file picker filter).
 pub const ITEM_EXTS: [&str; 3] = ["exe", "url", "lnk"];
 const LNK_EXT: &str = "lnk";
-const APPS_FOLDER: &str = "shell:AppsFolder\\";
+pub(crate) const APPS_FOLDER: &str = "shell:AppsFolder\\";
 const INVALID_FILE_CHARS: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
 const REPLACEMENT: char = '_';
 

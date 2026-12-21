@@ -46,7 +46,7 @@ struct Case {
 }
 
 fn spec(items: usize, columns: u32, header: Option<HeaderPos>, card: bool, labels: LabelMode) -> PopupSpec {
-    PopupSpec { title: "Development".into(), items, columns, header, card, labels, label_size: 12.0 }
+    PopupSpec { title: "Development".into(), items, columns, header, card, labels, label_size: 12.0, sections: None }
 }
 
 fn out_dir() -> PathBuf {
@@ -107,6 +107,50 @@ fn cases() -> Vec<Case> {
         c("popup_accent_labels", spec(7, 3, Some(HeaderPos::Bottom), false, Bottom), 1.25, Variant::Accent),
         c("popup_one_column", spec(3, 1, Some(HeaderPos::Top), false, NO), 1.0, Variant::Dark),
     ]
+}
+
+fn render_bg(cfg: &ConfigBundle, dw: &IDWriteFactory, dark: bool, backdrop: bool, accent: bool) -> Bgra {
+    let (app, theme) = (&cfg.app, &cfg.theme);
+    let s = spec(3, 3, Some(HeaderPos::Bottom), true, LabelMode::None);
+    let (w, h) = window_size_px(&s, &app.popup, 1.0, 4000);
+    let l = layout(&s, &app.popup, &app.popup_view, w as f32, h as f32);
+    let (palette, popup) = if dark { (&theme.dark, &theme.popup_dark) } else { (&theme.light, &theme.popup_light) };
+    let accent_tint = accent.then_some(RgbaColor { a: theme.accent_tint_opacity, ..ACCENT });
+    offscreen::render(w as u32, h as u32, 96.0, |rt| {
+        let cache = DrawCache::new(rt, dw, theme, &app.popup_view, &s).unwrap();
+        let scene = Scene {
+            layout: &l, title: &s.title, titles: &[], look: Look { palette, popup, accent_tint, backdrop },
+            view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
+            content: ContentFrame::REST, reveal: &[], scale: 1.0,
+        };
+        draw(rt, &cache, &scene);
+    })
+    .unwrap()
+}
+
+fn px_rgba(img: &Bgra, x: u32, y: u32) -> [u8; 4] {
+    let i = ((y * img.width + x) * 4) as usize;
+    [img.data[i + 2], img.data[i + 1], img.data[i], img.data[i + 3]]
+}
+
+#[test]
+fn background_surface_matches_transparency_and_accent() {
+    let _com = ComGuard::new();
+    let cfg = ConfigBundle::load_embedded().unwrap();
+    // SAFETY: Shared DirectWrite factory creation.
+    let dw: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
+    let dark_solid = render_bg(&cfg, &dw, true, false, false);
+    let (hx, hy) = (dark_solid.width - 2, dark_solid.height - 2);
+    assert_eq!(px_rgba(&dark_solid, hx, hy), [0x20, 0x20, 0x20, 0xFF], "dark header opaque #202020");
+    assert_eq!(px_rgba(&dark_solid, 2, 2), [0x2B, 0x2B, 0x2B, 0xFF], "dark card #202020 + #FFFFFF0D");
+    let light_solid = render_bg(&cfg, &dw, false, false, false);
+    assert_eq!(px_rgba(&light_solid, hx, hy), [0xF3, 0xF3, 0xF3, 0xFF], "light header opaque #F3F3F3");
+    let dark_acrylic = render_bg(&cfg, &dw, true, true, false);
+    assert_eq!(px_rgba(&dark_acrylic, hx, hy), [0x20, 0x20, 0x20, 0xBF], "dark acrylic tint keeps alpha");
+    let accent_acrylic = render_bg(&cfg, &dw, true, true, true);
+    assert_eq!(px_rgba(&accent_acrylic, hx, hy)[3], 0xCC, "accent over acrylic stays translucent");
+    let accent_solid = render_bg(&cfg, &dw, true, false, true);
+    assert_eq!(px_rgba(&accent_solid, hx, hy)[3], 0xFF, "accent without backdrop is opaque");
 }
 
 #[test]

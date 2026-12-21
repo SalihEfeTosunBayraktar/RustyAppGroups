@@ -4,7 +4,13 @@ use crate::config::RgbaColor;
 const ACCENT: RgbaColor = RgbaColor { r: 0.0, g: 0.2, b: 0.4, a: 1.0 };
 
 fn inputs(system: bool, apps: bool, prevalence: bool) -> ThemeInputs {
-    ThemeInputs { system_uses_light: Some(system), apps_use_light: Some(apps), color_prevalence: prevalence, accent_dark2: Some(ACCENT) }
+    ThemeInputs {
+        system_uses_light: Some(system),
+        apps_use_light: Some(apps),
+        color_prevalence: prevalence,
+        enable_transparency: Some(true),
+        accent_dark2: Some(ACCENT),
+    }
 }
 
 #[test]
@@ -35,9 +41,23 @@ fn accent_needs_windows_mode_setting_and_prevalence() {
 #[test]
 fn missing_flag_means_dark_and_unknown_mode_is_windows() {
     let none = ThemeInputs::default();
-    assert!(resolve(PopupThemeMode::WindowsMode, true, &none, 0.8).dark);
+    let r = resolve(PopupThemeMode::WindowsMode, true, &none, 0.8);
+    assert!(r.dark);
+    assert!(r.transparency, "missing EnableTransparency defaults to enabled");
     assert_eq!(PopupThemeMode::parse("whatever"), PopupThemeMode::WindowsMode);
     assert_eq!(PopupThemeMode::parse("AppMode"), PopupThemeMode::AppMode);
+}
+
+#[test]
+fn transparency_flag_propagates_with_and_without_accent() {
+    let off = ThemeInputs { enable_transparency: Some(false), ..inputs(false, false, false) };
+    assert!(!resolve(PopupThemeMode::WindowsMode, true, &off, 0.8).transparency);
+    assert!(!resolve(PopupThemeMode::Light, false, &off, 0.8).transparency);
+    let accent_off = ThemeInputs { enable_transparency: Some(false), ..inputs(true, true, true) };
+    let r = resolve(PopupThemeMode::WindowsMode, true, &accent_off, 0.8);
+    assert!(!r.transparency);
+    assert!(r.accent_tint.is_some());
+    assert!(resolve(PopupThemeMode::Dark, false, &inputs(false, false, false), 0.8).transparency);
 }
 
 #[test]

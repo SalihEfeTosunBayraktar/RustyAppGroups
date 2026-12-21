@@ -55,10 +55,16 @@ impl EditorScreen {
                 let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 (Leading::Image(ImageKey::new(&text, Some(&text))), name)
             }
-            IconChoice::Grid(_) if IconChoice::from_group_icon(&self.original_icon) == self.icon && Path::new(&self.original_icon).is_file() => {
-                (Leading::Image(ImageKey::new(&self.original_icon, Some(&self.original_icon))), self.t("editor.icon_grid_hint"))
-            }
-            IconChoice::Grid(_) => (apps, self.t("editor.icon_grid_hint")),
+            IconChoice::Grid(_) => match self.preview_path.as_deref().filter(|p| p.is_file()) {
+                Some(preview) => {
+                    let text = preview.to_string_lossy();
+                    (Leading::Image(ImageKey::new(&text, Some(&text))), self.t("editor.icon_grid_hint"))
+                }
+                None if IconChoice::from_group_icon(&self.original_icon) == self.icon && Path::new(&self.original_icon).is_file() => {
+                    (Leading::Image(ImageKey::new(&self.original_icon, Some(&self.original_icon))), self.t("editor.icon_grid_hint"))
+                }
+                None => (apps, self.t("editor.icon_grid_hint")),
+            },
             IconChoice::None => (apps, self.t("editor.icon_none")),
         }
     }
@@ -68,35 +74,64 @@ impl EditorScreen {
         let mut controls = vec![Control::Segmented { id: ID_ICON_KIND, labels, selected: Some(self.icon_kind()), enabled: true }];
         if self.icon_kind() == 0 {
             controls.insert(0, Control::Button { id: ID_ICON_BROWSE, label: self.t("editor.browse"), primary: false, enabled: true });
+        } else {
+            controls.push(Control::IconButton { id: ID_ICON_REGEN, glyph: Glyph::Refresh });
         }
         let (leading, desc) = self.icon_preview();
         Node::Card(Card { leading: Some(leading), title: self.t("editor.icon"), desc, controls, ..Card::default() })
     }
 
+    pub(super) fn item_card(&self, i: usize, path: &str, data: &crate::model::PathData, opts: ItemCardOpts) -> Node {
+        let missing = self.missing.contains(&path.to_string());
+        let desc = if missing {
+            self.locale.format("editor.item_missing", &[("path", path)])
+        } else if opts.in_band {
+            path.to_string()
+        } else {
+            self.item_desc(path, data)
+        };
+        Node::Card(Card {
+            id: Some(item_id(i, ITEM_EDIT)),
+            leading: Some(Leading::Image(ImageKey::new(path, data.icon.as_deref()))),
+            title: title_for(path, data.tooltip.as_deref(), file_description),
+            desc,
+            dim: missing,
+            controls: vec![
+                Control::IconButton { id: item_id(i, ITEM_EDIT), glyph: Glyph::Edit },
+                Control::IconButton { id: item_id(i, ITEM_REMOVE), glyph: Glyph::Close },
+            ],
+            reorder: opts.reorder.then_some((LIST_ITEMS, i)),
+            band: opts.band.map(|b| (LIST_ITEMS, b)),
+            band_header: false,
+            accent_bar: opts.accent,
+            indent: opts.in_band,
+            ..Card::default()
+        })
+    }
+
     fn item_nodes_list(&self) -> Vec<Node> {
+        let sections = self.group.sections();
         let count = self.group.path.len().to_string();
-        let mut nodes = vec![
-            Node::Section(self.locale.format("editor.items", &[("n", &count)])),
-            Node::Toolbar(vec![Control::Button { id: ID_ADD, label: self.t("editor.add_item"), primary: false, enabled: true }]),
-        ];
-        if self.group.path.is_empty() {
-            nodes.push(Node::Note { text: self.t("editor.items_empty"), error: false });
+        let mut nodes = vec![Node::Section(self.locale.format("editor.items", &[("n", &count)])), self.unified_toolbar(&sections)];
+        if sections.is_empty() {
+            if self.group.path.is_empty() {
+                nodes.push(Node::Note { text: self.t("editor.items_empty"), error: false });
+            }
+            let reorder = !is_alphabetical(&self.group);
+            nodes.extend(self.group.path.iter().enumerate().map(|(i, (path, data))| {
+                self.item_card(i, path, data, ItemCardOpts { reorder, band: None, in_band: false, accent: None })
+            }));
+            return nodes;
         }
-        let reorder = !is_alphabetical(&self.group);
-        nodes.extend(self.group.path.iter().enumerate().map(|(i, (path, data))| {
-            Node::Card(Card {
-                id: Some(item_id(i, ITEM_EDIT)),
-                leading: Some(Leading::Image(ImageKey::new(path, data.icon.as_deref()))),
-                title: title_for(path, data.tooltip.as_deref(), file_description),
-                desc: path.clone(),
-                controls: vec![
-                    Control::IconButton { id: item_id(i, ITEM_EDIT), glyph: Glyph::Edit },
-                    Control::IconButton { id: item_id(i, ITEM_REMOVE), glyph: Glyph::Close },
-                ],
-                reorder: reorder.then_some((LIST_ITEMS, i)),
-                ..Card::default()
-            })
-        }));
+        nodes.extend(self.sectioned_items_nodes(&sections));
         nodes
     }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct ItemCardOpts {
+    pub reorder: bool,
+    pub band: Option<usize>,
+    pub in_band: bool,
+    pub accent: Option<crate::config::RgbaColor>,
 }

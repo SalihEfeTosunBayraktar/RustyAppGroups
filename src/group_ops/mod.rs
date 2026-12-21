@@ -3,15 +3,23 @@
 
 mod dirs;
 pub mod drop_items;
+pub mod heal;
 pub mod icon_files;
 pub mod prune;
+pub mod rename_apps;
 pub mod save;
+pub mod start_menu;
 pub mod store_ops;
 pub mod taskbar;
 pub mod validate;
+pub mod versioned;
 
 #[cfg(test)]
+mod heal_tests;
+#[cfg(test)]
 mod ops_tests;
+#[cfg(test)]
+mod rename_apps_tests;
 #[cfg(test)]
 mod save_tests;
 
@@ -20,7 +28,7 @@ use std::path::PathBuf;
 use crate::paths::DataPaths;
 
 pub use icon_files::IconChoice;
-pub use save::{save_group, GroupDraft, SaveError, SaveOutcome};
+pub use save::{regenerate_group_icon, save_group, GroupDraft, SaveError, SaveOutcome};
 pub use validate::Invalid;
 
 /// Jump list task titles in the active language.

@@ -1,8 +1,13 @@
 //! Editor state, loading and the `Screen` implementation.
 
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+use super::picker::PickerState;
 use super::Page;
-use crate::config::{AppConfig, Locale};
+use crate::config::{embedded_theme, AppConfig, Locale};
 use crate::forms::{Effect, Event, Node, Screen};
+use crate::group_ops::heal::{heal_group, HealEnv};
 use crate::group_ops::{IconChoice, OpsContext};
 use crate::model::{Group, GroupStore};
 
@@ -15,6 +20,7 @@ pub struct EditorScreen {
     pub(super) original_name: Option<String>,
     /// `groupIcon` as loaded, shown as the preview while the icon kind is unchanged.
     pub(super) original_icon: String,
+    pub(super) preview_path: Option<PathBuf>,
     pub(super) group: Group,
     pub(super) icon: IconChoice,
     pub(super) columns_text: String,
@@ -22,6 +28,15 @@ pub struct EditorScreen {
     pub(super) columns_auto: bool,
     pub(super) page: Page,
     pub(super) error: Option<String>,
+    pub(super) picker: PickerState,
+    /// Item paths that are gone and could not be re-resolved when the editor opened.
+    pub(super) missing: Vec<String>,
+    /// Collapsed bands in the unified pane (`None` = unsectioned, `Some(id)` = section id).
+    pub(super) collapsed: HashSet<Option<u64>>,
+    /// Section whose inline color swatch strip is open.
+    pub(super) color_picker: Option<u64>,
+    /// Curated section color presets (`#RRGGBB`) from theme config.
+    pub(super) section_colors: Vec<String>,
 }
 
 impl EditorScreen {
@@ -29,18 +44,29 @@ impl EditorScreen {
     pub fn open(locale: Locale, app: AppConfig, ctx: OpsContext, group_id: Option<&str>) -> Self {
         let store = GroupStore::load(&ctx.paths.groups_file()).unwrap_or_default();
         let found = group_id.and_then(|id| store.groups.get(id).map(|g| (id.to_string(), g.clone())));
-        let (id, group) = match found {
+        let (id, mut group) = match found {
             Some((id, g)) => (Some(id), g),
             None => (None, Group::named("")),
         };
+        let missing = heal_group(&mut group, &HealEnv::system(&app.heal, Some(ctx.paths.start_shortcuts_dir()))).missing;
         let columns_auto = id.is_none();
         let columns_text = if columns_auto { String::new() } else { group.columns().to_string() };
         Self {
             original_name: id.as_ref().map(|_| group.group_name.clone()),
             original_icon: group.group_icon.clone(),
+            preview_path: None,
             icon: IconChoice::from_group_icon(&group.group_icon),
             locale, app, ctx, id, group, columns_text, columns_auto, page: Page::Main, error: None,
+            picker: PickerState::default(), missing,
+            collapsed: HashSet::new(),
+            color_picker: None,
+            section_colors: embedded_theme().forms_light.section_colors.clone(),
         }
+    }
+
+    pub fn with_section_colors(mut self, colors: Vec<String>) -> Self {
+        self.section_colors = colors;
+        self
     }
 
     pub(super) fn t(&self, key: &str) -> String {
@@ -71,19 +97,25 @@ impl Screen for EditorScreen {
     fn title(&self) -> String {
         match (self.page, self.id.is_some()) {
             (Page::Item(_), _) => self.t("editor.item_edit_title"),
+            (Page::Picker, _) => self.t("picker.title"),
             (_, true) => self.t("editor.title_edit"),
             _ => self.t("editor.title_new"),
         }
     }
 
     fn header(&self) -> Vec<Node> {
-        vec![Node::Title(self.title())]
+        let mut nodes = vec![Node::Title(self.title())];
+        if self.page == Page::Picker && !self.picker.entries.is_empty() {
+            nodes.push(self.picker_header());
+        }
+        nodes
     }
 
     fn body(&self) -> Vec<Node> {
         match self.page {
             Page::Main => self.main_nodes(),
             Page::Item(i) => self.item_nodes(i),
+            Page::Picker => self.picker_nodes(),
         }
     }
 
@@ -92,6 +124,7 @@ impl Screen for EditorScreen {
         nodes.push(match self.page {
             Page::Main => self.main_footer(),
             Page::Item(_) => self.item_footer(),
+            Page::Picker => self.picker_footer(),
         });
         nodes
     }
@@ -102,5 +135,11 @@ impl Screen for EditorScreen {
 
     fn accepts_drop(&self) -> bool {
         self.page == Page::Main
+    }
+}
+
+impl Drop for EditorScreen {
+    fn drop(&mut self) {
+        self.clear_preview();
     }
 }

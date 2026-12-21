@@ -74,6 +74,11 @@ pub struct FormsConfig {
     pub drag_alpha: f32,
     pub dim_alpha: f32,
     pub image_cache_max: usize,
+    pub indent_x: f32,
+    pub swatch_size: f32,
+    pub swatch_gap: f32,
+    pub color_dot_size: f32,
+    pub section_accent_w: f32,
     pub glyphs: BTreeMap<String, String>,
 }
 
@@ -88,6 +93,8 @@ pub(super) struct RawFormsPalette {
     control_border: String,
     control_strong: String,
     error: String,
+    section_color_alpha: f32,
+    section_colors: Vec<String>,
 }
 
 /// Window colors beyond the shared palette, for one theme variant.
@@ -102,11 +109,16 @@ pub struct FormsPalette {
     pub control_border: RgbaColor,
     pub control_strong: RgbaColor,
     pub error: RgbaColor,
+    pub section_color_alpha: f32,
+    pub section_colors: Vec<String>,
 }
 
 impl RawFormsPalette {
     pub(super) fn resolve(self) -> Result<FormsPalette, AppError> {
         let c = |s: &str| RgbaColor::from_hex(s);
+        for raw in &self.section_colors {
+            RgbaColor::from_hex(raw)?;
+        }
         Ok(FormsPalette {
             accent: c(&self.accent)?,
             accent_hover: c(&self.accent_hover)?,
@@ -117,6 +129,8 @@ impl RawFormsPalette {
             control_border: c(&self.control_border)?,
             control_strong: c(&self.control_strong)?,
             error: c(&self.error)?,
+            section_color_alpha: self.section_color_alpha,
+            section_colors: self.section_colors,
         })
     }
 }

@@ -34,7 +34,11 @@ pub fn control_width(c: &Control, cfg: &FormsConfig) -> Option<f32> {
         Control::Text { wide: true, .. } => return None,
         Control::Text { .. } => cfg.text_w,
         Control::Button { label, .. } => (text_w(label) + cfg.button_pad * 2.0).max(cfg.button_min_w),
-        Control::IconButton { .. } => cfg.icon_button,
+        Control::IconButton { .. } | Control::ColorDot { .. } => cfg.icon_button,
+        Control::Swatches { colors, .. } => {
+            let n = colors.len() as f32;
+            n * cfg.swatch_size + colors.len().saturating_sub(1) as f32 * cfg.swatch_gap
+        }
         Control::Check { .. } => cfg.check_size,
         Control::Images { keys, more } => {
             let icons = keys.len() as f32 * (cfg.row_icon + cfg.row_icon_gap);
@@ -44,18 +48,33 @@ pub fn control_width(c: &Control, cfg: &FormsConfig) -> Option<f32> {
     })
 }
 
-fn segment_parts(c: &Control, rect: RectF, cfg: &FormsConfig) -> Vec<RectF> {
-    let Control::Segmented { labels, .. } = c else { return Vec::new() };
-    let mut x = rect.left;
-    labels
-        .iter()
-        .map(|l| {
-            let w = chars(l) * cfg.char_w + cfg.segment_pad * 2.0;
-            let part = RectF::new(x, rect.top, x + w, rect.bottom);
-            x += w;
-            part
-        })
-        .collect()
+fn control_parts(c: &Control, rect: RectF, cfg: &FormsConfig) -> Vec<RectF> {
+    match c {
+        Control::Segmented { labels, .. } => {
+            let mut x = rect.left;
+            labels
+                .iter()
+                .map(|l| {
+                    let w = chars(l) * cfg.char_w + cfg.segment_pad * 2.0;
+                    let part = RectF::new(x, rect.top, x + w, rect.bottom);
+                    x += w;
+                    part
+                })
+                .collect()
+        }
+        Control::Swatches { colors, .. } => {
+            let mut x = rect.left;
+            colors
+                .iter()
+                .map(|_| {
+                    let part = RectF::new(x, rect.top, x + cfg.swatch_size, rect.bottom);
+                    x += cfg.swatch_size + cfg.swatch_gap;
+                    part
+                })
+                .collect()
+        }
+        _ => Vec::new(),
+    }
 }
 
 /// Places `controls` right-aligned between `left` and `right`, vertically centred on `cy`.
@@ -69,13 +88,16 @@ pub fn place_controls(controls: &[Control], left: f32, right: f32, cy: f32, cfg:
     for (i, c) in controls.iter().enumerate().rev() {
         let w = widths[i].unwrap_or(fill);
         let rect = RectF::new(x - w, cy - cfg.control_h * 0.5, x, cy + cfg.control_h * 0.5);
-        boxes[i] = ControlBox { parts: segment_parts(c, rect, cfg), rect };
+        boxes[i] = ControlBox { parts: control_parts(c, rect, cfg), rect };
         x -= w + cfg.control_gap;
     }
     (boxes, x + cfg.control_gap)
 }
 
-fn card_box(card: &Card, rect: RectF, cfg: &FormsConfig) -> NodeBox {
+fn card_box(card: &Card, mut rect: RectF, cfg: &FormsConfig) -> NodeBox {
+    if card.indent {
+        rect.left = (rect.left + cfg.indent_x).min(rect.right);
+    }
     let inner = rect.inset(cfg.card_pad, 0.0);
     let leading = card.leading.as_ref().map(|_| RectF::from_xywh(inner.left, rect.center_y() - cfg.leading_size * 0.5, cfg.leading_size, cfg.leading_size));
     let text_left = leading.map_or(inner.left, |l| l.right + cfg.leading_gap);

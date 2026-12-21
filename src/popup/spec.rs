@@ -25,6 +25,8 @@ pub struct PopupSpec {
     pub card: bool,
     pub labels: LabelMode,
     pub label_size: f32,
+    /// Section bands; `None` draws the plain grid.
+    pub sections: Option<super::sections::SectionPlan>,
 }
 
 impl PopupSpec {
@@ -46,6 +48,7 @@ impl PopupSpec {
             header,
             labels,
             label_size: group.label_size() as f32,
+            sections: None,
         }
     }
 

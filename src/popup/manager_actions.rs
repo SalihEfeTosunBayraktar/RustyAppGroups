@@ -30,11 +30,13 @@ impl PopupManager {
             Action::Edit { token } => return self.edit(token),
             Action::Close => self.close_chain(),
             Action::Reordered { token, order } => self.save_order(token, order),
+            Action::Hover { index, .. } => self.on_hover(index),
+            Action::HoverDue { token, index } => self.on_hover_due(token, index),
         }
         None
     }
 
-    fn menu_open(&self) -> bool {
+    pub(super) fn menu_open(&self) -> bool {
         self.chain.iter().any(|o| o.cell.try_borrow().map_or(true, |w| w.menu_open))
     }
 
@@ -114,8 +116,9 @@ impl PopupManager {
     fn save_order(&mut self, token: u64, order: Vec<String>) {
         let Some(name) = self.chain.iter().find(|o| o.token == token).map(|o| o.group_name.clone()) else { return };
         let (paths, service) = (self.paths.clone(), self.icon_service());
+        let bw_suffix = self.shared.cfg.app.popup_view.bw_icon_suffix.clone();
         std::thread::spawn(move || {
-            if let Err(e) = reorder::save_order(&paths, &name, &order, service.as_deref()) {
+            if let Err(e) = reorder::save_order(&paths, &name, &order, service.as_deref(), &bw_suffix) {
                 eprintln!("save order: {e}");
             }
         });
@@ -123,6 +126,7 @@ impl PopupManager {
 
     /// Closes sub-popups at once and the root with a slide-out when it slid in.
     pub(super) fn close_chain(&mut self) {
+        self.hide_preview();
         self.chain.drain(1..).for_each(Self::destroy);
         let Some(root) = self.chain.pop() else { return };
         self.guard.closing(Instant::now());
@@ -167,6 +171,7 @@ impl PopupManager {
     }
 
     pub(super) fn anim_done(&mut self, token: u64, slide_out: bool) {
+        crate::trace::mark(if slide_out { "pop.out_done" } else { "pop.in_done" });
         if slide_out {
             if let Some(i) = self.closing.iter().position(|o| o.token == token) {
                 Self::destroy(self.closing.remove(i));

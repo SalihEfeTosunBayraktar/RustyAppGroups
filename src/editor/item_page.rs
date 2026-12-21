@@ -21,7 +21,7 @@ impl EditorScreen {
         let leading = Some(Leading::Image(ImageKey::new(path, data.icon.as_deref())));
         let text = |id, value: &Option<String>, key: &str| Control::Text { id, text: value.clone().unwrap_or_default(), placeholder: self.t(key), wide: true };
         let custom = data.icon.as_deref().filter(|i| !i.trim().is_empty());
-        vec![
+        let mut nodes = vec![
             Node::Card(Card { leading: leading.clone(), title: title_for(path, data.tooltip.as_deref(), file_description), desc: path.clone(), ..Card::default() }),
             Node::Card(Card { title: self.t("editor.item_title"), controls: vec![text(ID_ITEM_TITLE, &data.tooltip, "editor.item_title")], ..Card::default() }),
             Node::Card(Card { title: self.t("editor.item_args"), controls: vec![text(ID_ITEM_ARGS, &data.args, "editor.item_args")], ..Card::default() }),
@@ -35,7 +35,9 @@ impl EditorScreen {
                 ],
                 ..Card::default()
             }),
-        ]
+        ];
+        nodes.extend(self.item_section_card(index));
+        nodes
     }
 
     pub(super) fn item_footer(&self) -> Node {

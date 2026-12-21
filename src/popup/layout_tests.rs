@@ -5,7 +5,7 @@ use crate::config::embedded_app;
 use crate::model::{Group, PathData};
 
 fn spec(items: usize, columns: u32, header: Option<HeaderPos>, card: bool, labels: LabelMode) -> PopupSpec {
-    PopupSpec { title: "G".into(), items, columns, header, card, labels, label_size: 12.0 }
+    PopupSpec { title: "G".into(), items, columns, header, card, labels, label_size: 12.0, sections: None }
 }
 
 #[test]

@@ -6,8 +6,10 @@ pub mod cache;
 pub mod error;
 pub mod gray;
 pub mod grid;
+pub mod legacy;
 pub mod ico;
 pub mod outputs;
+pub mod remote;
 pub mod scaled;
 pub mod service;
 pub mod source;
@@ -19,9 +21,12 @@ mod wic;
 #[cfg(test)]
 mod icons_tests;
 #[cfg(test)]
+mod legacy_tests;
+#[cfg(test)]
 mod system_tests;
 
 pub use bitmap::Bgra;
 pub use error::IconError;
+pub use outputs::GridItem;
 pub use service::{IconOutput, IconService};
 pub use wic::Wic;

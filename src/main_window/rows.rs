@@ -40,5 +40,6 @@ pub fn group_card(index: usize, group: &Group, locale: &Locale, max_icons: usize
         reorder: reorder.then_some((LIST_GROUPS, index)),
         drag_out: true,
         dim: false,
+        ..Card::default()
     }
 }

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="appgroup-rs logosu" width="96" height="96" />
+<img src="assets/logo.png" alt="RustyAppGroups logosu" width="96" height="96" />
 
-<h1>appgroup-rs</h1>
+<h1>RustyAppGroups</h1>
 
 <p>
   <strong>Windows 11 için görev çubuğu uygulama grupları, yerel Rust ile yeniden yazıldı.</strong><br />
@@ -23,7 +23,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-appgroup--rs.exe%20(v0.1.0)-0067C0?style=for-the-badge" alt="appgroup-rs.exe (v0.1.0) İndir" />
+    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.0)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.0) İndir" />
   </a>
 </p>
 
@@ -72,11 +72,11 @@
 
 ---
 
-## Neden `appgroup-rs`?
+## Neden RustyAppGroups?
 
-AppGroup güzel bir fikir: uygulamaları tek bir görev çubuğu düğmesinde topla ve Windows 11 tarzı bir açılır pencereden aç. Orijinali C# / WinUI 3 ile yazılmıştır ve bellekte birkaç yüz MB tutar. `appgroup-rs` davranışı ve veri biçimini korur, altyapıyı Win32 + Direct2D + DirectWrite ile değiştirir; böylece tıklamanızı beklerken küçük kalır.
+AppGroup güzel bir fikir: uygulamaları tek bir görev çubuğu düğmesinde topla ve Windows 11 tarzı bir açılır pencereden aç. Orijinali C# / WinUI 3 ile yazılmıştır ve bellekte birkaç yüz MB tutar. RustyAppGroups davranışı ve veri biçimini korur, altyapıyı Win32 + Direct2D + DirectWrite ile değiştirir; böylece tıklamanızı beklerken küçük kalır.
 
-| | AppGroup (WinUI 3) | `appgroup-rs` (Yerel Rust) |
+| | AppGroup (WinUI 3) | RustyAppGroups (Yerel Rust) |
 | :--- | :--- | :--- |
 | **Çalışma kümesi, boşta** | 165 MB | **12.3 MB** |
 | **Çalışma kümesi, 20 açılıştan sonra** | yok | **35 MB** |
@@ -99,16 +99,16 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 
 ## Hızlı Başlangıç
 
-1. **`appgroup-rs.exe`** dosyasını [Son Sürüm]({R}) sayfasından indirip herhangi bir klasörden çalıştırın. Kurulum veya çalışma zamanı gerekmez.
+1. **`RustyAppGroups.exe`** dosyasını [Son Sürüm](https://github.com/SalihEfeTosunBayraktar/appgroup-rs/releases/latest) sayfasından indirip herhangi bir klasörden çalıştırın. Kurulum veya çalışma zamanı gerekmez.
 2. Ana penceredeki **+** düğmesine tıklayın, gruba ad verin, birkaç uygulama ekleyip kaydedin.
 3. Grup simgesini ana pencereden görev çubuğuna sürükleyin (veya `%LOCALAPPDATA%\appgroup-rs\Groups\<Ad>` klasörünü açıp kısayolu sabitleyin). Sabitlenen düğmeye tıklayınca açılır pencere görünür.
-4. Komut satırı: `appgroup-rs.exe "<Grup>"` açılır pencere açar, `appgroup-rs.exe LaunchAll --groupName="<Grup>"` tüm öğeleri başlatır, `--silent` yerleşik süreci pencere açmadan başlatır (otomatik başlatma bunu kullanır).
+4. Komut satırı: `RustyAppGroups.exe "<Grup>"` açılır pencere açar, `RustyAppGroups.exe LaunchAll --groupName="<Grup>"` tüm öğeleri başlatır, `--silent` yerleşik süreci pencere açmadan başlatır (otomatik başlatma bunu kullanır).
 
 Veriler `%LOCALAPPDATA%\appgroup-rs` altında tutulur (`appgroups.json`, `settings.json`, `Groups\`, `Icons\`).
 
 ## AppGroup'tan Geçiş
 
-`appgroup-rs`, AppGroup'un verisine dokunmaz ve onunla yan yana çalışabilir. Gruplarınızı bir kez taşımak için ana pencere menüsündeki **AppGroup'tan içe aktar** seçeneğini kullanın (`%LOCALAPPDATA%\AppGroup` yalnızca okunur); `appgroups.json` aynı şemayı kullanır ve AppGroup `.agz` yedekleri de içe aktarılabilir. Sabitlemeler, onları oluşturan exe'yi gösterdiğinden yeni grup kısayollarını yeniden sabitleyin.
+RustyAppGroups, AppGroup'un verisine dokunmaz ve onunla yan yana çalışabilir. Gruplarınızı bir kez taşımak için ana pencere menüsündeki **AppGroup'tan içe aktar** seçeneğini kullanın (`%LOCALAPPDATA%\AppGroup` yalnızca okunur); `appgroups.json` aynı şemayı kullanır ve AppGroup `.agz` yedekleri de içe aktarılabilir. Sabitlemeler, onları oluşturan exe'yi gösterdiğinden yeni grup kısayollarını yeniden sabitleyin.
 
 ## Kaynaktan Derleme
 
@@ -120,7 +120,7 @@ cargo clippy --all-targets
 cargo build --release
 ```
 
-Çıktı: `target\release\appgroup-rs.exe`
+Çıktı: `target\release\RustyAppGroups.exe`
 
 ## Mimari
 
@@ -137,7 +137,7 @@ src/
 
 ## Teşekkür
 
-- IanDiv'in [AppGroup](https://github.com/iandiv/AppGroup) projesi (MIT). appgroup-rs'nin fikri, davranışı, açılır pencere tasarımı ve veri biçimi bu projeden gelir; uygulama simgesi de AppGroup'a aittir. Beğendiyseniz lütfen orijinaline yıldız verin. Bkz. [NOTICE](NOTICE.md).
+- IanDiv'in [AppGroup](https://github.com/iandiv/AppGroup) projesi (MIT). RustyAppGroups'un fikri, davranışı, açılır pencere tasarımı ve veri biçimi bu projeden gelir. Beğendiyseniz lütfen orijinaline yıldız verin. Bkz. [NOTICE](NOTICE.md).
 - Vektör arayüz simgeleri [Iconify](https://iconify.design/) simge setlerinden alınmıştır.
 
 ## Lisans
