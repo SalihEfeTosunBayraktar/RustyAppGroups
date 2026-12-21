@@ -2,7 +2,7 @@
 name = "appgroup-rs"
 version = "0.1.0"
 edition = "2021"
-description = "Native Windows taskbar app groups with a lightweight popup"
+description = "Rust rewrite of AppGroup: native Windows taskbar app groups with a lightweight popup"
 
 [lib]
 name = "appgroup_rs"
