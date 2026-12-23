@@ -33,6 +33,7 @@ pub enum Glyph {
     Apps,
     ChevronDown,
     ChevronRight,
+    Palette,
 }
 
 impl Glyph {
@@ -50,6 +51,7 @@ impl Glyph {
             Self::Apps => "apps",
             Self::ChevronDown => "chevron_down",
             Self::ChevronRight => "chevron_right",
+            Self::Palette => "palette",
         }
     }
 }

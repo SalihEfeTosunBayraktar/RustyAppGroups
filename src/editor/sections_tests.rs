@@ -139,6 +139,18 @@ fn unified_pane_keeps_unsectioned_first_collapses_and_sets_color() {
 }
 
 #[test]
+fn saved_group_opens_with_every_band_collapsed() {
+    let _com = ComGuard::new();
+    let dir = TempDir::new("editor-sections-open-collapsed");
+    assert!(sectioned(dir.path()).try_save().is_some());
+    let mut e = editor(dir.path(), Some("1"));
+    let items = |e: &EditorScreen| e.body().iter().filter(|n| matches!(n, Node::Card(c) if c.band.is_some() && !c.band_header)).count();
+    assert_eq!(items(&e), 0, "all bands start collapsed");
+    e.handle(Event::Activate { id: section_id(0, SECTION_TOGGLE), option: 0 });
+    assert_eq!(items(&e), 2, "expanding Work shows its items");
+}
+
+#[test]
 fn moving_items_via_drag_event_adds_to_and_removes_from_sections() {
     let _com = ComGuard::new();
     let dir = TempDir::new("editor-sections-drag");
@@ -173,6 +185,15 @@ fn screenshots_of_sections_in_the_editor() {
     e.handle(Event::Activate { id: section_id(0, SECTION_COLOR), option: 0 });
     e.handle(Event::Activate { id: section_id(1, SECTION_TOGGLE), option: 0 });
     shot("q27_editor_collapsed_dark", &e, true, 220.0);
+    assert!(e.try_save().is_some());
+    let mut opened = editor(dir.path(), Some("1"));
+    opened.handle(Event::Activate { id: section_id(1, SECTION_COLOR), option: 0 });
+    opened.handle(Event::Activate { id: ID_SECTION_SWATCHES, option: 0 });
+    opened.handle(Event::Activate { id: section_id(1, SECTION_COLOR), option: 0 });
+    shot("q37_editor_opened_dark", &opened, true, 0.0);
+    shot("q37_editor_opened_light", &opened, false, 0.0);
+    opened.handle(Event::Activate { id: section_id(1, SECTION_COLOR), option: 0 });
+    shot("q37_editor_picker_dark", &opened, true, 0.0);
     e.handle(Event::Activate { id: item_id(1, ITEM_EDIT), option: 0 });
     shot("q20_editor_item_section", &e, false, 0.0);
 }

@@ -168,7 +168,12 @@ impl Painter<'_> {
         if st.hover.is_some() {
             d2d::fill_rounded(self.rt, rect, cfg.control_radius, self.set(if st.pressed { f.control_pressed } else { f.control_hover }));
         }
-        self.draw_dot(rect, cfg.color_dot_size, color);
+        if color.is_some() {
+            self.draw_dot(rect, cfg.color_dot_size, color);
+        } else {
+            let r = rect.centered(cfg.glyph_size, cfg.glyph_size);
+            fill_icon(self.rt, self.s.res.glyph(Glyph::Palette), cfg.glyph_view_box, r, self.set(self.s.look.palette.text_primary));
+        }
     }
 
     fn swatches(&self, cb: &ControlBox, colors: &[Option<crate::config::RgbaColor>], selected: usize, st: State) {

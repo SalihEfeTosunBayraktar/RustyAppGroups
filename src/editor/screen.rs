@@ -49,6 +49,9 @@ impl EditorScreen {
             None => (None, Group::named("")),
         };
         let missing = heal_group(&mut group, &HealEnv::system(&app.heal, Some(ctx.paths.start_shortcuts_dir()))).missing;
+        let sections = group.sections();
+        // A sectioned group opens as a short list of its bands.
+        let collapsed = if sections.is_empty() { HashSet::new() } else { std::iter::once(None).chain(sections.iter().map(|s| Some(s.id))).collect() };
         let columns_auto = id.is_none();
         let columns_text = if columns_auto { String::new() } else { group.columns().to_string() };
         Self {
@@ -58,7 +61,7 @@ impl EditorScreen {
             icon: IconChoice::from_group_icon(&group.group_icon),
             locale, app, ctx, id, group, columns_text, columns_auto, page: Page::Main, error: None,
             picker: PickerState::default(), missing,
-            collapsed: HashSet::new(),
+            collapsed,
             color_picker: None,
             section_colors: embedded_theme().forms_light.section_colors.clone(),
         }

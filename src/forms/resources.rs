@@ -51,9 +51,9 @@ impl<'a> Look<'a> {
     }
 }
 
-const ALL_GLYPHS: [Glyph; 12] = [
+const ALL_GLYPHS: [Glyph; 13] = [
     Glyph::Search, Glyph::Refresh, Glyph::Add, Glyph::More, Glyph::Edit, Glyph::Close,
-    Glyph::Grip, Glyph::Check, Glyph::Back, Glyph::Apps, Glyph::ChevronDown, Glyph::ChevronRight,
+    Glyph::Grip, Glyph::Check, Glyph::Back, Glyph::Apps, Glyph::ChevronDown, Glyph::ChevronRight, Glyph::Palette,
 ];
 
 fn formats(dw: &IDWriteFactory, family: &str, cfg: &FormsConfig) -> windows::core::Result<Formats> {
