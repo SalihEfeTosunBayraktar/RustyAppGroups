@@ -31,7 +31,7 @@ pub fn control_width(c: &Control, cfg: &FormsConfig) -> Option<f32> {
     Some(match c {
         Control::Toggle { .. } => cfg.toggle_w,
         Control::Segmented { labels, .. } => labels.iter().map(|l| text_w(l) + cfg.segment_pad * 2.0).sum(),
-        Control::Text { wide: true, .. } => return None,
+        Control::Text { wide: true, .. } | Control::ColorPicker { .. } => return None,
         Control::Text { .. } => cfg.text_w,
         Control::Button { label, .. } => (text_w(label) + cfg.button_pad * 2.0).max(cfg.button_min_w),
         Control::IconButton { .. } | Control::ColorDot { .. } => cfg.icon_button,
@@ -73,7 +73,18 @@ fn control_parts(c: &Control, rect: RectF, cfg: &FormsConfig) -> Vec<RectF> {
                 })
                 .collect()
         }
+        Control::ColorPicker { .. } => {
+            let bar_top = rect.bottom - cfg.picker_bar_h;
+            vec![RectF::new(rect.left, rect.top, rect.right, bar_top - cfg.picker_gap), RectF::new(rect.left, bar_top, rect.right, rect.bottom)]
+        }
         _ => Vec::new(),
+    }
+}
+
+fn control_height(c: &Control, cfg: &FormsConfig) -> f32 {
+    match c {
+        Control::ColorPicker { .. } => cfg.picker_field_h + cfg.picker_gap + cfg.picker_bar_h,
+        _ => cfg.control_h,
     }
 }
 
@@ -87,7 +98,8 @@ pub fn place_controls(controls: &[Control], left: f32, right: f32, cy: f32, cfg:
     let mut boxes = vec![ControlBox::default(); controls.len()];
     for (i, c) in controls.iter().enumerate().rev() {
         let w = widths[i].unwrap_or(fill);
-        let rect = RectF::new(x - w, cy - cfg.control_h * 0.5, x, cy + cfg.control_h * 0.5);
+        let half = control_height(c, cfg) * 0.5;
+        let rect = RectF::new(x - w, cy - half, x, cy + half);
         boxes[i] = ControlBox { parts: control_parts(c, rect, cfg), rect };
         x -= w + cfg.control_gap;
     }
@@ -114,8 +126,11 @@ pub fn node_height(node: &Node, cfg: &FormsConfig) -> f32 {
     match node {
         Node::Title(_) => cfg.title_h,
         Node::Section(_) => cfg.section_h,
-        Node::Card(c) if c.desc.is_empty() => cfg.card_h_compact,
-        Node::Card(_) => cfg.card_h,
+        Node::Card(c) => {
+            let base = if c.desc.is_empty() { cfg.card_h_compact } else { cfg.card_h };
+            let tallest = c.controls.iter().map(|c| control_height(c, cfg)).fold(cfg.control_h, f32::max);
+            base + tallest - cfg.control_h
+        }
         Node::Toolbar(_) => cfg.toolbar_h,
         Node::Note { .. } => cfg.note_h,
         Node::Empty { .. } => cfg.empty_h,

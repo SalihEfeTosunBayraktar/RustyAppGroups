@@ -97,6 +97,8 @@ item_in_section = "{section} · {path}"
 section = "Bölüm"
 section_none = "Bölümsüz"
 section_color = "Renk"
+section_color_code = "Renk kodu"
+section_color_hint = "#RRGGBB"
 section_empty_drop = "Öğeyi buraya sürükle"
 
 [picker]

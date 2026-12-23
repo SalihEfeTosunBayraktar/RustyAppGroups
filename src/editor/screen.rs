@@ -10,6 +10,7 @@ use crate::forms::{Effect, Event, Node, Screen};
 use crate::group_ops::heal::{heal_group, HealEnv};
 use crate::group_ops::{IconChoice, OpsContext};
 use crate::model::{Group, GroupStore};
+use crate::ui_common::hsv::Hsv;
 
 pub struct EditorScreen {
     pub(super) locale: Locale,
@@ -35,6 +36,12 @@ pub struct EditorScreen {
     pub(super) collapsed: HashSet<Option<u64>>,
     /// Section whose inline color swatch strip is open.
     pub(super) color_picker: Option<u64>,
+    /// The gradient picker below the swatches is open.
+    pub(super) custom_open: bool,
+    /// Picker position; kept apart from the saved color so the hue survives black, white and grey.
+    pub(super) custom_hsv: Hsv,
+    /// Color code box as typed.
+    pub(super) custom_hex: String,
     /// Curated section color presets (`#RRGGBB`) from theme config.
     pub(super) section_colors: Vec<String>,
 }
@@ -63,6 +70,9 @@ impl EditorScreen {
             picker: PickerState::default(), missing,
             collapsed,
             color_picker: None,
+            custom_open: false,
+            custom_hsv: Hsv::default(),
+            custom_hex: String::new(),
             section_colors: embedded_theme().forms_light.section_colors.clone(),
         }
     }

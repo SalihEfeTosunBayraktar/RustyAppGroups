@@ -64,8 +64,7 @@ fn mouse(hwnd: HWND, cell: &FormCell, msg: u32, lparam: LPARAM) -> Option<Event>
                 SetCapture(hwnd);
                 let _ = SetFocus(hwnd);
             }
-            w.inter.mouse_down(&frame, dx, dy);
-            None
+            w.inter.mouse_down(&frame, dx, dy)
         }
         _ => {
             // SAFETY: Releases the capture taken on button down.

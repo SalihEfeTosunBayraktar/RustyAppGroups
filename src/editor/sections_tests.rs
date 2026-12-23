@@ -151,6 +151,31 @@ fn saved_group_opens_with_every_band_collapsed() {
 }
 
 #[test]
+fn custom_color_comes_from_the_picker_or_a_typed_code_and_is_saved() {
+    let _com = ComGuard::new();
+    let dir = TempDir::new("editor-sections-custom-color");
+    let mut e = sectioned(dir.path());
+    let color = |e: &EditorScreen| e.group().sections()[0].color.clone();
+    e.handle(Event::Activate { id: section_id(0, SECTION_COLOR), option: 0 });
+    e.handle(Event::Activate { id: ID_SECTION_CUSTOM, option: 0 });
+    assert_eq!(color(&e), None, "opening the picker changes nothing");
+    e.handle(Event::Pick { id: ID_SECTION_PICKER, part: 1, x: 0.0, y: 0.5 });
+    e.handle(Event::Pick { id: ID_SECTION_PICKER, part: 0, x: 1.0, y: 0.0 });
+    assert_eq!(color(&e).as_deref(), Some("#FF0000"));
+    e.handle(Event::Pick { id: ID_SECTION_PICKER, part: 1, x: 0.5, y: 0.5 });
+    e.handle(Event::Pick { id: ID_SECTION_PICKER, part: 0, x: 0.0, y: 1.0 });
+    e.handle(Event::Pick { id: ID_SECTION_PICKER, part: 0, x: 1.0, y: 0.0 });
+    assert_eq!(color(&e).as_deref(), Some("#00FFFF"), "the hue survives a trip through black");
+    e.handle(Event::Text { id: ID_SECTION_HEX, text: "#12ab".into() });
+    assert_eq!(color(&e).as_deref(), Some("#00FFFF"), "a half typed code is not applied");
+    e.handle(Event::Text { id: ID_SECTION_HEX, text: "12ab9F".into() });
+    assert_eq!(color(&e).as_deref(), Some("#12AB9F"));
+    assert!(e.try_save().is_some());
+    let store = GroupStore::load(&data_paths(dir.path()).groups_file()).unwrap();
+    assert_eq!(store.groups["1"].sections()[0].color.as_deref(), Some("#12AB9F"));
+}
+
+#[test]
 fn moving_items_via_drag_event_adds_to_and_removes_from_sections() {
     let _com = ComGuard::new();
     let dir = TempDir::new("editor-sections-drag");
@@ -194,6 +219,11 @@ fn screenshots_of_sections_in_the_editor() {
     shot("q37_editor_opened_light", &opened, false, 0.0);
     opened.handle(Event::Activate { id: section_id(1, SECTION_COLOR), option: 0 });
     shot("q37_editor_picker_dark", &opened, true, 0.0);
+    opened.handle(Event::Activate { id: ID_SECTION_CUSTOM, option: 0 });
+    opened.handle(Event::Pick { id: ID_SECTION_PICKER, part: 1, x: 0.46, y: 0.5 });
+    opened.handle(Event::Pick { id: ID_SECTION_PICKER, part: 0, x: 0.7, y: 0.25 });
+    shot("q38_picker_dark", &opened, true, 120.0);
+    shot("q38_picker_light", &opened, false, 120.0);
     e.handle(Event::Activate { id: item_id(1, ITEM_EDIT), option: 0 });
     shot("q20_editor_item_section", &e, false, 0.0);
 }

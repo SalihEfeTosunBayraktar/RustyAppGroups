@@ -18,5 +18,5 @@ pub use atomic::write_atomic;
 pub use group::{Group, PathData};
 pub use group_store::GroupStore;
 pub use identity::{AppIdentity, IDENTITY_KEY};
-pub use sections::{Section, SectionStyle, ITEM_SECTION_KEY, SECTIONS_KEY, SECTION_STYLE_KEY};
+pub use sections::{normalize_section_color, Section, SectionStyle, ITEM_SECTION_KEY, SECTIONS_KEY, SECTION_STYLE_KEY};
 pub use settings::Settings;

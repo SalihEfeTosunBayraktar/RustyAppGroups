@@ -1,6 +1,7 @@
 //! Declarative content of a form window: screens rebuild these nodes every frame.
 
 use crate::config::RgbaColor;
+use crate::ui_common::hsv::Hsv;
 
 /// Screen-local control id; only the screen knows its meaning.
 pub type Id = u32;
@@ -75,6 +76,8 @@ pub enum Control {
     ColorDot { id: Id, color: Option<RgbaColor> },
     /// Row of clickable circular swatches; activates with `option = swatch index`.
     Swatches { id: Id, colors: Vec<Option<RgbaColor>>, selected: usize },
+    /// Saturation/value field (part 0) over a hue slider (part 1), dragged with `Event::Pick`; fills the row.
+    ColorPicker { id: Id, hsv: Hsv },
     /// Small item icons with an optional trailing "+N".
     Images { keys: Vec<ImageKey>, more: Option<String> },
     Label(String),
@@ -85,7 +88,7 @@ impl Control {
         match self {
             Self::Toggle { id, .. } | Self::Segmented { id, .. } | Self::Text { id, .. } => Some(*id),
             Self::Button { id, .. } | Self::IconButton { id, .. } | Self::Check { id, .. } => Some(*id),
-            Self::ColorDot { id, .. } | Self::Swatches { id, .. } => Some(*id),
+            Self::ColorDot { id, .. } | Self::Swatches { id, .. } | Self::ColorPicker { id, .. } => Some(*id),
             Self::Images { .. } | Self::Label(_) => None,
         }
     }

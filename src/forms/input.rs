@@ -26,6 +26,18 @@ pub struct Interaction {
     pub scroll: f32,
     pub drag: Option<Drag>,
     pub text: Option<TextFocus>,
+    /// Color picker part held by the pointer.
+    pub picking: Option<Hit>,
+}
+
+/// Pointer position inside the held color picker part, clamped to its edges.
+fn pick_event(frame: &Frame, hit: &Hit, x: f32, y: f32, scroll: f32) -> Option<Event> {
+    let Some(Control::ColorPicker { id, .. }) = frame.control(hit) else { return None };
+    let Target::Control { index, part } = hit.target else { return None };
+    let area = frame.section(hit.area).boxes.get(hit.node)?.controls.get(index)?.parts.get(part)?;
+    let ly = y - frame.offset(hit.area, scroll);
+    let unit = |v: f32, from: f32, len: f32| if len > 0.0 { ((v - from) / len).clamp(0.0, 1.0) } else { 0.0 };
+    Some(Event::Pick { id: *id, part, x: unit(x, area.left, area.width()), y: unit(ly, area.top, area.height()) })
 }
 
 fn activation(frame: &Frame, hit: &Hit) -> Option<Event> {
@@ -36,7 +48,7 @@ fn activation(frame: &Frame, hit: &Hit) -> Option<Event> {
         let Target::Control { part, .. } = hit.target else { return None };
         return match control {
             Control::Segmented { id, .. } | Control::Swatches { id, .. } => Some(Event::Activate { id: *id, option: part }),
-            Control::Text { .. } | Control::Images { .. } | Control::Label(_) => None,
+            Control::Text { .. } | Control::Images { .. } | Control::Label(_) | Control::ColorPicker { .. } => None,
             other => other.id().map(|id| Event::Activate { id, option: 0 }),
         };
     }
@@ -65,7 +77,8 @@ impl Interaction {
         self.clamp_scroll(frame);
     }
 
-    pub fn mouse_down(&mut self, frame: &Frame, x: f32, y: f32) {
+    /// Returns a `Pick` event when a color picker was pressed.
+    pub fn mouse_down(&mut self, frame: &Frame, x: f32, y: f32) -> Option<Event> {
         let hit = frame.hit(x, y, self.scroll);
         self.pressed = hit;
         self.text = hit.as_ref().and_then(|h| match frame.control(h) {
@@ -73,6 +86,8 @@ impl Interaction {
             _ => None,
         });
         self.drag = hit.and_then(|h| self.drag_start(frame, &h, (x, y)));
+        self.picking = hit.filter(|h| matches!(frame.control(h), Some(Control::ColorPicker { .. })));
+        self.picking.and_then(|h| pick_event(frame, &h, x, y, self.scroll))
     }
 
     fn drag_start(&self, frame: &Frame, hit: &Hit, at: (f32, f32)) -> Option<Drag> {
@@ -85,9 +100,12 @@ impl Interaction {
         Some(Drag { list, from, node: hit.node, start: at, cur: at, active: false, out })
     }
 
-    /// Returns a `DragOut` event once a drag-out passes the threshold.
+    /// Returns a `DragOut` event once a drag-out passes the threshold, or `Pick` while a color picker is held.
     pub fn mouse_move(&mut self, frame: &Frame, x: f32, y: f32, threshold: f32) -> Option<Event> {
         self.hover = frame.hit(x, y, self.scroll);
+        if let Some(held) = self.picking {
+            return pick_event(frame, &held, x, y, self.scroll);
+        }
         let drag = self.drag.as_mut()?;
         drag.cur = (x, y);
         let moved = (x - drag.start.0).abs().max((y - drag.start.1).abs()) >= threshold;
@@ -101,6 +119,7 @@ impl Interaction {
     }
 
     pub fn mouse_up(&mut self, frame: &Frame, x: f32, y: f32) -> Option<Event> {
+        self.picking = None;
         let pressed = self.pressed.take();
         if let Some(drag) = self.drag.take().filter(|d| d.active) {
             if is_band_item_drag(frame, &drag) {

@@ -79,6 +79,10 @@ pub struct FormsConfig {
     pub swatch_gap: f32,
     pub color_dot_size: f32,
     pub section_accent_w: f32,
+    pub picker_field_h: f32,
+    pub picker_gap: f32,
+    pub picker_bar_h: f32,
+    pub picker_knob_r: f32,
     pub glyphs: BTreeMap<String, String>,
 }
 

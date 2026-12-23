@@ -351,6 +351,11 @@ swatch_size = 20.0
 swatch_gap = 8.0
 color_dot_size = 16.0
 section_accent_w = 3.0
+# Color picker: saturation/value field, gap, hue slider
+picker_field_h = 132.0
+picker_gap = 12.0
+picker_bar_h = 12.0
+picker_knob_r = 7.0
 
 # Fluent UI System Icons 20 px regular (MIT), from iconify; view box = glyph_view_box.
 [forms.glyphs]

@@ -14,6 +14,8 @@ pub enum Event {
     /// Button, icon button, toggle, check, link or card click; `option` is the segment index.
     Activate { id: Id, option: usize },
     Text { id: Id, text: String },
+    /// Pressed or dragged inside `part` of a color picker; `x`, `y` are 0..=1 from its top left.
+    Pick { id: Id, part: usize, x: f32, y: f32 },
     /// Enter inside a text box.
     Submit { id: Id },
     Reorder { list: Id, from: usize, to: usize },

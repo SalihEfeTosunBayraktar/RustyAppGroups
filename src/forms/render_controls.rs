@@ -48,13 +48,14 @@ impl Painter<'_> {
             Control::IconButton { glyph, .. } => self.icon_button(cb.rect, *glyph, st),
             Control::ColorDot { color, .. } => self.color_dot(cb.rect, *color, st),
             Control::Swatches { colors, selected, .. } => self.swatches(cb, colors, *selected, st),
+            Control::ColorPicker { hsv, .. } => self.color_picker(cb, *hsv),
             Control::Check { on, .. } => self.check(cb.rect, *on),
             Control::Images { keys, more } => self.images(cb.rect, keys, more.as_deref()),
             Control::Label(t) => d2d::text(self.rt, t, &self.s.res.formats.caption, cb.rect, self.set(self.s.look.palette.text_secondary)),
         }
     }
 
-    fn circle(&self, x: f32, y: f32, r: f32, color: crate::config::RgbaColor) {
+    pub(super) fn circle(&self, x: f32, y: f32, r: f32, color: crate::config::RgbaColor) {
         let e = D2D1_ELLIPSE { point: d2d::point(x, y), radiusX: r, radiusY: r };
         // SAFETY: Inside BeginDraw/EndDraw.
         unsafe { self.rt.FillEllipse(&e, self.set(color)) };
@@ -140,7 +141,7 @@ impl Painter<'_> {
         fill_icon(self.rt, self.s.res.glyph(glyph), cfg.glyph_view_box, r, self.set(self.s.look.palette.text_primary));
     }
 
-    fn stroke_circle(&self, x: f32, y: f32, r: f32, width: f32, color: crate::config::RgbaColor) {
+    pub(super) fn stroke_circle(&self, x: f32, y: f32, r: f32, width: f32, color: crate::config::RgbaColor) {
         let e = D2D1_ELLIPSE { point: d2d::point(x, y), radiusX: r, radiusY: r };
         // SAFETY: Inside BeginDraw/EndDraw.
         unsafe { self.rt.DrawEllipse(&e, self.set(color), width, None) };

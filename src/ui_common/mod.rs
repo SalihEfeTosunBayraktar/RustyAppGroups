@@ -4,6 +4,7 @@ pub mod d2d;
 pub mod dpi;
 pub mod dwrite;
 pub mod geom;
+pub mod hsv;
 pub mod offscreen;
 pub mod path_geometry;
 pub mod svg_path;

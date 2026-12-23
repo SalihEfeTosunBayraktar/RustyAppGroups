@@ -57,6 +57,9 @@ const LIST_ITEMS: Id = 30;
 const LIST_SECTIONS: Id = 31;
 const ID_SECTION_UNSECTIONED_TOGGLE: Id = 32;
 const ID_SECTION_SWATCHES: Id = 33;
+const ID_SECTION_CUSTOM: Id = 34;
+const ID_SECTION_PICKER: Id = 35;
+const ID_SECTION_HEX: Id = 36;
 /// Item rows: `ITEM_BASE + index * ITEM_STRIDE + {ITEM_EDIT, ITEM_REMOVE}`.
 const ITEM_BASE: Id = 1000;
 const ITEM_STRIDE: Id = 4;

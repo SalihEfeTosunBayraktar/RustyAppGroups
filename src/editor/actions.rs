@@ -22,6 +22,14 @@ impl EditorScreen {
                 self.on_columns(text);
                 Vec::new()
             }
+            (Page::Main, Event::Text { id: ID_SECTION_HEX, text }) => {
+                self.on_section_hex(text);
+                Vec::new()
+            }
+            (Page::Main, Event::Pick { id: ID_SECTION_PICKER, part, x, y }) => {
+                self.on_section_pick(part, x, y);
+                Vec::new()
+            }
             (Page::Main, Event::Text { id, text }) => {
                 self.on_section_text(id, text);
                 Vec::new()

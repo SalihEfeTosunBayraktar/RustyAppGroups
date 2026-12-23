@@ -13,6 +13,7 @@ pub mod ole;
 pub mod render;
 mod render_card;
 mod render_controls;
+mod render_picker;
 pub mod requests;
 pub mod resources;
 pub mod screen;

@@ -151,3 +151,20 @@ fn dragging_items_across_bands_and_activating_swatches() {
         Some(Event::MoveToBand { list: 10, from: 1, band: 0, slot: 0 })
     );
 }
+
+#[test]
+fn color_picker_follows_the_pointer_and_clamps_outside() {
+    let hsv = crate::ui_common::hsv::Hsv::default();
+    let f = frame(vec![Node::Card(Card { controls: vec![Control::ColorPicker { id: 7, hsv }], ..Card::default() })]);
+    let top = f.viewport.top;
+    let [field, bar] = f.body.boxes[0].controls[0].parts[..] else { panic!("two parts") };
+    assert!(f.body.boxes[0].rect.top < field.top && bar.bottom < f.body.boxes[0].rect.bottom, "the card grows with the picker");
+    let mut inter = Interaction::default();
+    let Some(Event::Pick { id: 7, part: 0, x, y }) = inter.mouse_down(&f, field.center_x(), field.center_y() + top) else { panic!("press picks") };
+    assert!((x - 0.5).abs() < 0.01 && (y - 0.5).abs() < 0.01);
+    let far = inter.mouse_move(&f, field.right + 500.0, field.top + top - 500.0, cfg().drag_threshold);
+    assert_eq!(far, Some(Event::Pick { id: 7, part: 0, x: 1.0, y: 0.0 }), "stays on the field while held");
+    assert_eq!(inter.mouse_up(&f, bar.center_x(), bar.center_y() + top), None);
+    assert_eq!(inter.mouse_move(&f, bar.center_x(), bar.center_y() + top, cfg().drag_threshold), None, "released");
+    assert!(matches!(inter.mouse_down(&f, bar.left, bar.center_y() + top), Some(Event::Pick { id: 7, part: 1, .. })));
+}
