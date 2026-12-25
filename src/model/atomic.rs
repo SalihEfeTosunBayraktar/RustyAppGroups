@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::Write;
 use std::path::Path;
 
 use crate::AppError;
@@ -12,7 +13,9 @@ pub fn write_atomic(path: &Path, temp_suffix: &str, bytes: &[u8]) -> Result<(), 
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| storage("create dir for", e))?;
     }
-    fs::write(&temp, bytes).map_err(|e| storage("write temp for", e))?;
+    // Flushed to disk before the rename, so a power cut cannot leave an empty file behind
+    let flushed = fs::File::create(&temp).and_then(|mut f| f.write_all(bytes).and_then(|()| f.sync_all()));
+    flushed.map_err(|e| storage("write temp for", e))?;
     fs::rename(&temp, path).map_err(|e| {
         let _ = fs::remove_file(&temp);
         storage("rename onto", e)
