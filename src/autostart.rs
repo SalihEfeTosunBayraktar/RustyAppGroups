@@ -8,7 +8,7 @@ use windows::Win32::System::Registry::{
     RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
 };
 
-use crate::config::AppMeta;
+use crate::config::{AppConfig, AppMeta};
 use crate::AppError;
 
 const VALUE_BUF_UNITS: usize = 1024;
@@ -111,6 +111,19 @@ pub fn remove_legacy(key: &str, current_name: &str, legacy_names: &[String]) {
 pub fn reconcile(meta: &AppMeta, exe: &Path, enabled: bool) -> Result<Action, AppError> {
     remove_legacy(&meta.registry_run_key, &meta.app_name, &meta.legacy_autostart_names);
     reconcile_named(meta, &meta.app_name, exe, enabled)
+}
+
+fn reconcile_unless(isolated: bool, meta: &AppMeta, exe: &Path, enabled: bool) -> Result<Action, AppError> {
+    if isolated {
+        return Ok(Action::Nothing);
+    }
+    reconcile(meta, exe, enabled)
+}
+
+/// `reconcile` for the running resident. An isolated test instance (IPC suffix set) shares HKCU with the
+/// user's real app, so it leaves the Run key alone.
+pub fn reconcile_resident(cfg: &AppConfig, exe: &Path, enabled: bool) -> Result<Action, AppError> {
+    reconcile_unless(std::env::var_os(&cfg.ipc.isolate_env).is_some(), &cfg.app, exe, enabled)
 }
 
 #[cfg(test)]

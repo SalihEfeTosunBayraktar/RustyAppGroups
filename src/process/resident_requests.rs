@@ -42,7 +42,7 @@ impl ResidentApp {
         self.settings = Settings::load(&self.paths.settings_file()).unwrap_or_default();
         self.sync_tray();
         if let Ok(exe) = std::env::current_exe() {
-            let _ = autostart::reconcile(&self.cfg.app.app, &exe, self.settings.run_at_startup);
+            let _ = autostart::reconcile_resident(&self.cfg.app, &exe, self.settings.run_at_startup);
         }
         self.router.popup.reset();
         self.peek.set_enabled(self.settings.enable_taskbar_peek);

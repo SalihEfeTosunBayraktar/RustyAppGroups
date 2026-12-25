@@ -39,3 +39,18 @@ fn remove_legacy_deletes_old_entries_and_preserves_current() {
     assert!(read_value(key, &cur).is_some());
     delete_value(key, &cur);
 }
+
+#[test]
+fn an_isolated_instance_leaves_the_run_key_alone() {
+    let mut meta = embedded_app().app.clone();
+    meta.app_name = format!("appgroup-rs-isolated-test-{}", std::process::id());
+    meta.legacy_autostart_names = vec![format!("appgroup-rs-isolated-legacy-test-{}", std::process::id())];
+    let (key, legacy) = (&meta.registry_run_key, &meta.legacy_autostart_names[0]);
+    write_value(key, legacy, "old").unwrap();
+    let action = reconcile_unless(true, &meta, Path::new(r"C:\Temp\test.exe"), true).unwrap();
+    let (written, kept) = (read_value(key, &meta.app_name), read_value(key, legacy));
+    delete_value(key, &meta.app_name);
+    delete_value(key, legacy);
+    assert_eq!(action, Action::Nothing);
+    assert!(written.is_none() && kept.is_some());
+}
