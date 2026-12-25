@@ -114,7 +114,8 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 
 - **Taskbar groups:** every group is a shortcut you pin to the taskbar; clicking it opens the popup at the click position, on the right monitor and taskbar edge.
 - **Popup:** default or card layout, header on top or bottom, labels below or right, 2 to N columns, slide and fade animations, light, dark or accent background, drag to reorder, subgroups.
-- **Group editor:** regular or 2x2 / 3x3 grid group icon, add apps by file picker or drag and drop from Explorer, the Start menu and `shell:AppsFolder`, per-item title, arguments and icon.
+- **Sections:** split a group into named, colored shelves or columns.
+- **Group editor:** regular or 2x2 / 3x3 grid group icon, add apps by file picker or drag and drop from Explorer, the Start menu and `shell:AppsFolder`, or from the running apps, per-item title, arguments and icon.
 - **Tray and jump list:** optional tray icon, optional per-group tray icons, jump list tasks "Edit this Group" and "Launch All", launch as administrator, open file location.
 - **Backup:** export and import `.agz` archives with a preview, import from TaskbarGroups.
 - **English and Turkish** interface, follows the Windows language or your choice.

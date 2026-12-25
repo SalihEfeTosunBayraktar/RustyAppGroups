@@ -4,7 +4,7 @@ Checked 2026-12-21 against the "Feature inventory" of [SPEC](SPEC.md) by reading
 behaviour, not for names) and the unit tests. Statuses: **implemented** (code and tests exist), **partial**
 (works, a named part is missing), **missing**. "Live" means exercised on a real desktop; nothing was run
 visibly (project rule), so every UI behaviour below is verified by unit tests and offscreen renders only.
-Gaps too large to fix in the closing pass are queued as Q9 and Q10.
+Rows 26 and 27 were completed after that pass (rechecked 2026-12-26).
 
 ## Process model
 
@@ -50,8 +50,8 @@ Gaps too large to fix in the closing pass are queued as Q9 and Q10.
 | --- | --- | --- | --- |
 | 24 | 256 px PNG cache; exe/file/folder via jumbo list; AppsFolder lnk via `IShellItemImageFactory` | implemented | Real system files in tests |
 | 25 | Other `.lnk`: UWP package logo, then IconLocation, then target | partial | IconLocation and target work; the UWP manifest logo lookup is replaced by `IShellItemImageFactory` |
-| 26 | `.url` icons: `IconFile=` http download (5 s) or local file | partial | Local files only; http download missing, see **Q9** |
-| 27 | Per-file lock with 2 s timeout | partial | Lock and timeout exist; a hung shell call keeps the single worker busy, see **Q10** |
+| 26 | `.url` icons: `IconFile=` http download (5 s) or local file | implemented | `icons/remote.rs` with local listener tests |
+| 27 | Per-file lock with 2 s timeout | implemented | A hung shell call is abandoned and the icon worker replaced (`icons/worker.rs`, test) |
 | 28 | Grid icon: grid 2 / grid 3 (>= 9 items), 2 items row-major on top row, `cell-10`, 5 px padding | implemented | Intentional divergence from AppGroup's diagonal 2-item placement on user request (Q23) |
 | 29 | ICO writer, PNG frames 256/128/64/32/16, 32 bpp | implemented | Loaded back with `LoadImageW` |
 | 30 | Popup draws 256 px PNGs scaled at draw time | implemented | |
@@ -85,4 +85,4 @@ Update check on startup, ko-fi support nag and the upstream author links (SPEC "
 
 ## Summary
 
-43 behaviours: 39 implemented, 4 partial, 0 missing. The partial rows 23, 25, 26 and 27 are the only deviations; rows 26 and 27 are queued as Q9 and Q10.
+43 behaviours: 40 implemented, 2 partial, 1 not supported by choice (row 22), 0 missing. The partial rows are 23 and 25.

@@ -114,7 +114,8 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 
 - **Görev çubuğu grupları:** her grup, görev çubuğuna sabitlediğiniz bir kısayoldur; tıklayınca açılır pencere tıklama konumunda, doğru monitörde ve görev çubuğu kenarında açılır.
 - **Açılır pencere:** varsayılan veya kart düzeni, başlık üstte veya altta, etiketler altta veya sağda, 2 ile N arası sütun, kayma ve solma animasyonları, açık, koyu veya vurgu rengi arka plan, sürükleyerek sıralama, alt gruplar.
-- **Grup düzenleyici:** normal dosya veya 2x2 / 3x3 ızgara grup simgesi, dosya seçici ile veya Gezgin, Başlat menüsü ve `shell:AppsFolder` üzerinden sürükle-bırak ile uygulama ekleme, öğe başına başlık, argüman ve simge.
+- **Bölümler:** bir grubu adlandırılmış, renkli raflara veya sütunlara ayırın.
+- **Grup düzenleyici:** normal dosya veya 2x2 / 3x3 ızgara grup simgesi, dosya seçici ile veya Gezgin, Başlat menüsü ve `shell:AppsFolder` üzerinden sürükle-bırak ile ya da çalışan uygulamalardan uygulama ekleme, öğe başına başlık, argüman ve simge.
 - **Tepsi ve jump list:** isteğe bağlı tepsi simgesi, grup başına tepsi simgeleri, "Bu Grubu Düzenle" ve "Tümünü Başlat" jump list görevleri, yönetici olarak çalıştırma, dosya konumunu açma.
 - **Yedekleme:** önizlemeli `.agz` arşivi dışa ve içe aktarma, TaskbarGroups'tan içe aktarma.
 - **İngilizce ve Türkçe** arayüz; Windows dilini izler veya seçilebilir.
