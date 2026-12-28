@@ -180,8 +180,8 @@ fn a_newer_release_is_one_line_only_when_switched_on() {
     let dir = TempDir::new("main-update");
     seed(dir.path(), &[("Development", 3), ("Games", 2)]);
     let paths = data_paths(dir.path());
-    std::fs::write(paths.root().join(&cfg.app.updates.cache_file), r#"{"checked":1,"latest":"99.0.0"}"#).unwrap();
-    let said = |s: &MainScreen| s.body().iter().any(|n| matches!(n, Node::Card(c) if c.title == "Version 99.0.0 is available"));
+    std::fs::write(paths.root().join(&cfg.app.updates.cache_file), r#"{"checked":1,"latest":"1.0.0"}"#).unwrap();
+    let said = |s: &MainScreen| s.body().iter().any(|n| matches!(n, Node::Card(c) if c.title == "Version 1.0.0 is available"));
     assert!(!said(&screen(dir.path(), None)), "off by default");
     let mut settings = Settings::load(&paths.settings_file()).unwrap();
     settings.notify_new_version = true;

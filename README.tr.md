@@ -37,6 +37,12 @@
 <p align="center">
   <img src="docs/screenshots/popup-open.gif" alt="Açılır pencerenin görev çubuğu düğmesinden açılışı" width="480" /><br />
   <sub>Açılır pencerenin görev çubuğu düğmesinden açılışı (illüstrasyon)</sub>
+  <br /><br />
+  <img src="docs/screenshots/file-drop.gif" alt="Gruba sürüklenen dosya, açabilen uygulamalar parlıyor" width="480" /><br />
+  <sub>Uygulamaya dosya bırakın: açabilenler parlar (illüstrasyon)</sub>
+  <br /><br />
+  <img src="docs/screenshots/search.gif" alt="Yazınca grup adı arama kutusuna dönüşüyor" width="480" /><br />
+  <sub>Yazarak arama: grup adı arama kutusuna dönüşür (illüstrasyon)</sub>
 </p>
 
 ---
@@ -88,6 +94,22 @@
     <td align="center" valign="top">
       <img src="docs/screenshots/sections-columns.png" alt="Bölümler: sütunlar" width="222" /><br />
       <sub><strong>Bölümler: sütunlar</strong> &mdash; Adlandırılmış bölümler yan yana</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/running-apps.png" alt="Açık uygulamalar çizgiyle işaretli" width="222" /><br />
+      <sub><strong>Çalışan uygulamalar</strong> &mdash; Açık penceresi olan uygulamanın altında çizgi (illüstrasyon)</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/shortcut-key.png" alt="Grup düzenleyicide kısayol alanı" width="320" /><br />
+      <sub><strong>Kısayol tuşu</strong> &mdash; Grup başına genel kısayol (illüstrasyon)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/update-notice.png" alt="Ana pencerede yeni sürüm satırı" width="320" /><br />
+      <sub><strong>Yeni sürüm bildirimi</strong> &mdash; Varsayılan olarak kapalı (illüstrasyon)</sub>
     </td>
   </tr>
 </table>

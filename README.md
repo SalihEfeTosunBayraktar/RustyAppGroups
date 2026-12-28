@@ -37,6 +37,12 @@
 <p align="center">
   <img src="docs/screenshots/popup-open.gif" alt="The popup sliding up from the taskbar button" width="480" /><br />
   <sub>The popup opening from its taskbar button (illustration)</sub>
+  <br /><br />
+  <img src="docs/screenshots/file-drop.gif" alt="A file dragged onto a group, apps that can open it light up" width="480" /><br />
+  <sub>Drop files on an app: the ones that can open them light up (illustration)</sub>
+  <br /><br />
+  <img src="docs/screenshots/search.gif" alt="Typing turns the group name into a search field" width="480" /><br />
+  <sub>Type to search: the name becomes the search field (illustration)</sub>
 </p>
 
 ---
@@ -88,6 +94,22 @@
     <td align="center" valign="top">
       <img src="docs/screenshots/sections-columns.png" alt="Sections: columns" width="222" /><br />
       <sub><strong>Sections: columns</strong> &mdash; Named sections side by side</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/running-apps.png" alt="Running apps marked with a line" width="222" /><br />
+      <sub><strong>Running apps</strong> &mdash; A line marks an app with an open window (illustration)</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/shortcut-key.png" alt="Shortcut key field in the group editor" width="320" /><br />
+      <sub><strong>Shortcut key</strong> &mdash; A global key per group (illustration)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/update-notice.png" alt="New version line in the main window" width="320" /><br />
+      <sub><strong>New version notice</strong> &mdash; Off by default (illustration)</sub>
     </td>
   </tr>
 </table>

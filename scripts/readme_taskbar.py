@@ -107,4 +107,5 @@ def main():
     build_gif(dark, pop, bar, cx)
 
 
-main()
+if __name__ == "__main__":
+    main()

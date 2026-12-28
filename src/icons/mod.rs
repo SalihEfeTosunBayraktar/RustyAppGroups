@@ -29,3 +29,5 @@ pub use error::IconError;
 pub use outputs::GridItem;
 pub use service::{IconOutput, IconService};
 pub use wic::Wic;
+#[cfg(test)]
+pub use shellicon::shell_item_image;
