@@ -9,6 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     DestroyWindow, GetCursorPos, PostQuitMessage, RegisterWindowMessageW, WM_COPYDATA, WM_DESTROY, WM_TIMER,
 };
 
+use super::hotkeys::{Hotkeys, WindowHotkeys};
 use super::language;
 use super::message::{ClickPoint, Message};
 use super::router::Router;
@@ -35,6 +36,12 @@ pub struct ResidentApp {
     pub router: Router<LazyPopupHost, MainWin, EditorWin>,
     pub windows: SharedHost,
     pub peek: PeekTracker,
+    pub(super) hwnd: HWND,
+    pub(super) hotkeys: Hotkeys,
+    pub(super) hotkeys_paused: bool,
+    /// The data folder watcher runs (started with the first shortcut key).
+    pub(super) watching: bool,
+    pub(super) store_stamp: Option<std::time::SystemTime>,
     tray: Option<TrayManager>,
     taskbar_created: u32,
 }
@@ -44,7 +51,10 @@ impl ResidentApp {
         let windows: SharedHost = std::rc::Rc::new(std::cell::RefCell::new(WindowsHost::new(cfg.clone(), paths.clone())));
         let router = Router::new(LazyPopupHost::new(cfg.clone(), paths.clone()), MainWin(windows.clone()), EditorWin(windows.clone()));
         let peek = PeekTracker::new(&cfg.app.popup_view);
-        Self { cfg, paths, settings, store, router, windows, peek, tray: None, taskbar_created: 0 }
+        Self {
+            cfg, paths, settings, store, router, windows, peek, hwnd: HWND::default(), hotkeys: Hotkeys::default(),
+            hotkeys_paused: false, watching: false, store_stamp: None, tray: None, taskbar_created: 0,
+        }
     }
 
     fn locale(&self) -> &Locale {
@@ -63,6 +73,7 @@ impl ResidentApp {
         self.peek.attach(hwnd);
         self.peek.set_groups(&self.store);
         self.peek.set_enabled(self.settings.enable_taskbar_peek);
+        self.attach_hotkeys(hwnd);
         // Isolated test instances (IPC suffix set) never touch the user's taskbar pins
         if std::env::var_os(&self.cfg.app.ipc.isolate_env).is_none() {
             self.clean_legacy_pins();
@@ -109,6 +120,9 @@ impl ResidentApp {
             self.peek.tick(&mut self.router.popup);
             return Some(LRESULT(0));
         }
+        if self.handle_hotkey_message(msg, wparam) {
+            return Some(LRESULT(0));
+        }
         if msg == WM_FORMS_REQUEST {
             self.on_requests();
             return Some(LRESULT(0));
@@ -125,6 +139,7 @@ impl ResidentApp {
         }
         if msg == WM_DESTROY {
             self.tray = None;
+            self.hotkeys.release(&mut WindowHotkeys(hwnd));
             // SAFETY: ends this thread's message loop.
             unsafe { PostQuitMessage(0) };
             return Some(LRESULT(0));

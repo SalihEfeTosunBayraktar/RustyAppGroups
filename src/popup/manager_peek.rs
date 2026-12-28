@@ -14,7 +14,7 @@ impl PopupManager {
             return;
         }
         self.peek = true;
-        self.open_root(group, ClickPoint { x: at.0, y: at.1 });
+        self.open_root(group, Some(ClickPoint { x: at.0, y: at.1 }));
         if self.chain.is_empty() {
             self.peek = false;
         }

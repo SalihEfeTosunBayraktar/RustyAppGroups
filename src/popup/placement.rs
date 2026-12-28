@@ -114,6 +114,14 @@ pub fn place(cursor: (i32, i32), size: (i32, i32), g: &MonitorGeo, p: &PositionM
     (x, y)
 }
 
+/// The middle of the work area (popups opened by a shortcut key).
+pub fn place_centered((w, h): (i32, i32), g: &MonitorGeo) -> (i32, i32) {
+    let work = g.work;
+    let x = work.left + (work.right - work.left - w) / 2;
+    let y = work.top + (work.bottom - work.top - h) / 2;
+    (x.max(work.left), y.max(work.top))
+}
+
 /// Sub-popup next to the click, `sub_popup_offset` px away from the taskbar side, clamped to the work area.
 pub fn place_sub(cursor: (i32, i32), size: (i32, i32), g: &MonitorGeo, p: &PositionMetrics) -> (i32, i32) {
     let ((w, h), off, work) = (size, p.sub_popup_offset as i32, g.work);

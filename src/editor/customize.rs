@@ -41,7 +41,7 @@ impl EditorScreen {
         let sizes = &self.app.group_defaults.label_sizes;
         let size_labels = sizes.iter().map(|s| s.to_string()).collect();
         let size_index = sizes.iter().position(|s| *s == g.label_size());
-        vec![
+        let mut nodes = vec![
             Node::Section(self.t("editor.customize")),
             self.row("editor.sort_mode", self.segmented(ID_SORT, &e.sort_modes, g.sort_mode(), true)),
             self.row("editor.columns", Control::Text { id: ID_COLUMNS, text: self.columns_text.clone(), placeholder: String::new(), wide: false }),
@@ -52,7 +52,9 @@ impl EditorScreen {
             self.row("editor.label_size", Control::Segmented { id: ID_LABEL_SIZE, labels: size_labels, selected: size_index, enabled: r.label_options }),
             self.row("editor.label_position", self.segmented(ID_LABEL_POS, &e.label_positions, g.label_position(), r.label_options)),
             self.row("editor.show_on_tray", Control::Toggle { id: ID_TRAY, on: g.on_tray(), enabled: true }),
-        ]
+        ];
+        nodes.extend(self.shortcut_nodes());
+        nodes
     }
 
     /// Applies a customize control; `true` when `id` was one.

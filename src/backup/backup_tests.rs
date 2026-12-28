@@ -180,3 +180,25 @@ fn traversal_entries_and_bad_names_never_escape_the_data_dir() {
     assert!(!dest.path().join("escape.txt").exists());
     assert!(!dest.path().parent().unwrap().join("escape.txt").exists());
 }
+
+#[test]
+fn a_shortcut_key_travels_and_is_dropped_on_a_clash() {
+    let _com = ComGuard::new();
+    let (src, mut doc) = build_source("key-src");
+    doc["1"]["shortcut"] = json!("Ctrl+Alt+1");
+    doc["2"]["shortcut"] = json!("Ctrl+Alt+2");
+    write_json(&data_paths(src.path()).groups_file(), &doc);
+    let work = TempDir::new("key-work");
+    let file = export_to(&work, &src);
+    let dest = TempDir::new("key-dst");
+    let ctx = context(dest.path());
+    let mut mine = group_json("Mine", Path::new("y.ico"), &[], 1);
+    mine["shortcut"] = json!("Ctrl+Alt+2");
+    write_json(&ctx.paths.groups_file(), &json!({"9": mine}));
+    let plan = preview_agz(&file, &ctx.paths).unwrap();
+    apply(&plan, &plan.all_names(), ImportOptions::default(), &ctx).unwrap();
+    let got = read_json(&ctx.paths.groups_file());
+    assert_eq!(got["9"]["shortcut"], "Ctrl+Alt+2");
+    assert_eq!(got["10"]["shortcut"], "Ctrl+Alt+1", "a free key travels");
+    assert!(got["11"].get("shortcut").is_none(), "the clashing one gets none: {}", got["11"]);
+}

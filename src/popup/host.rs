@@ -73,6 +73,12 @@ impl crate::peek::PeekTarget for LazyPopupHost {
 }
 
 impl PopupHost for LazyPopupHost {
+    fn show_popup_centered(&mut self, group: &str) {
+        if let Some(m) = self.manager() {
+            m.show_popup_centered(group);
+        }
+    }
+
     fn show_popup(&mut self, group: &str, at: ClickPoint) {
         if let Some(m) = self.manager() {
             m.show_popup(group, at);

@@ -103,3 +103,11 @@ fn slide_origin_and_content_slide_point_away_from_taskbar() {
     assert_eq!(content_slide(&geo(IRect { right: 1860, ..MON }, 1.0, false), true, 40.0), (true, 40.0));
     assert_eq!(content_slide(&geo(IRect { top: 48, ..MON }, 1.0, false), true, 40.0), (false, -40.0));
 }
+
+#[test]
+fn a_shortcut_key_popup_sits_in_the_middle_of_the_work_area() {
+    let work = IRect { left: -1920, top: 40, right: 0, bottom: 1080 };
+    let g = MonitorGeo { monitor: IRect { left: -1920, top: 0, right: 0, bottom: 1080 }, work, scale: 1.5, auto_hide: false, appbar_edge: Edge::Top };
+    assert_eq!(super::placement::place_centered((300, 200), &g), (-1110, 460));
+    assert_eq!(super::placement::place_centered((3000, 2000), &g), (-1920, 40), "too big: top left stays visible");
+}

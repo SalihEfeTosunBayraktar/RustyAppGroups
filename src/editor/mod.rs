@@ -10,6 +10,7 @@ mod save_flow;
 mod screen;
 mod section_actions;
 mod sections;
+mod shortcut;
 
 #[cfg(test)]
 mod editor_tests;
@@ -19,6 +20,8 @@ mod picker_tests;
 mod preview_tests;
 #[cfg(test)]
 mod sections_tests;
+#[cfg(test)]
+mod shortcut_tests;
 
 pub use screen::EditorScreen;
 
@@ -60,6 +63,8 @@ const ID_SECTION_SWATCHES: Id = 33;
 const ID_SECTION_CUSTOM: Id = 34;
 const ID_SECTION_PICKER: Id = 35;
 const ID_SECTION_HEX: Id = 36;
+const ID_SHORTCUT: Id = 37;
+const ID_SHORTCUT_CLEAR: Id = 38;
 /// Item rows: `ITEM_BASE + index * ITEM_STRIDE + {ITEM_EDIT, ITEM_REMOVE}`.
 const ITEM_BASE: Id = 1000;
 const ITEM_STRIDE: Id = 4;

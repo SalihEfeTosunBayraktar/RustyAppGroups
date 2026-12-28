@@ -92,3 +92,4 @@ Update check on startup, ko-fi support nag and the upstream author links (SPEC "
 | Behaviour | Status | Notes |
 | --- | --- | --- |
 | Type to search, arrows and Enter in the popup (Q42) | implemented | Hidden-window message tests and offscreen renders; live focus on a real taskbar click unseen |
+| Global shortcut key per group (Q43) | implemented | Model, registration, editor and import tests; a real key press from another app unseen |

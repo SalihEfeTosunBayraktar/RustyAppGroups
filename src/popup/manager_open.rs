@@ -12,7 +12,7 @@ use super::animator::{refresh_interval_ms, spawn, AnimPlan};
 use super::foreground::activate;
 use super::guard::Decision;
 use super::manager::{Open, PopupManager, Slide};
-use super::placement::{content_slide, launched_from_taskbar, place, place_sub, slide_origin, MonitorGeo};
+use super::placement::{content_slide, launched_from_taskbar, place, place_centered, place_sub, slide_origin, MonitorGeo};
 use super::window_input::{FOCUS_TIMER, PROBE_TIMER};
 use super::{monitor, window};
 use crate::model::{GroupStore, Settings};
@@ -25,10 +25,21 @@ pub(super) struct OpenHow {
     pub is_sub: bool,
     pub from_taskbar: bool,
     pub slide: bool,
+    /// No click point: the middle of the monitor under the cursor.
+    pub centered: bool,
+}
+
+fn cursor_pos() -> (i32, i32) {
+    let mut pt = POINT::default();
+    // SAFETY: Plain cursor query.
+    unsafe {
+        let _ = GetCursorPos(&mut pt);
+    }
+    (pt.x, pt.y)
 }
 
 impl PopupManager {
-    pub(super) fn request(&mut self, group: &str, at: ClickPoint) {
+    pub(super) fn request(&mut self, group: &str, at: Option<ClickPoint>) {
         let ignore_ms = self.shared.cfg.app.animation.reopen_ignore_ms;
         match self.guard.decide(group, Instant::now(), ignore_ms) {
             Decision::Ignore => {}
@@ -42,16 +53,17 @@ impl PopupManager {
         }
     }
 
-    pub(super) fn open_root(&mut self, name: &str, at: ClickPoint) {
+    pub(super) fn open_root(&mut self, name: &str, at: Option<ClickPoint>) {
         if let Ok(settings) = Settings::load(&self.paths.settings_file()) {
             self.settings = settings;
         }
         crate::trace::mark("pop.open_root");
-        let cursor = (at.x, at.y);
-        let geo = monitor::geo_at(at.x, at.y);
-        let from_taskbar = launched_from_taskbar(cursor, &geo, &self.shared.cfg.app.popup_view);
+        let cursor = at.map_or_else(cursor_pos, |p| (p.x, p.y));
+        let geo = monitor::geo_at(cursor.0, cursor.1);
+        let centered = at.is_none();
+        let from_taskbar = !centered && launched_from_taskbar(cursor, &geo, &self.shared.cfg.app.popup_view);
         let slide = from_taskbar && self.settings.enable_window_slide_animation;
-        let how = OpenHow { cursor, geo, is_sub: false, from_taskbar, slide };
+        let how = OpenHow { cursor, geo, is_sub: false, from_taskbar, slide, centered };
         let Some(open) = self.open_group(name, &how) else { return };
         self.guard.opened(name);
         self.chain.push(open);
@@ -60,12 +72,9 @@ impl PopupManager {
     /// Opens subgroup `name` from chain entry `parent`, replacing deeper sub-popups.
     pub(super) fn open_sub(&mut self, parent: usize, name: &str) {
         self.chain.drain(parent + 1..).for_each(Self::destroy);
-        let mut pt = POINT::default();
-        // SAFETY: Plain cursor query.
-        unsafe {
-            let _ = GetCursorPos(&mut pt);
-        }
-        let how = OpenHow { cursor: (pt.x, pt.y), geo: monitor::geo_at(pt.x, pt.y), is_sub: true, from_taskbar: false, slide: false };
+        let cursor = cursor_pos();
+        let geo = monitor::geo_at(cursor.0, cursor.1);
+        let how = OpenHow { cursor, geo, is_sub: true, from_taskbar: false, slide: false, centered: false };
         let Some(open) = self.open_group(name, &how) else { return };
         self.last_sub_open = Instant::now();
         let root = self.chain[0].hwnd;
@@ -141,7 +150,11 @@ impl PopupManager {
     /// Final position and, when sliding, the origin it slides in from.
     pub(super) fn positions(&self, how: &OpenHow, size: (i32, i32)) -> ((i32, i32), Option<Slide>) {
         let pos = &self.shared.cfg.app.position;
-        let fin = if how.is_sub { place_sub(how.cursor, size, &how.geo, pos) } else { place(how.cursor, size, &how.geo, pos) };
+        let fin = match (how.is_sub, how.centered) {
+            (true, _) => place_sub(how.cursor, size, &how.geo, pos),
+            (false, true) => place_centered(size, &how.geo),
+            (false, false) => place(how.cursor, size, &how.geo, pos),
+        };
         let slide = how.slide.then(|| (fin, slide_origin(fin, size, &how.geo, &self.shared.cfg.app.popup_view)));
         (slide.map_or(fin, |(_, origin)| origin), slide)
     }

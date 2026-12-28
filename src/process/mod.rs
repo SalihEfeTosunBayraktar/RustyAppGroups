@@ -2,6 +2,7 @@
 
 pub mod cli;
 pub mod helper;
+pub mod hotkeys;
 pub mod info;
 pub mod ipc;
 pub mod language;
@@ -10,7 +11,9 @@ pub mod resident;
 pub mod router;
 
 mod resident_events;
+mod resident_hotkeys;
 mod resident_requests;
+mod store_watch;
 mod window;
 
 pub use cli::Command;

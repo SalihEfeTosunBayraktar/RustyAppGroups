@@ -19,6 +19,7 @@ impl ResidentApp {
                 AppRequest::OpenImport(source) => self.with_windows(|w| w.show_import(source)),
                 AppRequest::SettingsChanged => self.on_settings_changed(),
                 AppRequest::WindowClosed => self.on_window_closed(),
+                AppRequest::PauseHotkeys(paused) => self.pause_hotkeys(paused),
             }
         }
     }
@@ -35,6 +36,7 @@ impl ResidentApp {
         }
         self.sync_tray();
         self.peek.set_groups(&self.store);
+        self.sync_hotkeys();
         self.with_windows(|w| w.notify_data_changed());
     }
 
@@ -51,6 +53,8 @@ impl ResidentApp {
 
     /// Once the last form window is gone, hand its pages back to the OS.
     fn on_window_closed(&mut self) {
+        // An editor closed while it was recording a shortcut
+        self.pause_hotkeys(false);
         let any = self.windows.try_borrow_mut().map(|mut w| w.any_open()).unwrap_or(true);
         if !any && self.cfg.app.forms.trim_after_close {
             // SAFETY: Pseudo handle of our own process.

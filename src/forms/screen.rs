@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use super::spec::{Id, Node};
 use crate::group_ops::drop_items::Dropped;
+use crate::model::Shortcut;
 
 /// Input a screen reacts to.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +30,8 @@ pub enum Event {
     Confirm { tag: u32, yes: bool },
     Timer(u32),
     Dropped(Vec<Dropped>),
+    /// A key with its modifiers, only while `Screen::records_keys`.
+    Keys(Shortcut),
     /// Groups changed elsewhere (file watcher, another window).
     DataChanged,
     Escape,
@@ -51,6 +54,8 @@ pub enum AppRequest {
     SettingsChanged,
     /// A form window was destroyed (lets the resident drop caches and trim memory).
     WindowClosed,
+    /// Release (or restore) the global shortcut keys while one is being recorded.
+    PauseHotkeys(bool),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,6 +95,10 @@ pub trait Screen {
         Vec::new()
     }
     fn handle(&mut self, event: Event) -> Vec<Effect>;
+    /// The next key press is a shortcut to record: the window sends it as `Event::Keys`.
+    fn records_keys(&self) -> bool {
+        false
+    }
     /// Registers the window as an OLE drop target.
     fn accepts_drop(&self) -> bool {
         false

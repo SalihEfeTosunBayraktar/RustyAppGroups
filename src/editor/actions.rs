@@ -13,7 +13,9 @@ impl EditorScreen {
     pub(super) fn on_event(&mut self, event: Event) -> Vec<Effect> {
         match (self.page, event) {
             (Page::Picker, event) => self.on_picker_event(event),
+            (_, Event::Escape) if self.shortcut.recording => self.stop_recording(),
             (_, Event::Escape) => self.on_escape(),
+            (Page::Main, Event::Keys(keys)) => self.record(keys),
             (Page::Main, Event::Text { id: ID_NAME, text }) => {
                 self.group.group_name = text;
                 Vec::new()
@@ -80,6 +82,18 @@ impl EditorScreen {
 
     fn on_activate(&mut self, id: Id, option: usize) -> Vec<Effect> {
         self.error = None;
+        match id {
+            ID_SHORTCUT => return self.start_recording(),
+            ID_SHORTCUT_CLEAR => return self.clear_shortcut(),
+            _ => {}
+        }
+        // Any other control ends a recording
+        let mut effects = self.stop_recording();
+        effects.extend(self.on_control(id, option));
+        effects
+    }
+
+    fn on_control(&mut self, id: Id, option: usize) -> Vec<Effect> {
         match id {
             ID_SAVE => self.save(),
             ID_CANCEL => vec![Effect::Close],

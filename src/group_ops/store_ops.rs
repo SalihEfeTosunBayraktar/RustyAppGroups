@@ -58,6 +58,8 @@ pub fn duplicate_group(ctx: &OpsContext, id: &str) -> Result<String, AppError> {
     let icon = icon_name.map(|f| hidden_dir(&groups_dir, &new).join(f)).filter(|p| p.is_file());
     group.group_icon = icon.as_ref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
     group.group_name = new.clone();
+    // A shortcut key belongs to one group
+    group.set_shortcut(None);
     let new_id = store.add(group);
     save(ctx, &store)?;
     let icon = icon.unwrap_or_default();

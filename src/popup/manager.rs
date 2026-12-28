@@ -49,7 +49,8 @@ pub struct PopupManager {
     pub(super) chain: Vec<Open>,
     pub(super) closing: Vec<Open>,
     pub(super) guard: OpenGuard,
-    pub(super) pending: Option<(String, ClickPoint)>,
+    /// Waiting for the open popup to close; no point = centred (shortcut key).
+    pub(super) pending: Option<(String, Option<ClickPoint>)>,
     pub(super) loader: Loader,
     pub(super) icons: Option<Arc<IconService>>,
     pub(super) titles: HashMap<String, String>,
@@ -150,6 +151,14 @@ impl PopupHost for PopupManager {
             return;
         }
         self.request_at = Some(Instant::now());
-        self.request(group, at);
+        self.request(group, Some(at));
+    }
+
+    fn show_popup_centered(&mut self, group: &str) {
+        if self.promote_peek(group) {
+            return;
+        }
+        self.request_at = Some(Instant::now());
+        self.request(group, None);
     }
 }

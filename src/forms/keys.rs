@@ -4,7 +4,8 @@ use windows::Win32::Foundation::{HANDLE, HGLOBAL, WPARAM};
 use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, OpenClipboard};
 use windows::Win32::System::Memory::{GlobalLock, GlobalUnlock};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetKeyState, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_DELETE, VK_END, VK_ESCAPE, VK_HOME, VK_LEFT, VK_RETURN, VK_RIGHT,
+    GetKeyState, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_DELETE, VK_END, VK_ESCAPE, VK_F4, VK_HOME, VK_LEFT,
+    VK_LWIN, VK_MENU, VK_RETURN, VK_RIGHT, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::WM_CHAR;
 
@@ -13,6 +14,7 @@ use super::screen::Event;
 use super::spec::Control;
 use super::text_edit::EditKey;
 use super::window_proc::FormCell;
+use crate::model::{is_modifier_key, Shortcut};
 
 const CF_UNICODETEXT: u32 = 13;
 const PASTE_KEY: u16 = b'V' as u16;
@@ -62,6 +64,21 @@ fn edit_key(vk: VIRTUAL_KEY) -> Option<EditKey> {
 fn ctrl_down() -> bool {
     // SAFETY: Plain key state query.
     unsafe { GetKeyState(i32::from(VK_CONTROL.0)) < 0 }
+}
+
+fn down(key: VIRTUAL_KEY) -> bool {
+    // SAFETY: Plain key state query.
+    unsafe { GetKeyState(i32::from(key.0)) < 0 }
+}
+
+/// The pressed key with the modifiers held, for a screen that records a shortcut.
+/// `None` for a modifier alone and for Alt+F4, which must keep closing the window.
+pub fn recorded(vk: u16) -> Option<Shortcut> {
+    let keys = Shortcut {
+        ctrl: down(VK_CONTROL), alt: down(VK_MENU), shift: down(VK_SHIFT), win: down(VK_LWIN) || down(VK_RWIN), vk,
+    };
+    let close = keys.alt && !keys.ctrl && !keys.win && VIRTUAL_KEY(vk) == VK_F4;
+    (!is_modifier_key(vk) && !close).then_some(keys)
 }
 
 pub fn on_key(cell: &FormCell, msg: u32, wparam: WPARAM) -> Option<Event> {

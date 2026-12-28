@@ -55,6 +55,10 @@ fn import_one(
     }
     let existing = store.find_by_name(&planned.name).map(|(key, _)| key.clone());
     let key = existing.clone().unwrap_or_else(|| store.next_id());
+    // A shortcut key another group already uses is not imported
+    if group.shortcut().is_some_and(|s| store.shortcut_owner(s, Some(&key)).is_some()) {
+        group.set_shortcut(None);
+    }
     store.groups.insert(key.clone(), group);
     write_shortcut(planned, ctx, report);
     report.imported.push(ImportedGroup {

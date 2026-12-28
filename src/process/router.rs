@@ -4,6 +4,8 @@ use super::message::{ClickPoint, Message};
 
 pub trait PopupHost {
     fn show_popup(&mut self, group: &str, at: ClickPoint);
+    /// Opened by a shortcut key: there is no click to place it at.
+    fn show_popup_centered(&mut self, _group: &str) {}
 }
 
 pub trait MainHost {

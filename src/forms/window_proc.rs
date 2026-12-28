@@ -6,10 +6,10 @@ use std::cell::RefCell;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
-use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, SetFocus, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, SetFocus, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT, VK_F4};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
-use super::keys::on_key;
+use super::keys::{on_key, recorded};
 use super::screen::{AppRequest, Event};
 use super::window::set_dark;
 use super::window_state::{FormWindow, WM_FORMS_DROP, WM_FORMS_IMAGE, WM_FORMS_THEME};
@@ -125,6 +125,11 @@ fn timer(hwnd: HWND, wparam: WPARAM) -> Event {
     Event::Timer(wparam.0 as u32)
 }
 
+fn records_keys(cell: &FormCell) -> bool {
+    // A text box clicked meanwhile types as usual
+    cell.try_borrow().is_ok_and(|w| w.screen.records_keys() && w.inter.text.is_none())
+}
+
 fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     let mut event = None;
     match msg {
@@ -143,6 +148,17 @@ fn handle(hwnd: HWND, cell: &FormCell, msg: u32, wparam: WPARAM, lparam: LPARAM)
             (w.tracking_leave, w.inter.hover) = (false, None);
         }
         WM_MOUSEWHEEL => wheel(cell, wparam),
+        WM_KEYDOWN | WM_SYSKEYDOWN | WM_CHAR | WM_SYSCHAR | WM_SYSKEYUP if records_keys(cell) => {
+            let pressed = matches!(msg, WM_KEYDOWN | WM_SYSKEYDOWN);
+            event = pressed.then(|| recorded(wparam.0 as u16)).flatten().map(Event::Keys);
+            // Alt+F4 still closes; everything else is swallowed (no menu mode, no beep)
+            if msg == WM_SYSKEYDOWN && event.is_none() && wparam.0 == usize::from(VK_F4.0) {
+                return None;
+            }
+        }
+        // The character of an Alt shortcut recorded a moment ago would beep
+        WM_SYSCHAR if wparam.0 != usize::from(b' ') => return Some(LRESULT(0)),
+        WM_KILLFOCUS if records_keys(cell) => event = Some(Event::Escape),
         WM_CHAR | WM_KEYDOWN => event = on_key(cell, msg, wparam),
         WM_TIMER => event = Some(timer(hwnd, wparam)),
         WM_FORMS_IMAGE => {

@@ -17,6 +17,7 @@ pub enum Invalid {
     IconRequired,
     Grid3NeedsItems,
     ColumnsInvalid,
+    ShortcutTaken,
 }
 
 impl Invalid {
@@ -29,6 +30,7 @@ impl Invalid {
             Self::IconRequired => "dialog.icon_required",
             Self::Grid3NeedsItems => "dialog.grid3_needs_items",
             Self::ColumnsInvalid => "dialog.columns_invalid",
+            Self::ShortcutTaken => "dialog.shortcut_taken",
         }
     }
 }
@@ -61,6 +63,9 @@ pub fn validate(group: &Group, icon: &IconChoice, store: &GroupStore, except_id:
     validate_name_and_icon(group, icon, store, except_id)?;
     if group.group_col.is_some_and(|c| c < MIN_COLUMNS) {
         return Err(Invalid::ColumnsInvalid);
+    }
+    if group.shortcut().is_some_and(|s| store.shortcut_owner(s, except_id).is_some()) {
+        return Err(Invalid::ShortcutTaken);
     }
     Ok(())
 }

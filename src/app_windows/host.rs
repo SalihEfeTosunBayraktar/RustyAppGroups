@@ -17,7 +17,7 @@ use crate::import_dialog::ImportScreen;
 use crate::group_ops::{JumpTitles, OpsContext};
 use crate::import::appgroup::default_appgroup_dir;
 use crate::main_window::MainScreen;
-use crate::model::Settings;
+use crate::model::{Settings, Shortcut};
 use crate::paths::DataPaths;
 use crate::process::language;
 use crate::settings_window::SettingsScreen;
@@ -36,6 +36,8 @@ pub struct WindowsHost {
     pub(super) imports: Vec<HWND>,
     /// Windows are created but never shown (RAM probes); see `forms.hidden_env`.
     pub(super) visible: bool,
+    /// Shortcut keys another program held when the resident tried to register them.
+    refused_shortcuts: Vec<Shortcut>,
 }
 
 pub fn alive(hwnd: HWND) -> bool {
@@ -46,7 +48,11 @@ pub fn alive(hwnd: HWND) -> bool {
 impl WindowsHost {
     pub fn new(cfg: ConfigBundle, paths: DataPaths) -> Self {
         let visible = std::env::var_os(&cfg.app.forms.hidden_env).is_none();
-        Self { cfg, paths, main: None, settings_window: None, editors: Vec::new(), imports: Vec::new(), visible }
+        Self { cfg, paths, main: None, settings_window: None, editors: Vec::new(), imports: Vec::new(), visible, refused_shortcuts: Vec::new() }
+    }
+
+    pub fn set_refused_shortcuts(&mut self, refused: Vec<Shortcut>) {
+        self.refused_shortcuts = refused;
     }
 
     pub fn settings(&self) -> Settings {
@@ -107,7 +113,8 @@ impl WindowsHost {
         }
         let locale = self.locale();
         let screen = EditorScreen::open(locale.clone(), self.cfg.app.clone(), self.ops(&locale), group_id)
-            .with_section_colors(self.cfg.theme.forms_light.section_colors.clone());
+            .with_section_colors(self.cfg.theme.forms_light.section_colors.clone())
+            .with_refused_shortcuts(&self.refused_shortcuts);
         if let Some(hwnd) = self.open_screen(Box::new(screen), self.cfg.app.forms.editor_size) {
             self.editors.push((key, hwnd));
         }

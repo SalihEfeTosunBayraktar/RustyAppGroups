@@ -4,6 +4,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use super::picker::PickerState;
+use super::shortcut::ShortcutRow;
 use super::Page;
 use crate::config::{embedded_theme, AppConfig, Locale};
 use crate::forms::{Effect, Event, Node, Screen};
@@ -42,6 +43,7 @@ pub struct EditorScreen {
     pub(super) custom_hsv: Hsv,
     /// Color code box as typed.
     pub(super) custom_hex: String,
+    pub(super) shortcut: ShortcutRow,
     /// Curated section color presets (`#RRGGBB`) from theme config.
     pub(super) section_colors: Vec<String>,
 }
@@ -74,6 +76,7 @@ impl EditorScreen {
             custom_hsv: Hsv::default(),
             custom_hex: String::new(),
             section_colors: embedded_theme().forms_light.section_colors.clone(),
+            shortcut: ShortcutRow::default(),
         }
     }
 
@@ -144,6 +147,10 @@ impl Screen for EditorScreen {
 
     fn handle(&mut self, event: Event) -> Vec<Effect> {
         self.on_event(event)
+    }
+
+    fn records_keys(&self) -> bool {
+        self.shortcut.recording
     }
 
     fn accepts_drop(&self) -> bool {
