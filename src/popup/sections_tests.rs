@@ -110,6 +110,7 @@ fn render(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, g: &Gr
             layout: &l, title: &s.title, titles: &titles, look: Look { palette, popup, accent_tint: None, backdrop: false },
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
             content: ContentFrame::REST, reveal: &reveal, scale: 1.0, keys: Default::default(),
+ field: Default::default(),
         };
         draw(rt, &cache, &scene);
     })

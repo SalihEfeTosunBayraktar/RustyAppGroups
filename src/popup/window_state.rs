@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Instant;
 
-use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, HWND, LRESULT, RECT};
+use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, HWND, RECT};
 use windows::Win32::Graphics::Direct2D::Common::{D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_PIXEL_FORMAT, D2D_SIZE_U};
 use windows::Win32::Graphics::Direct2D::{
     ID2D1Factory, ID2D1HwndRenderTarget, ID2D1RenderTarget, D2D1_HWND_RENDER_TARGET_PROPERTIES, D2D1_PRESENT_OPTIONS_IMMEDIATELY,
@@ -19,11 +19,14 @@ use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 use super::anim::{fade_out, reveal, ContentAnim, ContentFrame};
 use super::draw::{draw, Hit, KeyView, Look, Scene};
 use super::draw_cache::DrawCache;
+use super::field::Field;
 use super::items::PopupItem;
 use super::layout::PopupLayout;
 use super::loader::IconKey;
 use super::search::Search;
+use super::search_window::Grow;
 use super::spec::PopupSpec;
+pub use super::window_types::{Drag, Handled, MenuLabels};
 use crate::config::ConfigBundle;
 use crate::icons::Bgra;
 use crate::ui_common::dpi::BASE_DPI;
@@ -41,30 +44,6 @@ pub struct Slot {
     pub key: IconKey,
     pub image: Option<Arc<Bgra>>,
     pub arrived: Option<Instant>,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct MenuLabels {
-    pub open: String,
-    pub run_as_admin: String,
-    pub open_location: String,
-    pub edit_group: String,
-    pub launch_all: Option<String>,
-    /// Shown when a typed search matches nothing.
-    pub no_match: String,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub struct Drag {
-    pub current: usize,
-    pub start: (i32, i32),
-    pub active: bool,
-}
-
-pub enum Handled {
-    Default,
-    Result(LRESULT),
-    Menu { index: usize, x: i32, y: i32 },
 }
 
 pub struct PopupWindow {
@@ -86,6 +65,11 @@ pub struct PopupWindow {
     pub pressed: Option<Hit>,
     pub scroll: f32,
     pub search: Search,
+    pub field: Field,
+    /// False with animations off: the search field switches at once.
+    pub animate_field: bool,
+    pub(super) caret_on: bool,
+    pub(super) grown: Option<Grow>,
     pub drag: Option<Drag>,
     pub tracking_leave: bool,
     pub reorder_allowed: bool,
@@ -105,7 +89,7 @@ impl PopupWindow {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
             theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None, fade_out: None,
-            hover: None, pressed: None, scroll: 0.0, search: Search::default(), drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
+            hover: None, pressed: None, scroll: 0.0, search: Search::default(), field: Field::default(), animate_field: true, caret_on: false, grown: None, drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
     }
@@ -125,6 +109,13 @@ impl PopupWindow {
         super::reorder::move_item(&mut self.slots, from, to);
         if let Some(cache) = self.cache.as_mut() {
             super::reorder::move_item(&mut cache.icons, from, to);
+        }
+    }
+
+    pub(super) fn resize_target(&mut self, size: D2D_SIZE_U) {
+        // SAFETY: Live target of our own window.
+        if self.target.as_ref().is_some_and(|rt| unsafe { rt.Resize(&size) }.is_err()) {
+            (self.target, self.cache) = (None, None);
         }
     }
 
@@ -188,6 +179,7 @@ impl PopupWindow {
             view: &cfg.app.popup_view, hover: self.hover, pressed: self.pressed, scroll: self.scroll,
             content: self.content_frame(now), reveal: &reveals, scale: self.scale,
             keys: KeyView { query: &self.search.query, selected: self.search.selected, no_match: &self.menu.no_match },
+            field: self.field_view(now),
         };
         draw(rt, cache, &scene);
         reveals.iter().any(|r| *r < 1.0)

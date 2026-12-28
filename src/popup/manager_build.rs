@@ -9,6 +9,7 @@ use super::layout::layout;
 use super::manager::{PopupManager, Slide};
 use super::manager_open::OpenHow;
 use super::metrics::window_size_px;
+use super::search_window::windows_animations;
 use super::sections::{plan, SectionPlan};
 use super::spec::PopupSpec;
 use super::version_info::file_description;
@@ -111,6 +112,8 @@ impl PopupManager {
         (w.scale, w.theme_mode, w.theme, w.backdrop, w.content, w.menu) = (scale, theme_mode, theme, backdrop, content, menu);
         (w.accent_setting, w.reorder_allowed) = (self.settings.popup_accent_background, reorder);
         w.preview_enabled = self.settings.enable_item_hover_preview;
+        let motion = self.settings.enable_window_slide_animation || self.settings.enable_content_slide_animation;
+        w.animate_field = motion && windows_animations();
         Some((Self::wrap(w), slide))
     }
 }

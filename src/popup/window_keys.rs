@@ -27,7 +27,16 @@ impl PopupWindow {
         if self.drag.is_some_and(|d| d.active) && key != Key::Escape {
             return;
         }
-        match self.search.press(key, &self.layout.cells) {
+        // Esc on an empty field brings the name back before it closes the popup
+        if key == Key::Escape && self.search.query.is_empty() && self.field.is_open() {
+            return self.close_field();
+        }
+        let outcome = self.search.press(key, &self.layout.cells);
+        // Text, or any key while the field is open, keeps the field
+        if !self.search.query.is_empty() || self.field.is_open() {
+            self.open_field();
+        }
+        match outcome {
             Outcome::Nothing => {}
             Outcome::Redraw => {
                 self.scroll_to_selected();

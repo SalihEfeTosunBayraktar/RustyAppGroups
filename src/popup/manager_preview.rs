@@ -49,11 +49,12 @@ impl PopupManager {
         // SAFETY: Our own popup window.
         unsafe { GetWindowRect(open.hwnd, &mut rc).ok()? };
         let px = |v: f32| (v * w.scale).round() as i32;
+        let down = w.field_view(std::time::Instant::now()).shift;
         let cell = IRect {
             left: rc.left + px(button.left),
-            top: rc.top + px(button.top - w.scroll),
+            top: rc.top + px(button.top - w.scroll + down),
             right: rc.left + px(button.right),
-            bottom: rc.top + px(button.bottom - w.scroll),
+            bottom: rc.top + px(button.bottom - w.scroll + down),
         };
         let work = geo_at((cell.left + cell.right) / 2, (cell.top + cell.bottom) / 2).work;
         let popup = IRect { left: rc.left, top: rc.top, right: rc.right, bottom: rc.bottom };

@@ -1,53 +1,86 @@
-//! Draws the typed search (in the header, or a small pill without one), the empty result and the
-//! keyboard selection. Nothing is drawn until something is typed or an arrow is pressed.
+//! Draws the search field the name morphs into, the empty result and the keyboard selection.
+//! Nothing is drawn until something is typed, the name is clicked or an arrow is pressed.
 
-use windows::Win32::Graphics::Direct2D::ID2D1RenderTarget;
+use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE};
 
 use super::draw::Scene;
 use super::draw_cache::DrawCache;
 use crate::ui_common::path_geometry::fill_icon;
 use crate::ui_common::{d2d, dwrite, RectF};
 
-/// Glyph and typed text inside `area`.
-fn query_line(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, area: RectF) {
+/// Morph progress at which the name has faded out, and at which the field's contents start.
+const NAME_UNTIL: f32 = 0.5;
+const CONTENTS_FROM: f32 = 0.35;
+
+/// Magnifier, typed text and caret in `area`; long text shows its end.
+fn contents(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, area: RectF, alpha: f32) {
     let cfg = &s.view.search;
     let glyph = RectF::from_xywh(area.left, area.center_y() - cfg.icon_size * 0.5, cfg.icon_size, cfg.icon_size);
-    d2d::set_color(&cache.brush, s.look.palette.text_secondary, 1.0);
+    d2d::set_color(&cache.brush, s.look.palette.text_secondary, alpha);
     fill_icon(rt, &cache.search_glyph, cfg.icon_view_box, glyph, &cache.brush);
     let text = RectF::new(glyph.right + cfg.gap, area.top, area.right, area.bottom);
-    d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
-    d2d::text(rt, s.keys.query, &cache.header, text, &cache.brush);
+    let typed = dwrite::text_width(&cache.factory, s.keys.query, &cache.header);
+    let back = (typed + cfg.caret_width - text.width()).max(0.0);
+    // SAFETY: Clip pushed and popped here, between BeginDraw/EndDraw.
+    unsafe { rt.PushAxisAlignedClip(&d2d::rect(text), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) };
+    d2d::set_color(&cache.brush, s.look.palette.text_primary, alpha);
+    let line = RectF::new(text.left - back, text.top, text.left - back + typed + text.width(), text.bottom);
+    d2d::text(rt, s.keys.query, &cache.header, line, &cache.brush);
+    if s.field.caret {
+        let caret = RectF::from_xywh(text.left - back + typed, area.center_y() - cfg.caret_height * 0.5, cfg.caret_width, cfg.caret_height);
+        d2d::fill_rect(rt, caret, &cache.brush);
+    }
+    // SAFETY: Matches the push above.
+    unsafe { rt.PopAxisAlignedClip() };
 }
 
-/// The header's title area holds the search while there is one.
-pub fn in_header(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, area: RectF) {
-    query_line(rt, cache, s, area);
+/// The field itself: a quiet rounded box.
+pub fn field(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, area: RectF, alpha: f32) {
+    let radius = s.view.hover_radius;
+    d2d::set_color(&cache.brush, s.look.palette.hover, alpha);
+    d2d::fill_rounded(rt, area, radius, &cache.brush);
+    d2d::set_color(&cache.brush, s.look.palette.border, alpha);
+    d2d::stroke_rounded(rt, area.inset(0.5, 0.5), radius, 1.0, &cache.brush);
+    // The text parts come in once the name is mostly gone, so they never cross it
+    let late = ((alpha - CONTENTS_FROM) / (1.0 - CONTENTS_FROM)).max(0.0);
+    contents(rt, cache, s, area.inset(s.view.search.pad, 0.0), late);
 }
 
-/// The pill of a popup without header, centred over the grid's top padding.
-fn chip(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
-    let cfg = &s.view.search;
-    let text_w = dwrite::text_width(&cache.factory, s.keys.query, &cache.header);
-    let width = (text_w + cfg.icon_size + cfg.gap + cfg.chip_pad * 2.0 + 1.0).min(s.layout.width - cfg.chip_top * 2.0);
-    let area = RectF::from_xywh((s.layout.width - width) * 0.5, cfg.chip_top, width, cfg.chip_height);
-    d2d::set_color(&cache.brush, s.look.popup.fallback_surface, 1.0);
-    d2d::fill_rounded(rt, area, cfg.chip_height * 0.5, &cache.brush);
-    d2d::set_color(&cache.brush, s.look.palette.border, 1.0);
-    d2d::stroke_rounded(rt, area, cfg.chip_height * 0.5, 1.0, &cache.brush);
-    query_line(rt, cache, s, area.inset(cfg.chip_pad, 0.0));
+/// In the header: the name fades and slides out while the field comes in, in the same row.
+pub fn header_morph(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, title: RectF) {
+    let (t, cfg) = (s.field.t, &s.view.search);
+    if t < NAME_UNTIL {
+        d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0 - t / NAME_UNTIL);
+        d2d::text(rt, s.title, &cache.header, title.offset(-cfg.slide * t, 0.0), &cache.brush);
+    }
+    if t > 0.0 {
+        let top = title.center_y() - cfg.field_height * 0.5;
+        let area = RectF::new(title.left - cfg.pad, top, title.right - cfg.gap, top + cfg.field_height);
+        field(rt, cache, s, area.offset(cfg.slide * (1.0 - t), 0.0), t);
+    }
+}
+
+/// Without a header the field slides down into the band the popup grew by.
+pub fn band(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
+    let (t, cfg) = (s.field.t, &s.view.search);
+    if s.layout.header.is_some() || t <= 0.0 {
+        return;
+    }
+    let clip = RectF::new(0.0, 0.0, s.layout.width, s.field.shift);
+    let top = s.field.extra * (t - 1.0) + (s.field.extra - cfg.field_height) * 0.5;
+    let area = RectF::from_xywh(cfg.band_margin, top, s.layout.width - cfg.band_margin * 2.0, cfg.field_height);
+    // SAFETY: Clip pushed and popped here, between BeginDraw/EndDraw.
+    unsafe { rt.PushAxisAlignedClip(&d2d::rect(clip), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) };
+    field(rt, cache, s, area, t);
+    // SAFETY: Matches the push above.
+    unsafe { rt.PopAxisAlignedClip() };
 }
 
 /// Drawn after the grid.
 pub fn overlay(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
-    if s.keys.query.is_empty() {
-        return;
-    }
-    if s.layout.cells.iter().all(|c| c.button.width() <= 0.0) {
+    if !s.keys.query.is_empty() && s.layout.cells.iter().all(|c| c.button.width() <= 0.0) {
         d2d::set_color(&cache.brush, s.look.palette.text_secondary, 1.0);
         d2d::text(rt, s.keys.no_match, &cache.note, s.layout.viewport, &cache.brush);
-    }
-    if s.layout.header.is_none() {
-        chip(rt, cache, s);
     }
 }
 

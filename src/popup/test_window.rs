@@ -83,12 +83,12 @@ impl TestPopup {
     }
 
     /// The popup as it would be painted now.
-    pub fn picture(&self, dark: bool, scale: f32) -> Bgra {
+    pub fn picture_at(&self, dark: bool, scale: f32, now: Instant) -> Bgra {
         let mut w = self.cell.borrow_mut();
         w.theme.dark = dark;
         w.scale = scale;
         let shared = w.shared.clone();
-        let (width, height) = ((w.layout.width * scale).round() as u32, (w.layout.height * scale).round() as u32);
+        let (width, height) = ((w.layout.width * scale).round() as u32, ((w.layout.height + w.field_view(now).extra) * scale).round() as u32);
         offscreen::render(width, height, 96.0 * scale, |rt| {
             let mut cache = DrawCache::new(rt, &shared.dwrite, &shared.cfg.theme, &shared.cfg.app.popup_view, &w.spec).unwrap();
             for (i, slot) in w.slots.iter().enumerate() {
@@ -96,13 +96,18 @@ impl TestPopup {
                     cache.set_icon(rt, i, image);
                 }
             }
-            w.paint_into(rt, &cache, Instant::now());
+            w.paint_into(rt, &cache, now);
         })
         .unwrap()
     }
 
     pub fn save(&self, name: &str, dark: bool) {
-        let image = self.picture(dark, 2.0);
+        // Past the morph, so the field is at rest
+        self.save_at(name, dark, Instant::now() + std::time::Duration::from_secs(1));
+    }
+
+    pub fn save_at(&self, name: &str, dark: bool, now: Instant) {
+        let image = self.picture_at(dark, 2.0, now);
         assert!(!image.is_blank(), "{name}");
         std::fs::write(out_dir().join(format!("{name}.png")), Wic::new().unwrap().encode_png(&image).unwrap()).unwrap();
     }

@@ -49,6 +49,9 @@ fn keys_filter_select_start_and_close() {
     assert_eq!(popup.cell.borrow().search.query, "m", "the backspace character is not typed");
     popup.send(WM_KEYDOWN, usize::from(VK_ESCAPE.0), 0);
     assert!(popup.cell.borrow().search.query.is_empty() && !actions().contains(&Action::Close), "the first Esc clears");
+    assert!(popup.cell.borrow().field.is_open());
+    popup.send(WM_KEYDOWN, usize::from(VK_ESCAPE.0), 0);
+    assert!(!popup.cell.borrow().field.is_open() && !actions().contains(&Action::Close), "the second brings the name back");
     popup.send(WM_KEYDOWN, usize::from(VK_ESCAPE.0), 0);
     assert!(actions().contains(&Action::Close));
 }

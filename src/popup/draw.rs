@@ -1,5 +1,6 @@
 //! Draws one popup frame on any D2D render target (window or offscreen).
 
+use windows::Foundation::Numerics::Matrix3x2;
 use windows::Win32::Graphics::Direct2D::Common::D2D1_COLOR_F;
 use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR};
 
@@ -15,6 +16,8 @@ use crate::ui_common::{d2d, RectF};
 pub enum Hit {
     Cell(usize),
     Edit,
+    /// The group's name in the header: a click opens the search field.
+    Name,
 }
 
 /// Colors for the frame: theme palette, popup palette, accent tint, and whether DWM paints a backdrop.
@@ -40,6 +43,18 @@ pub struct Scene<'a> {
     pub reveal: &'a [f32],
     pub scale: f32,
     pub keys: KeyView<'a>,
+    pub field: FieldView,
+}
+
+/// The search field's morph (Q42); the default is closed.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct FieldView {
+    /// 0 = the name, 1 = the field.
+    pub t: f32,
+    /// Height a popup without header grew by, and how far its content moved down (DIPs).
+    pub extra: f32,
+    pub shift: f32,
+    pub caret: bool,
 }
 
 /// The typed search and the keyboard selection (Q42); the default draws neither.
@@ -56,7 +71,7 @@ pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     unsafe {
         rt.Clear(Some(&D2D1_COLOR_F::default()));
     }
-    let full = RectF::new(0.0, 0.0, s.layout.width, s.layout.height);
+    let full = RectF::new(0.0, 0.0, s.layout.width, s.layout.height + s.field.extra);
     if let Some(tint) = s.look.accent_tint {
         if !s.look.backdrop {
             fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
@@ -67,6 +82,8 @@ pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     } else {
         fill(rt, cache, full, s.look.popup.fallback_surface, 1.0);
     }
+    search_draw::band(rt, cache, s);
+    move_down(rt, snap(s.field.shift, s.scale));
     if let Some((card, line_y)) = s.layout.card {
         fill(rt, cache, card, s.look.palette.card_fill, 1.0);
         d2d::set_color(&cache.brush, s.look.palette.card_stroke, 1.0);
@@ -75,6 +92,12 @@ pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     draw_header(rt, cache, s);
     draw_grid(rt, cache, s);
     search_draw::overlay(rt, cache, s);
+    move_down(rt, 0.0);
+}
+
+fn move_down(rt: &ID2D1RenderTarget, y: f32) {
+    // SAFETY: Called between BeginDraw/EndDraw; a plain translation.
+    unsafe { rt.SetTransform(&Matrix3x2::translation(0.0, y)) };
 }
 
 fn fill(rt: &ID2D1RenderTarget, cache: &DrawCache, r: RectF, c: RgbaColor, opacity: f32) {
@@ -97,12 +120,7 @@ fn state_fill(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, hit: Hit, r:
 fn draw_header(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     let Some(h) = &s.layout.header else { return };
     state_fill(rt, cache, s, Hit::Edit, h.edit, 1.0);
-    d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
-    if s.keys.query.is_empty() {
-        d2d::text(rt, s.title, &cache.header, h.text, &cache.brush);
-    } else {
-        search_draw::in_header(rt, cache, s, h.text);
-    }
+    search_draw::header_morph(rt, cache, s, h.text);
     d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
     fill_icon(rt, &cache.edit_glyph, s.view.edit_icon_view_box, h.glyph, &cache.brush);
 }

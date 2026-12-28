@@ -1,5 +1,7 @@
 //! Message handling of a popup window: paint, mouse, wheel, keys, activation, theme changes.
 
+use std::time::Instant;
+
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect, ValidateRect};
@@ -80,8 +82,12 @@ impl PopupWindow {
 
     fn hit(&self, pt: (i32, i32)) -> Option<Hit> {
         let (x, y) = self.dip(pt);
+        let y = y - self.field_view(Instant::now()).shift;
         if self.layout.on_edit(x, y) {
             return Some(Hit::Edit);
+        }
+        if self.layout.header.as_ref().is_some_and(|h| h.text.contains(x, y)) {
+            return Some(Hit::Name);
         }
         self.layout.cell_at(x, y, self.scroll).map(Hit::Cell)
     }
@@ -102,6 +108,7 @@ impl PopupWindow {
             FOCUS_TIMER => return post(Action::FocusPoll),
             PROBE_TIMER => return post(Action::Close),
             HOVER_TIMER => return self.hover_due(),
+            id if self.on_field_timer(id) => return,
             _ => {}
         }
         if !self.render() {
@@ -171,6 +178,7 @@ impl PopupWindow {
             (Some(d), _, _) if d.active => post(Action::Reordered { token: self.token, order: self.slots.iter().map(|s| s.item.path.clone()).collect() }),
             (_, Some(Hit::Cell(i)), Some(Hit::Cell(j))) if i == j => post(Action::ItemClick { token: self.token, index: i }),
             (_, Some(Hit::Edit), Some(Hit::Edit)) => post(Action::Edit { token: self.token }),
+            (_, Some(Hit::Name), Some(Hit::Name)) => self.open_field(),
             _ => {}
         }
         self.invalidate();

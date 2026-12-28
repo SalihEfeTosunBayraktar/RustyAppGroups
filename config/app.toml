@@ -186,16 +186,23 @@ probe_env = "APPGROUP_RS_POPUP_PROBE"
 # Timing marks (value = file to append to): see docs/PERFORMANCE.md.
 trace_env = "APPGROUP_RS_TRACE"
 
-# Type to search and keyboard selection (Q42). Nothing shows until a key is pressed.
+# Type to search and keyboard selection (Q42). The name morphs into the field on a key or a click.
 [popup_view.search]
 # Fluent UI System Icons 20 px regular "search" (MIT)
 icon_path = "M13.73 14.436a6.5 6.5 0 1 1 .707-.707l3.416 3.418a.5.5 0 0 1-.637.764l-.07-.057zm-.71-.71q.385-.32.707-.706a5.5 5.5 0 1 0-.707.707"
 icon_view_box = 20.0
 icon_size = 12.0
 gap = 5.0
-chip_height = 17.0
-chip_top = 1.0
-chip_pad = 7.0
+field_height = 28.0
+pad = 8.0
+band_margin = 8.0
+band_height = 36.0
+slide = 14.0
+caret_width = 1.0
+caret_height = 14.0
+morph_ms = 160
+# An empty field turns back into the name after this long
+idle_ms = 4000
 ring_width = 1.5
 ring_opacity = 0.8
 

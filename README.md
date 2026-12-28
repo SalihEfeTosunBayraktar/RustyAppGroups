@@ -114,7 +114,7 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 
 - **Taskbar groups:** every group is a shortcut you pin to the taskbar; clicking it opens the popup at the click position, on the right monitor and taskbar edge.
 - **Popup:** default or card layout, header on top or bottom, labels below or right, 2 to N columns, slide and fade animations, light, dark or accent background, drag to reorder, subgroups.
-- **Type to search:** just start typing in the open popup to filter by name; arrow keys select, Enter starts, Esc clears the search and then closes.
+- **Type to search:** just start typing in the open popup (or click the group's name); the name turns into a search field. Arrow keys select, Enter starts, Esc clears the text, then brings the name back, then closes.
 - **Shortcut keys:** give a group its own global key (for example Ctrl+Alt+1) in the editor; it opens that popup while RustyAppGroups runs in the background.
 - **Sections:** split a group into named, colored shelves or columns.
 - **Group editor:** regular or 2x2 / 3x3 grid group icon, add apps by file picker or drag and drop from Explorer, the Start menu and `shell:AppsFolder`, or from the running apps, per-item title, arguments and icon.

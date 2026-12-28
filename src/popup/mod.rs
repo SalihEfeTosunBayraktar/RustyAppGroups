@@ -25,6 +25,8 @@ pub mod preview;
 pub mod reorder;
 pub mod search;
 mod search_draw;
+mod search_window;
+mod field;
 pub mod section_draw;
 pub mod sections;
 pub mod spec;
@@ -34,6 +36,7 @@ mod window_hover;
 mod window_keys;
 pub mod window_input;
 pub mod window_state;
+mod window_types;
 
 pub use host::LazyPopupHost;
 pub use manager::{PopupManager, PopupOutcome};
@@ -55,7 +58,11 @@ mod render_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+mod field_tests;
+#[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod field_window_tests;
 #[cfg(test)]
 mod test_window;
 #[cfg(test)]
