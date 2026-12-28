@@ -11,7 +11,8 @@ fn marks_append_lines_with_pid_and_label() {
     mark_process_start("created");
     let text = std::fs::read_to_string(&path).unwrap();
     let _ = std::fs::remove_file(&path);
-    let lines: Vec<&str> = text.lines().collect();
+    // The sink is global: popup tests running alongside add their own marks
+    let lines: Vec<&str> = text.lines().filter(|l| l.ends_with(" first") || l.ends_with(" created")).collect();
     assert_eq!(lines.len(), 2);
     let pid = std::process::id().to_string();
     assert!(lines[0].ends_with(&format!("{pid} first")) || lines[0].contains(&format!(" {pid} first")));
