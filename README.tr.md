@@ -6,13 +6,13 @@
 
 <p>
   <strong>Windows 11 için görev çubuğu uygulama grupları, yerel Rust ile yeniden yazıldı.</strong><br />
-  Bir grubu sabitle, tıkla, Windows 11 tarzı bir açılır pencere gör: 165 MB yerine boşta 12 MB, tek bir ~2.5 MB taşınabilir <code>.exe</code> içinde.
+  Bir grubu sabitle, tıkla, Windows 11 tarzı bir açılır pencere gör: 165 MB yerine boşta 12 MB, tek bir ~3.6 MB taşınabilir <code>.exe</code> içinde.
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.4-4CC2FF?style=flat-square" alt="Sürüm v0.1.4" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.5-4CC2FF?style=flat-square" alt="Sürüm v0.1.5" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011-0067C0?style=flat-square" alt="Windows 11" />
-  <img src="https://img.shields.io/badge/boyut-~2.5%20MB-2ea043?style=flat-square" alt="Boyut ~2.5 MB" />
+  <img src="https://img.shields.io/badge/boyut-~3.6%20MB-2ea043?style=flat-square" alt="Boyut ~3.6 MB" />
   <img src="https://img.shields.io/badge/dil-Rust-dea584?style=flat-square" alt="Rust ile geliştirildi" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-8b949e?style=flat-square" alt="MIT Lisansı" /></a>
   <a href="https://rustyard.store/apps/rustyappgroups/"><img src="https://rustyard.store/badge.svg" alt="Rustyard'da listelendi"></a>
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.4)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.4) İndir" />
+    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.5)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.5) İndir" />
   </a>
 </p>
 
