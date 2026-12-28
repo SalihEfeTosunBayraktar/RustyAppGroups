@@ -49,6 +49,17 @@ layout = "Default"
 show_on_tray = false
 sort_mode = "Manual"
 
+# Notice of a newer release (Q44). Off unless the user switches it on (settings.json NotifyNewVersion).
+[updates]
+api_host = "api.github.com"
+api_path = "/repos/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"
+release_url = "https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"
+interval_hours = 24
+tick_minutes = 60
+timeout_ms = 5000
+max_bytes = 262144
+cache_file = "update.json"
+
 [settings_defaults]
 show_system_tray_icon = true
 run_at_startup = true

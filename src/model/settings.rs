@@ -63,6 +63,10 @@ pub struct Settings {
     /// Q27 peek of a group when its pinned taskbar button is hovered.
     #[serde(default = "d_peek")]
     pub enable_taskbar_peek: bool,
+    /// Q44 notice of a newer release. A key of our own, off unless chosen here: AppGroup's
+    /// `CheckForUpdatesOnStartup` is stored true in existing files and must not switch it on.
+    #[serde(default)]
+    pub notify_new_version: bool,
     #[serde(flatten)]
     pub extra: IndexMap<String, Value>,
 }

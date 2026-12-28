@@ -23,3 +23,5 @@ const ID_UPSTREAM: Id = 11;
 const ID_NOTICE: Id = 12;
 const ID_HOVER_PREVIEW: Id = 13;
 const ID_TASKBAR_PEEK: Id = 14;
+const ID_NOTIFY_VERSION: Id = 15;
+const ID_RELEASE: Id = 16;

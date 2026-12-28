@@ -9,6 +9,7 @@ mod preview_config;
 mod search_config;
 mod section_config;
 mod theme_config;
+mod update_config;
 
 #[cfg(test)]
 mod config_tests;
@@ -22,6 +23,7 @@ pub use popup_config::{PopupPalette, PopupView};
 pub use peek_config::PeekConfig;
 pub use preview_config::PreviewConfig;
 pub use section_config::SectionMetrics;
+pub use update_config::UpdateConfig;
 pub use theme_config::{FontSizes, Palette, RgbaColor, ThemeConfig};
 
 use std::sync::OnceLock;

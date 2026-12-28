@@ -190,6 +190,7 @@ pub struct AppConfig {
     pub editor: super::editor_config::EditorConfig,
     pub picker: super::picker_config::PickerConfig,
     pub heal: super::picker_config::HealConfig,
+    pub updates: super::update_config::UpdateConfig,
 }
 
 impl AppConfig {

@@ -172,3 +172,26 @@ fn screenshots_of_the_main_window() {
     let focus = Interaction { text: Some(crate::forms::text_edit::TextFocus::at_end(ID_SEARCH, "o")), ..Interaction::default() };
     shot("q5_main_search", &s, false, focus, &store);
 }
+
+#[test]
+fn a_newer_release_is_one_line_only_when_switched_on() {
+    let _com = ComGuard::new();
+    let cfg = cfg();
+    let dir = TempDir::new("main-update");
+    seed(dir.path(), &[("Development", 3), ("Games", 2)]);
+    let paths = data_paths(dir.path());
+    std::fs::write(paths.root().join(&cfg.app.updates.cache_file), r#"{"checked":1,"latest":"99.0.0"}"#).unwrap();
+    let said = |s: &MainScreen| s.body().iter().any(|n| matches!(n, Node::Card(c) if c.title == "Version 99.0.0 is available"));
+    assert!(!said(&screen(dir.path(), None)), "off by default");
+    let mut settings = Settings::load(&paths.settings_file()).unwrap();
+    settings.notify_new_version = true;
+    settings.save(&paths.settings_file(), paths.temp_suffix()).unwrap();
+    let mut s = screen(dir.path(), None);
+    assert!(said(&s));
+    let open = s.handle(Event::Activate { id: ID_RELEASE, option: 0 });
+    assert_eq!(open, vec![Effect::OpenPath(cfg.app.updates.release_url.clone())]);
+    for (name, dark) in [("q44_main_update_light", false), ("q44_main_update_dark", true)] {
+        let store = images_for(&s, &cfg, &paths, 1.0);
+        save_shot(&s, ShotSpec { name, size: SIZE, dark, scale: 1.0, inter: Interaction::default() }, &store, &cfg);
+    }
+}

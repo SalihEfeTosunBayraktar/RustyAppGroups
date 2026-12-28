@@ -47,8 +47,13 @@ impl ResidentApp {
             let _ = autostart::reconcile_resident(&self.cfg.app, &exe, self.settings.run_at_startup);
         }
         self.router.popup.reset();
+        self.watch_updates();
         self.peek.set_enabled(self.settings.enable_taskbar_peek);
-        self.with_windows(|w| w.apply_theme());
+        self.with_windows(|w| {
+            w.apply_theme();
+            // The release line follows its setting
+            w.notify_data_changed();
+        });
     }
 
     /// Once the last form window is gone, hand its pages back to the OS.

@@ -122,7 +122,13 @@ empty_title = "No open app windows"
 empty_hint = "Open the app, then refresh this list."
 no_match = "No open apps match the search"
 
+[update]
+available = "Version {version} is available"
+open = "Release page"
+
 [settings]
+notify_version = "Notify about new versions"
+notify_version_note = "Asks GitHub once a day. Nothing about you is sent."
 title = "Settings"
 run_at_startup = "Run at startup"
 tray_icon = "Show tray icon"

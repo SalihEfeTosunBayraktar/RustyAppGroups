@@ -24,3 +24,4 @@ pub mod app_windows;
 pub mod editor;
 pub mod settings_window;
 pub mod import_dialog;
+pub mod update;

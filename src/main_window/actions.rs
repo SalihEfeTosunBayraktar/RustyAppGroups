@@ -78,6 +78,7 @@ impl MainScreen {
                 self.reload();
                 vec![Effect::ReloadImages]
             }
+            ID_RELEASE => vec![Effect::OpenPath(self.app.updates.release_url.clone())],
             ID_ADD => vec![Effect::Request(AppRequest::OpenEditor(None))],
             ID_MORE => vec![Effect::Menu { tag: TAG_MORE, anchor: ID_MORE, items: MORE_ITEMS.iter().map(|(_, k)| self.t(k)).collect() }],
             _ => self.on_row(id),

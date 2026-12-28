@@ -15,6 +15,7 @@ const ID_SEARCH: Id = 1;
 const ID_RELOAD: Id = 2;
 const ID_ADD: Id = 3;
 const ID_MORE: Id = 4;
+const ID_RELEASE: Id = 5;
 const LIST_GROUPS: Id = 10;
 /// Row controls: `ROW_BASE + index * ROW_STRIDE + {ROW_EDIT, ROW_MENU, ROW_CARD}`.
 const ROW_BASE: Id = 1000;

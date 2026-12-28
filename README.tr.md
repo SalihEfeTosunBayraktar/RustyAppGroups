@@ -116,6 +116,7 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 - **Açılır pencere:** varsayılan veya kart düzeni, başlık üstte veya altta, etiketler altta veya sağda, 2 ile N arası sütun, kayma ve solma animasyonları, açık, koyu veya vurgu rengi arka plan, sürükleyerek sıralama, alt gruplar.
 - **Yazarak arama:** açık pencerede doğrudan yazın (veya grup adına tıklayın); ad arama kutusuna dönüşür, öğeler adına göre süzülür. Ok tuşları seçer, Enter başlatır, Esc önce yazıyı temizler, sonra adı geri getirir, sonra kapatır.
 - **Kısayol tuşları:** düzenleyicide bir gruba genel kısayol tuşu verin (örneğin Ctrl+Alt+1); RustyAppGroups arka planda çalışırken o pencereyi açar.
+- **Yeni sürüm haberi (varsayılan kapalı):** Ayarlar'dan açarsanız uygulama günde bir kez GitHub'a son sürümü sorar, sizinle ilgili bir şey göndermez; yalnız bağlantılı bir satır gösterir.
 - **Bölümler:** bir grubu adlandırılmış, renkli raflara veya sütunlara ayırın.
 - **Grup düzenleyici:** normal dosya veya 2x2 / 3x3 ızgara grup simgesi, dosya seçici ile veya Gezgin, Başlat menüsü ve `shell:AppsFolder` üzerinden sürükle-bırak ile ya da çalışan uygulamalardan uygulama ekleme, öğe başına başlık, argüman ve simge.
 - **Tepsi ve jump list:** isteğe bağlı tepsi simgesi, grup başına tepsi simgeleri, "Bu Grubu Düzenle" ve "Tümünü Başlat" jump list görevleri, yönetici olarak çalıştırma, dosya konumunu açma.

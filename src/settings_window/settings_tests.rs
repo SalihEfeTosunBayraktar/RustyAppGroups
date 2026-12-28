@@ -79,3 +79,26 @@ fn hover_preview_and_taskbar_peek_toggles_default_off_and_save() {
     let text = std::fs::read_to_string(data_paths(dir.path()).settings_file()).unwrap();
     assert!(text.contains("\"EnableItemHoverPreview\": true") && text.contains("\"EnableTaskbarPeek\": true"));
 }
+
+#[test]
+fn the_version_notice_is_a_setting_with_its_line_in_about() {
+    let _com = ComGuard::new();
+    let dir = TempDir::new("settings-update");
+    let cfg = ConfigBundle::load_embedded().unwrap();
+    let paths = data_paths(dir.path());
+    std::fs::create_dir_all(paths.root()).unwrap();
+    std::fs::write(paths.root().join(&cfg.app.updates.cache_file), r#"{"checked":1,"latest":"99.0.0"}"#).unwrap();
+    let mut s = screen(dir.path(), false);
+    let line = |s: &SettingsScreen| s.body().iter().any(|n| matches!(n, crate::forms::Node::Link { id: ID_RELEASE, .. }));
+    assert!(!s.settings().notify_new_version && !line(&s));
+    assert_eq!(s.handle(Event::Activate { id: ID_NOTIFY_VERSION, option: 0 }), vec![Effect::Request(AppRequest::SettingsChanged)]);
+    assert!(Settings::load(&paths.settings_file()).unwrap().notify_new_version && line(&s));
+    for (name, dark) in [("q44_settings_light", false), ("q44_settings_dark", true)] {
+        let store = images_for(&s, &cfg, &paths, 1.0);
+        save_shot(&s, ShotSpec { name, size: SIZE, dark, scale: 1.0, inter: Interaction::default() }, &store, &cfg);
+        let about = format!("{name}_about");
+        let frame = save_shot(&s, ShotSpec { name: &about, size: SIZE, dark, scale: 1.0, inter: Interaction::default() }, &store, &cfg);
+        let inter = Interaction { scroll: frame.max_scroll(), ..Interaction::default() };
+        save_shot(&s, ShotSpec { name: &about, size: SIZE, dark, scale: 1.0, inter }, &store, &cfg);
+    }
+}

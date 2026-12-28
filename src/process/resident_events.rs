@@ -74,6 +74,7 @@ impl ResidentApp {
         self.peek.set_groups(&self.store);
         self.peek.set_enabled(self.settings.enable_taskbar_peek);
         self.attach_hotkeys(hwnd);
+        self.watch_updates();
         // Isolated test instances (IPC suffix set) never touch the user's taskbar pins
         if std::env::var_os(&self.cfg.app.ipc.isolate_env).is_none() {
             self.clean_legacy_pins();
@@ -120,7 +121,7 @@ impl ResidentApp {
             self.peek.tick(&mut self.router.popup);
             return Some(LRESULT(0));
         }
-        if self.handle_hotkey_message(msg, wparam) {
+        if self.handle_hotkey_message(msg, wparam) || self.handle_update_message(msg, wparam.0) {
             return Some(LRESULT(0));
         }
         if msg == WM_FORMS_REQUEST {

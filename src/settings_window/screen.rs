@@ -46,6 +46,12 @@ impl SettingsScreen {
             self.toggle("settings.tray_icon", ID_TRAY, s.show_system_tray_icon),
             self.choice("settings.language", self.t("settings.language_note"), ID_LANGUAGE, &e.languages, &s.language),
             self.choice("settings.app_theme", String::new(), ID_APP_THEME, &e.app_themes, &s.app_theme),
+            Node::Card(Card {
+                title: self.t("settings.notify_version"),
+                desc: self.t("settings.notify_version_note"),
+                controls: vec![Control::Toggle { id: ID_NOTIFY_VERSION, on: s.notify_new_version, enabled: true }],
+                ..Card::default()
+            }),
         ]
     }
 
@@ -80,6 +86,7 @@ impl SettingsScreen {
             ID_LAUNCH_ALL => s.enable_launch_all = !s.enable_launch_all,
             ID_HOVER_PREVIEW => s.enable_item_hover_preview = !s.enable_item_hover_preview,
             ID_TASKBAR_PEEK => s.enable_taskbar_peek = !s.enable_taskbar_peek,
+            ID_NOTIFY_VERSION => s.notify_new_version = !s.notify_new_version,
             _ => return false,
         }
         true

@@ -13,6 +13,7 @@ pub mod router;
 mod resident_events;
 mod resident_hotkeys;
 mod resident_requests;
+mod resident_update;
 mod store_watch;
 mod window;
 

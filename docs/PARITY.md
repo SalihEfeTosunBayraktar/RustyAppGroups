@@ -22,7 +22,7 @@ Rows 26 and 27 were completed after that pass (rechecked 2026-12-26).
 | # | Behaviour | Status | Notes |
 | --- | --- | --- | --- |
 | 7 | `appgroups.json` schema, `path` key order, unknown fields kept, ids renumbered | implemented | Real-fixture round trip test |
-| 8 | `settings.json` PascalCase fields and defaults | implemented | `CheckForUpdatesOnStartup` is stored but there is no update check (decision, SPEC) |
+| 8 | `settings.json` PascalCase fields and defaults | implemented | `CheckForUpdatesOnStartup` is stored and unused; the optional notice has its own key (Q44) |
 | 9 | Data layout: `Groups\<Name>\...` lnk and ico set, hidden icon folder, `Icons\`, `StartAppShortcuts\` pruned at start | implemented | Prune added in Q7 (`group_ops/prune.rs`, test) |
 | 10 | `icon_cache.json` (`path\|ticks\|size` to png) | implemented | |
 | 11 | Subgroup = item `.lnk` whose description ends with `- AppGroup Shortcut` | implemented | |
@@ -81,7 +81,7 @@ Rows 26 and 27 were completed after that pass (rechecked 2026-12-26).
 
 ## Not ported by decision
 
-Update check on startup, ko-fi support nag and the upstream author links (SPEC "Decisions").
+ko-fi support nag and the upstream author links (SPEC "Decisions").
 
 ## Summary
 
@@ -93,3 +93,4 @@ Update check on startup, ko-fi support nag and the upstream author links (SPEC "
 | --- | --- | --- |
 | Type to search, arrows and Enter in the popup (Q42) | implemented | Hidden-window message tests and offscreen renders; live focus on a real taskbar click unseen |
 | Global shortcut key per group (Q43) | implemented | Model, registration, editor and import tests; a real key press from another app unseen |
+| New version notice, off by default (Q44) | implemented | Decision, daily limit, version and screen tests; one real request answered v0.1.4 |

@@ -122,7 +122,13 @@ empty_title = "Açık uygulama penceresi yok"
 empty_hint = "Uygulamayı aç, sonra listeyi yenile."
 no_match = "Aramaya uyan açık uygulama yok"
 
+[update]
+available = "{version} sürümü çıktı"
+open = "Sürüm sayfası"
+
 [settings]
+notify_version = "Yeni sürümü haber ver"
+notify_version_note = "Günde bir kez GitHub'a sorar. Sizinle ilgili bir şey gönderilmez."
 title = "Ayarlar"
 run_at_startup = "Başlangıçta çalıştır"
 tray_icon = "Tepsi simgesini göster"

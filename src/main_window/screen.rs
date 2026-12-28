@@ -4,11 +4,11 @@ use std::path::PathBuf;
 use std::time::SystemTime;
 
 use super::rows::{group_card, visible};
-use super::{ID_ADD, ID_MORE, ID_RELOAD, ID_SEARCH};
+use super::{ID_ADD, ID_MORE, ID_RELEASE, ID_RELOAD, ID_SEARCH};
 use crate::config::{AppConfig, Locale};
-use crate::forms::{Control, Glyph, Node, Screen};
+use crate::forms::{Card, Control, Glyph, Node, Screen};
 use crate::group_ops::OpsContext;
-use crate::model::GroupStore;
+use crate::model::{GroupStore, Settings};
 
 pub struct MainScreen {
     pub(super) locale: Locale,
@@ -23,13 +23,15 @@ pub struct MainScreen {
     /// `%LOCALAPPDATA%\AppGroup`, when present (Import from AppGroup).
     pub(super) appgroup_dir: Option<PathBuf>,
     pub(super) seen_mtime: Option<SystemTime>,
+    /// A newer release to mention (Q44); `None` while the setting is off.
+    pub(super) release: Option<String>,
 }
 
 impl MainScreen {
     pub fn new(locale: Locale, app: AppConfig, ctx: OpsContext, appgroup_dir: Option<PathBuf>) -> Self {
         let mut s = Self {
             locale, app, ctx, store: GroupStore::default(), search: String::new(), filter: String::new(),
-            row_target: None, appgroup_dir, seen_mtime: None,
+            row_target: None, appgroup_dir, seen_mtime: None, release: None,
         };
         s.reload();
         s
@@ -46,10 +48,19 @@ impl MainScreen {
     pub(super) fn reload(&mut self) {
         self.store = GroupStore::load(&self.ctx.paths.groups_file()).unwrap_or_default();
         self.seen_mtime = self.mtime();
+        let on = Settings::load(&self.ctx.paths.settings_file()).is_ok_and(|s| s.notify_new_version);
+        self.release = crate::update::available(on, &self.ctx.paths, &self.app.updates, env!("CARGO_PKG_VERSION"));
     }
 
     pub fn store(&self) -> &GroupStore {
         &self.store
+    }
+
+    fn release_node(&self) -> Option<Node> {
+        let version = self.release.as_deref()?;
+        let button = Control::Button { id: ID_RELEASE, label: self.t("update.open"), primary: false, enabled: true };
+        let title = self.locale.format("update.available", &[("version", version)]);
+        Some(Node::Card(Card { title, controls: vec![button], ..Card::default() }))
     }
 
     fn empty_node(&self) -> Node {
@@ -77,12 +88,15 @@ impl Screen for MainScreen {
 
     fn body(&self) -> Vec<Node> {
         let shown = visible(&self.store, &self.filter);
+        let mut nodes: Vec<Node> = self.release_node().into_iter().collect();
         if shown.is_empty() {
-            return vec![self.empty_node()];
+            nodes.push(self.empty_node());
+            return nodes;
         }
         let max = self.app.main_window.max_row_icons;
         let groups: Vec<_> = self.store.groups.values().collect();
-        shown.into_iter().map(|i| Node::Card(group_card(i, groups[i], &self.locale, max, true))).collect()
+        nodes.extend(shown.into_iter().map(|i| Node::Card(group_card(i, groups[i], &self.locale, max, true))));
+        nodes
     }
 
     fn handle(&mut self, event: crate::forms::Event) -> Vec<crate::forms::Effect> {
