@@ -6,6 +6,7 @@ mod picker_config;
 mod popup_config;
 mod peek_config;
 mod preview_config;
+mod search_config;
 mod section_config;
 mod theme_config;
 

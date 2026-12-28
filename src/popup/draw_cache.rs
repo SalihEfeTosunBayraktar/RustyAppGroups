@@ -21,6 +21,11 @@ pub struct DrawCache {
     /// Section band labels, only for sectioned popups.
     pub section: Option<IDWriteTextFormat>,
     pub edit_glyph: Vec<Seg>,
+    pub search_glyph: Vec<Seg>,
+    /// Centred caption text (empty search result).
+    pub note: IDWriteTextFormat,
+    /// Measures the search pill.
+    pub factory: IDWriteFactory,
     /// Per item: bitmap and its pixel size.
     pub icons: Vec<Option<(ID2D1Bitmap, u32, u32)>>,
 }
@@ -40,7 +45,11 @@ impl DrawCache {
             Some(_) => Some(dwrite::text_format(dw, family, theme.font_sizes.caption, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?),
             None => None,
         };
-        Ok(Self { brush: d2d::brush(rt, OPAQUE)?, header, label, section, edit_glyph: parse(&v.edit_icon_path), icons: vec![None; spec.items] })
+        let note = dwrite::text_format(dw, family, theme.font_sizes.body, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?;
+        Ok(Self {
+            brush: d2d::brush(rt, OPAQUE)?, header, label, section, note, factory: dw.clone(), icons: vec![None; spec.items],
+            edit_glyph: parse(&v.edit_icon_path), search_glyph: parse(&v.search.icon_path),
+        })
     }
 
     /// Uploads straight-alpha pixels as the icon of item `index`.

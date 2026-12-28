@@ -86,3 +86,9 @@ Update check on startup, ko-fi support nag and the upstream author links (SPEC "
 ## Summary
 
 43 behaviours: 40 implemented, 2 partial, 1 not supported by choice (row 22), 0 missing. The partial rows are 23 and 25.
+
+## Beyond AppGroup
+
+| Behaviour | Status | Notes |
+| --- | --- | --- |
+| Type to search, arrows and Enter in the popup (Q42) | implemented | Hidden-window message tests and offscreen renders; live focus on a real taskbar click unseen |

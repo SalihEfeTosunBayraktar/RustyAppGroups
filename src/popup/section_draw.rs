@@ -13,10 +13,10 @@ pub fn draw_bands(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, (dx, dy)
         return;
     }
     let alpha = s.content.opacity;
-    for (i, band) in sections.bands.iter().enumerate() {
+    for band in &sections.bands {
         let color = match band.color {
             Some(c) => crate::config::RgbaColor { a: s.look.popup.section_color_alpha, ..c },
-            None => tints[i % tints.len()],
+            None => tints[band.tint % tints.len()],
         };
         d2d::set_color(&cache.brush, color, alpha);
         d2d::fill_rounded(rt, band.rect.offset(dx, dy), sections.radius, &cache.brush);

@@ -6,6 +6,7 @@ use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, D2D1_ANTIALIAS_MODE_
 use super::anim::ContentFrame;
 use super::draw_cache::DrawCache;
 use super::layout::{CellLayout, PopupLayout};
+use super::search_draw;
 use crate::config::{Palette, PopupPalette, PopupView, RgbaColor};
 use crate::ui_common::path_geometry::fill_icon;
 use crate::ui_common::{d2d, RectF};
@@ -38,6 +39,16 @@ pub struct Scene<'a> {
     /// Per item reveal opacity of its icon (1 = fully shown).
     pub reveal: &'a [f32],
     pub scale: f32,
+    pub keys: KeyView<'a>,
+}
+
+/// The typed search and the keyboard selection (Q42); the default draws neither.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct KeyView<'a> {
+    pub query: &'a str,
+    pub selected: Option<usize>,
+    /// Shown when the search matches nothing.
+    pub no_match: &'a str,
 }
 
 pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
@@ -63,6 +74,7 @@ pub fn draw(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     }
     draw_header(rt, cache, s);
     draw_grid(rt, cache, s);
+    search_draw::overlay(rt, cache, s);
 }
 
 fn fill(rt: &ID2D1RenderTarget, cache: &DrawCache, r: RectF, c: RgbaColor, opacity: f32) {
@@ -86,7 +98,12 @@ fn draw_header(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
     let Some(h) = &s.layout.header else { return };
     state_fill(rt, cache, s, Hit::Edit, h.edit, 1.0);
     d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
-    d2d::text(rt, s.title, &cache.header, h.text, &cache.brush);
+    if s.keys.query.is_empty() {
+        d2d::text(rt, s.title, &cache.header, h.text, &cache.brush);
+    } else {
+        search_draw::in_header(rt, cache, s, h.text);
+    }
+    d2d::set_color(&cache.brush, s.look.palette.text_primary, 1.0);
     fill_icon(rt, &cache.edit_glyph, s.view.edit_icon_view_box, h.glyph, &cache.brush);
 }
 
@@ -104,7 +121,12 @@ fn draw_grid(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene) {
 }
 
 fn draw_cell(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, i: usize, cell: &CellLayout, (dx, dy): (f32, f32)) {
+    // Filtered away by the search
+    if cell.button.width() <= 0.0 {
+        return;
+    }
     let alpha = s.content.opacity;
+    search_draw::selection(rt, cache, s, i, cell.button.offset(dx, dy), alpha);
     state_fill(rt, cache, s, Hit::Cell(i), cell.button.offset(dx, dy), alpha);
     draw_icon(rt, cache, s, i, cell.icon.offset(dx, dy), alpha);
     if let (Some(label), Some(fmt), Some(title)) = (cell.label, &cache.label, s.titles.get(i)) {

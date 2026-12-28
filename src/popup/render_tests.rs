@@ -80,7 +80,7 @@ fn render_case(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, c
             scroll: 0.0,
             content: ContentFrame::REST,
             reveal: &reveal,
-            scale: case.scale,
+            scale: case.scale, keys: Default::default(),
         };
         draw(rt, &cache, &scene);
     })
@@ -121,7 +121,7 @@ fn render_bg(cfg: &ConfigBundle, dw: &IDWriteFactory, dark: bool, backdrop: bool
         let scene = Scene {
             layout: &l, title: &s.title, titles: &[], look: Look { palette, popup, accent_tint, backdrop },
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
-            content: ContentFrame::REST, reveal: &[], scale: 1.0,
+            content: ContentFrame::REST, reveal: &[], scale: 1.0, keys: Default::default(),
         };
         draw(rt, &cache, &scene);
     })

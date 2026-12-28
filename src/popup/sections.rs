@@ -24,6 +24,8 @@ pub struct SectionBand {
     pub rect: RectF,
     pub label: Option<(RectF, String)>,
     pub color: Option<RgbaColor>,
+    /// Picks the alternating theme tint; a band keeps it while the search filters others away.
+    pub tint: usize,
 }
 
 /// Bands of a sectioned popup plus how they are drawn.
@@ -102,7 +104,7 @@ impl SectionPlan {
             let text = self.labels[b].clone();
             let label_rect = RectF::new(rect.left + s.label_inset as f32, rect.top + pad, rect.right - s.label_inset as f32, rect.top + pad + lh);
             let color = self.colors.get(b).copied().flatten();
-            bands.push(SectionBand { rect, label: (!text.is_empty()).then_some((label_rect, text)), color });
+            bands.push(SectionBand { rect, label: (!text.is_empty()).then_some((label_rect, text)), color, tint: b });
             at = if self.columns { (at.0 + w + gap, at.1) } else { (at.0, at.1 + h + gap) };
         }
         let mut seen = vec![0u32; bands.len()];

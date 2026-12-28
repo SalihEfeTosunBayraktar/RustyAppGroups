@@ -4,6 +4,9 @@ exit = "Çıkış"
 edit_group = "Bu Grubu Düzenle"
 launch_all = "Tümünü Başlat"
 
+[popup]
+no_match = "Eşleşme yok"
+
 [menu]
 open = "Aç"
 run_as_admin = "Yönetici Olarak Çalıştır"

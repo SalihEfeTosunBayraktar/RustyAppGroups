@@ -42,6 +42,12 @@ pub fn fill_rounded(rt: &ID2D1RenderTarget, r: RectF, radius: f32, b: &ID2D1Soli
     unsafe { rt.FillRoundedRectangle(&rr, b) };
 }
 
+pub fn stroke_rounded(rt: &ID2D1RenderTarget, r: RectF, radius: f32, stroke: f32, b: &ID2D1SolidColorBrush) {
+    let rr = D2D1_ROUNDED_RECT { rect: rect(r), radiusX: radius, radiusY: radius };
+    // SAFETY: Called between BeginDraw/EndDraw.
+    unsafe { rt.DrawRoundedRectangle(&rr, b, stroke, None) };
+}
+
 pub fn line(rt: &ID2D1RenderTarget, a: (f32, f32), z: (f32, f32), stroke: f32, b: &ID2D1SolidColorBrush) {
     // SAFETY: Called between BeginDraw/EndDraw.
     unsafe { rt.DrawLine(point(a.0, a.1), point(z.0, z.1), b, stroke, None) };

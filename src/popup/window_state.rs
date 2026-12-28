@@ -17,11 +17,12 @@ use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 
 use super::anim::{fade_out, reveal, ContentAnim, ContentFrame};
-use super::draw::{draw, Hit, Look, Scene};
+use super::draw::{draw, Hit, KeyView, Look, Scene};
 use super::draw_cache::DrawCache;
 use super::items::PopupItem;
 use super::layout::PopupLayout;
 use super::loader::IconKey;
+use super::search::Search;
 use super::spec::PopupSpec;
 use crate::config::ConfigBundle;
 use crate::icons::Bgra;
@@ -49,6 +50,8 @@ pub struct MenuLabels {
     pub open_location: String,
     pub edit_group: String,
     pub launch_all: Option<String>,
+    /// Shown when a typed search matches nothing.
+    pub no_match: String,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -82,6 +85,7 @@ pub struct PopupWindow {
     pub hover: Option<Hit>,
     pub pressed: Option<Hit>,
     pub scroll: f32,
+    pub search: Search,
     pub drag: Option<Drag>,
     pub tracking_leave: bool,
     pub reorder_allowed: bool,
@@ -101,7 +105,7 @@ impl PopupWindow {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
             theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None, fade_out: None,
-            hover: None, pressed: None, scroll: 0.0, drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
+            hover: None, pressed: None, scroll: 0.0, search: Search::default(), drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
     }
@@ -170,12 +174,9 @@ impl PopupWindow {
         frame
     }
 
-    /// Draws one frame; returns true while an icon reveal is still fading in.
-    pub fn render(&mut self) -> bool {
-        if self.ensure_target().is_err() {
-            return false;
-        }
-        let now = Instant::now();
+    /// Draws the popup as it looks at `now`; returns true while an icon reveal is still fading in.
+    /// Between BeginDraw/EndDraw.
+    pub(super) fn paint_into(&self, rt: &ID2D1RenderTarget, cache: &DrawCache, now: Instant) -> bool {
         let fade = self.shared.cfg.app.animation.content_fade_ms;
         let reveals: Vec<f32> = self.slots.iter().map(|s| s.arrived.map_or(1.0, |t| reveal(now.duration_since(t).as_secs_f64() * 1000.0, fade))).collect();
         let titles: Vec<String> = self.slots.iter().map(|s| s.item.title.clone()).collect();
@@ -186,17 +187,27 @@ impl PopupWindow {
             look: Look { palette, popup, accent_tint: self.theme.accent_tint, backdrop: self.backdrop },
             view: &cfg.app.popup_view, hover: self.hover, pressed: self.pressed, scroll: self.scroll,
             content: self.content_frame(now), reveal: &reveals, scale: self.scale,
+            keys: KeyView { query: &self.search.query, selected: self.search.selected, no_match: &self.menu.no_match },
         };
+        draw(rt, cache, &scene);
+        reveals.iter().any(|r| *r < 1.0)
+    }
+
+    /// Draws one frame; returns true while an icon reveal is still fading in.
+    pub fn render(&mut self) -> bool {
+        if self.ensure_target().is_err() {
+            return false;
+        }
         let (Some(rt), Some(cache)) = (self.target.as_ref(), self.cache.as_ref()) else { return false };
         // SAFETY: BeginDraw/EndDraw pair on a live target.
-        let result = unsafe {
+        let (fading, result) = unsafe {
             rt.BeginDraw();
-            draw(rt, cache, &scene);
-            rt.EndDraw(None, None)
+            let fading = self.paint_into(rt, cache, Instant::now());
+            (fading, rt.EndDraw(None, None))
         };
         if matches!(&result, Err(e) if e.code() == D2DERR_RECREATE_TARGET) {
             (self.target, self.cache) = (None, None);
         }
-        reveals.iter().any(|r| *r < 1.0)
+        fading
     }
 }

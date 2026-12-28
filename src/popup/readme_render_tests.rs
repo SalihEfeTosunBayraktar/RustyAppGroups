@@ -60,7 +60,7 @@ fn render(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, style:
         let scene = Scene {
             layout: &l, title: &spec.title, titles: &titles, look: Look { palette, popup, accent_tint: None, backdrop: false },
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
-            content: ContentFrame::REST, reveal: &reveal, scale,
+            content: ContentFrame::REST, reveal: &reveal, scale, keys: Default::default(),
         };
         draw(rt, &cache, &scene);
     })
@@ -116,7 +116,7 @@ fn render_demo(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, d
         let scene = Scene {
             layout: &l, title: &spec.title, titles: &titles, look: Look { palette, popup, accent_tint: None, backdrop: false },
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
-            content: ContentFrame::REST, reveal: &reveal, scale,
+            content: ContentFrame::REST, reveal: &reveal, scale, keys: Default::default(),
         };
         draw(rt, &cache, &scene);
     })

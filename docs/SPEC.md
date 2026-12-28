@@ -62,6 +62,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 - Dismiss on deactivate (with sub-popup chain: focus polling, 400 ms grace); re-request of same popup within 400 ms ignored; switching groups waits for close.
 - Item click: close chain then launch; subgroup opens sub-popup. Alphabetical sort by title. Title = tooltip, else exe FileDescription, else file stem. Drag-reorder in popup writes JSON (and regenerates grid icon).
 - Context menu: Open, Run as Administrator, Open File Location, separator, Edit this Group, Launch All (if enabled).
+- Keyboard (Q42, not in AppGroup): typing filters by title (case-insensitive, `i ı İ I` all match), matches pack into the first cells while the window keeps its size; the text replaces the header title, or shows in a small pill without a header. Arrows select, Enter acts like a click, Backspace edits, Esc clears then closes. Nothing is drawn until a key is pressed; popup drag-reorder is off while filtered. A peek has no focus until clicked.
 - Grayscale pinned-icon swap (`UseGrayscaleIcon`, `_bw.ico`) is intentionally not supported (Q31): the taskbar applies only one per-item icon update per global flush, so buttons got stuck grey. The key in an existing settings.json is preserved and ignored; a one-time startup cleanup restores pins and deletes leftover `_bw`/`_alt` icons.
 
 ### Icons (`IconHelper.cs`, `IconCache.cs`)

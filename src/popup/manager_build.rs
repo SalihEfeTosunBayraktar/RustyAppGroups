@@ -59,6 +59,7 @@ impl PopupManager {
             open_location: s("menu.open_location"),
             edit_group: s("menu.edit_group"),
             launch_all: self.settings.enable_launch_all.then(|| s("menu.launch_all")),
+            no_match: s("popup.no_match"),
         }
     }
 

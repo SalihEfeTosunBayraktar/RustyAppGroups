@@ -1,7 +1,7 @@
 use windows::core::PCWSTR;
 use windows::Win32::Graphics::DirectWrite::{
     IDWriteFactory, IDWriteTextFormat, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT,
-    DWRITE_PARAGRAPH_ALIGNMENT, DWRITE_TEXT_ALIGNMENT, DWRITE_TRIMMING, DWRITE_TRIMMING_GRANULARITY_CHARACTER,
+    DWRITE_PARAGRAPH_ALIGNMENT, DWRITE_TEXT_ALIGNMENT, DWRITE_TEXT_METRICS, DWRITE_TRIMMING, DWRITE_TRIMMING_GRANULARITY_CHARACTER,
     DWRITE_WORD_WRAPPING_NO_WRAP,
 };
 
@@ -38,4 +38,13 @@ pub fn text_format(
         }
         Ok(fmt)
     }
+}
+
+/// Width of `text` on one line in `format`; 0 when it cannot be laid out.
+pub fn text_width(dwrite: &IDWriteFactory, text: &str, format: &IDWriteTextFormat) -> f32 {
+    let wide: Vec<u16> = text.encode_utf16().collect();
+    let mut metrics = DWRITE_TEXT_METRICS::default();
+    // SAFETY: Live factory and format; the layout is local and `metrics` is a stack struct.
+    let measured = unsafe { dwrite.CreateTextLayout(&wide, format, f32::MAX, f32::MAX).and_then(|l| l.GetMetrics(&mut metrics)) };
+    measured.map_or(0.0, |()| metrics.widthIncludingTrailingWhitespace)
 }

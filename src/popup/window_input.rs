@@ -3,13 +3,15 @@
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect, ValidateRect};
-use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT, VK_ESCAPE};
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::actions::{post, Action, WM_POPUP_FRAME};
 use super::draw::Hit;
+use super::search::Key;
 use super::window::{set_backdrop, set_dark};
 use super::window_hover::HOVER_TIMER;
+use super::window_keys::virtual_key;
 use super::window_state::{Drag, Handled, PopupWindow};
 use crate::ui_common::theme::{is_theme_setting, resolve};
 use crate::ui_common::theme_registry::read_inputs;
@@ -44,9 +46,21 @@ impl PopupWindow {
             WM_LBUTTONUP => self.on_up(xy(lparam)),
             WM_RBUTTONUP => return self.on_right(xy(lparam)),
             WM_MOUSEWHEEL => self.on_wheel(((wparam.0 >> 16) as u16 as i16) as f32),
-            WM_KEYDOWN if wparam.0 == usize::from(VK_ESCAPE.0) => post(Action::Close),
+            WM_KEYDOWN => match virtual_key(wparam.0) {
+                Some(key) => self.on_key(key),
+                None => return Handled::Default,
+            },
+            WM_CHAR => {
+                if let Some(c) = char::from_u32(wparam.0 as u32) {
+                    self.on_key(Key::Char(c));
+                }
+            }
             WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE => post(Action::Deactivated { token: self.token, other: lparam.0 }),
-            WM_ACTIVATE => post(Action::Activated { token: self.token }),
+            WM_ACTIVATE => {
+                post(Action::Activated { token: self.token });
+                // DefWindowProc gives the activated window the keyboard focus
+                return Handled::Default;
+            }
             WM_SETTINGCHANGE => self.on_setting(lparam),
             _ => return Handled::Default,
         }
@@ -139,7 +153,7 @@ impl PopupWindow {
     fn on_down(&mut self, pt: (i32, i32)) {
         self.pressed = self.hit(pt);
         self.hover_changed();
-        if let (Some(Hit::Cell(i)), true) = (self.pressed, self.reorder_allowed) {
+        if let (Some(Hit::Cell(i)), true) = (self.pressed, self.reorder_allowed && self.search.query.is_empty()) {
             self.drag = Some(Drag { current: i, start: pt, active: false });
         }
         // SAFETY: Capture for our own window until button up.

@@ -23,12 +23,15 @@ pub mod monitor;
 pub mod placement;
 pub mod preview;
 pub mod reorder;
+pub mod search;
+mod search_draw;
 pub mod section_draw;
 pub mod sections;
 pub mod spec;
 pub mod version_info;
 pub mod window;
 mod window_hover;
+mod window_keys;
 pub mod window_input;
 pub mod window_state;
 
@@ -49,5 +52,11 @@ mod present_tests;
 mod readme_render_tests;
 #[cfg(test)]
 mod render_tests;
+#[cfg(test)]
+mod search_tests;
+#[cfg(test)]
+mod keys_tests;
+#[cfg(test)]
+mod test_window;
 #[cfg(test)]
 mod sections_tests;
