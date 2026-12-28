@@ -6,7 +6,7 @@ Run: cargo test -- --ignored readme_gif; cargo test; py scripts/readme_gifs.py
 """
 import subprocess, tempfile
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from readme_taskbar import BAR, FFMPEG, H, OUT, ROOT, SS, W, rounded, taskbar, wallpaper
 
@@ -105,6 +105,40 @@ def write_gif(frames, name, colors=128):
         run("-framerate", str(FPS), "-i", src, "-i", pal, "-lavfi", "paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", "-loop", "0", str(OUT / name))
 
 
+def icon_of(pop, cell):
+    """The item's icon as the popup drew it: the square between the cell's top and its title, on transparent."""
+    l, t, r = cell
+    side = 34
+    x, y = round((l + r) / 2 - side / 2), round(t + 22)
+    icon = pop.crop((x, y, x + side, y + side)).convert("RGBA")
+    back = Image.new("RGB", icon.size, icon.getpixel((0, 0))[:3])
+    differs = ImageChops.difference(icon.convert("RGB"), back).convert("L")
+    icon.putalpha(differs.point(lambda v: min(255, v * 6)))
+    return icon
+
+
+def app_window(icon, title, size=(520, 400)):
+    """The window of the app that opened the file, drawn plainly; the README calls these pictures illustrations."""
+    w, h = size
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=(243, 243, 243, 255), outline=(120, 120, 130, 255), width=2)
+    img.alpha_composite(icon.resize((32, 32), Image.LANCZOS), (20, 14))
+    d.text((64, 30), title, font=ImageFont.truetype(FONT, 24), fill=(30, 30, 30, 255), anchor="lm")
+    for i, x in enumerate((w - 160, w - 100, w - 40)):
+        if i == 0:
+            d.line([x - 9, 30, x + 9, 30], fill=(60, 60, 60, 255), width=2)
+        elif i == 1:
+            d.rectangle([x - 8, 22, x + 8, 38], outline=(60, 60, 60, 255), width=2)
+        else:
+            d.line([x - 8, 22, x + 8, 38], fill=(60, 60, 60, 255), width=2)
+            d.line([x - 8, 38, x + 8, 22], fill=(60, 60, 60, 255), width=2)
+    d.rectangle([2, 60, w - 3, h - 16], fill=(214, 219, 228, 255))
+    opened = photo((w - 170, h - 130))
+    img.alpha_composite(opened, ((w - opened.width) // 2, 60 + (h - 78 - opened.height) // 2))
+    return img
+
+
 def drop_gif(scene):
     folder = RENDERS / "gif_drop"
     pops = {p.stem: card(Image.open(p)) for p in folder.glob("*.png")}
@@ -164,16 +198,30 @@ def drop_gif(scene):
     hold(middle(0), True, pops["over0"], 1200)
     for k in range(1, 5):
         frames.append((frame(middle(0), False, rest, 1 - k / 4), 40))
-    move_back = 10
-    for k in range(1, move_back + 1):
-        t = ease(k / move_back)
-        a = middle(0)
-        pt = (round(a[0] + (start[0] - a[0]) * t), round(a[1] + (start[1] - a[1]) * t))
-        frames.append((frame(pt, False, None), 40))
-    frames.append((frame(start, False, None), 700))
+    # The dropped file opens: Paint's window grows out of its item
+    l, t, r, _ = cells[0]
+    icon = icon_of(rest, (l, t, r))
+    window = app_window(icon, "photo.png - Paint")
+    source, target = middle(0), (W // 2, 150 + window.height // 2)
+
+    def opened(k, alpha=1.0):
+        img = frame(source, False, None)
+        size = (max(2, round(window.width * (0.25 + 0.75 * k))), max(2, round(window.height * (0.25 + 0.75 * k))))
+        win = window.resize(size, Image.LANCZOS) if k < 1 else window.copy()
+        win.putalpha(win.getchannel("A").point(lambda v: round(v * alpha)))
+        at = [round(source[i] + (target[i] - source[i]) * k - size[i] / 2) for i in (0, 1)]
+        img.alpha_composite(win, (max(0, at[0]), max(0, at[1])))
+        img.alpha_composite(pointer, source)
+        return img
+
+    for k in range(1, 9):
+        frames.append((opened(ease(k / 8), min(1.0, k / 4)), 40))
+    frames.append((opened(1), 2200))
+    for k in range(1, 6):
+        frames.append((opened(1, 1 - k / 5), 40))
     for k in range(1, 5):
         frames.append((frame(start, False, rest, k / 4), 40))
-    write_gif(frames, "file-drop.gif")
+    write_gif(frames, "file-drop.gif", 256)
 
 
 def keycap(img, key):
