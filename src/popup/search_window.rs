@@ -70,7 +70,7 @@ impl PopupWindow {
         self.field_changed();
     }
 
-    fn timer(&self, id: usize, ms: Option<u32>) {
+    pub(super) fn timer(&self, id: usize, ms: Option<u32>) {
         // SAFETY: Timers on our own window; setting one again restarts it.
         unsafe {
             match ms {

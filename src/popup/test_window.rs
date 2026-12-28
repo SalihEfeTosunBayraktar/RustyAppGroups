@@ -86,10 +86,10 @@ impl TestPopup {
     pub fn picture_at(&self, dark: bool, scale: f32, now: Instant) -> Bgra {
         let mut w = self.cell.borrow_mut();
         w.theme.dark = dark;
-        w.scale = scale;
+        let shown = std::mem::replace(&mut w.scale, scale);
         let shared = w.shared.clone();
         let (width, height) = ((w.layout.width * scale).round() as u32, ((w.layout.height + w.field_view(now).extra) * scale).round() as u32);
-        offscreen::render(width, height, 96.0 * scale, |rt| {
+        let image = offscreen::render(width, height, 96.0 * scale, |rt| {
             let mut cache = DrawCache::new(rt, &shared.dwrite, &shared.cfg.theme, &shared.cfg.app.popup_view, &w.spec).unwrap();
             for (i, slot) in w.slots.iter().enumerate() {
                 if let Some(image) = &slot.image {
@@ -98,7 +98,10 @@ impl TestPopup {
             }
             w.paint_into(rt, &cache, now);
         })
-        .unwrap()
+        .unwrap();
+        // Hit testing goes on at the window's own scale
+        w.scale = shown;
+        image
     }
 
     pub fn save(&self, name: &str, dark: bool) {

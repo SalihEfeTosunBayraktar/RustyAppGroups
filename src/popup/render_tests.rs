@@ -82,6 +82,7 @@ fn render_case(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, c
             reveal: &reveal,
             scale: case.scale, keys: Default::default(),
  running: &[],
+ drop: None,
  field: Default::default(),
         };
         draw(rt, &cache, &scene);
@@ -125,6 +126,7 @@ fn render_bg(cfg: &ConfigBundle, dw: &IDWriteFactory, dark: bool, backdrop: bool
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
             content: ContentFrame::REST, reveal: &[], scale: 1.0, keys: Default::default(),
  running: &[],
+ drop: None,
  field: Default::default(),
         };
         draw(rt, &cache, &scene);

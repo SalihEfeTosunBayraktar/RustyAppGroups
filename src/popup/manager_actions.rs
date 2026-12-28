@@ -32,6 +32,8 @@ impl PopupManager {
             Action::Menu { token, index, command } => return self.on_menu(token, index, command),
             Action::Edit { token } => return self.edit(token),
             Action::Close => self.close_chain(),
+            Action::DragFiles { token } => self.find_openers(token),
+            Action::DropFiles { token, index, files } => self.drop_files(token, index, files),
             Action::Reordered { token, order } => self.save_order(token, order),
             Action::Hover { index, .. } => self.on_hover(index),
             Action::HoverDue { token, index } => self.on_hover_due(token, index),
@@ -46,8 +48,8 @@ impl PopupManager {
 
     fn on_deactivated(&mut self, token: u64, other: isize) {
         let root_only = self.chain.len() == 1 && self.chain[0].token == token;
-        if root_only && !self.menu_open() && !self.in_chain(other) {
-            self.close_chain();
+        if root_only && !self.menu_open() && !self.dragging() && !self.in_chain(other) {
+            self.close_unless_dragging();
         }
     }
 
@@ -55,8 +57,8 @@ impl PopupManager {
         // SAFETY: Plain foreground query.
         let fg = unsafe { GetForegroundWindow() }.0 as isize;
         let grace = self.shared.cfg.app.animation.focus_grace_ms;
-        if !self.chain.is_empty() && !self.menu_open() && chain_lost_focus(self.in_chain(fg), self.last_sub_open.elapsed(), grace) {
-            self.close_chain();
+        if !self.chain.is_empty() && !self.menu_open() && !self.dragging() && chain_lost_focus(self.in_chain(fg), self.last_sub_open.elapsed(), grace) {
+            self.close_unless_dragging();
         }
     }
 

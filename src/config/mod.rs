@@ -1,4 +1,5 @@
 mod app_config;
+mod drop_config;
 mod editor_config;
 mod forms_config;
 mod i18n;
@@ -16,6 +17,7 @@ mod update_config;
 mod config_tests;
 
 pub use app_config::*;
+pub use drop_config::DropConfig;
 pub use editor_config::{Choice, EditorConfig};
 pub use forms_config::{FormsConfig, FormsPalette};
 pub use i18n::{Locale, Locales};

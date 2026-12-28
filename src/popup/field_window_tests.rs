@@ -131,3 +131,78 @@ fn pictures_of_running_apps() {
         popup.save(if dark { "q45_running_dark" } else { "q45_running_light" }, dark);
     }
 }
+
+#[test]
+fn dragged_files_light_up_who_can_and_only_they_take_the_drop() {
+    use super::actions::{next, Action};
+    use super::drop::support::Support;
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::Graphics::Gdi::ClientToScreen;
+
+    let popup = TestPopup::new(spec(Some(HeaderPos::Top)), &DEMO);
+    std::iter::from_fn(next).for_each(drop);
+    let states = |i: usize| match i {
+        0 | 2 => Support::Can,
+        3 => Support::Unknown,
+        _ => Support::Cannot,
+    };
+    let screen = |i: usize| {
+        let c = popup.cell.borrow().layout.cells[i].button;
+        let mut pt = POINT { x: c.center_x() as i32, y: c.center_y() as i32 };
+        // SAFETY: Our own hidden window.
+        unsafe { ClientToScreen(popup.hwnd, &mut pt).unwrap() };
+        (pt.x, pt.y)
+    };
+    let files = vec![std::path::PathBuf::from("photo.png")];
+    let (can, cannot, unknown) = (screen(0), screen(1), screen(3));
+    {
+        let mut w = popup.cell.borrow_mut();
+        w.drag_enter(files.clone());
+        w.set_drop_states(DEMO.iter().enumerate().map(|(i, d)| (d.1.to_string(), states(i))).collect());
+        assert!(!w.drag_over(cannot), "the drop is refused");
+        assert!(w.drag_over(unknown) && w.drag_over(can));
+    }
+    for (name, dark) in [("q46_drop_light", false), ("q46_drop_dark", true)] {
+        popup.save(name, dark);
+    }
+    assert!(popup.cell.borrow_mut().drag_drop(can));
+    let asked: Vec<Action> = std::iter::from_fn(next).collect();
+    assert_eq!(asked, [Action::DragFiles { token: 1 }, Action::DropFiles { token: 1, index: 0, files }]);
+    assert!(popup.cell.borrow().dropping.is_none());
+}
+
+#[test]
+fn a_drag_that_left_and_ended_closes_the_popup() {
+    use super::actions::{next, Action};
+
+    let popup = TestPopup::new(spec(Some(HeaderPos::Top)), &DEMO);
+    std::iter::from_fn(next).for_each(drop);
+    let mut w = popup.cell.borrow_mut();
+    w.drag_enter(vec!["a.txt".into()]);
+    w.drag_leave();
+    assert!(w.dropping.is_some(), "still dragging: stays open");
+    w.drag_enter(vec!["a.txt".into()]);
+    assert!(w.dropping.as_ref().is_some_and(|d| !d.left), "came back");
+    w.drag_leave();
+    w.end_left_drag();
+    assert!(w.dropping.is_none());
+    assert_eq!(std::iter::from_fn(next).collect::<Vec<_>>(), [Action::DragFiles { token: 1 }, Action::Close]);
+}
+
+#[test]
+fn a_press_elsewhere_holds_the_popup_until_it_ends() {
+    use super::actions::{next, Action};
+
+    let popup = TestPopup::new(spec(Some(HeaderPos::Top)), &DEMO);
+    std::iter::from_fn(next).for_each(drop);
+    let mut w = popup.cell.borrow_mut();
+    assert!(super::drop::target::register(popup.hwnd, std::rc::Rc::downgrade(&popup.cell)), "OLE takes the window");
+    super::drop::target::revoke(popup.hwnd);
+    w.hold_for_drag();
+    w.drag_enter(Vec::new());
+    assert!(w.dropping.as_ref().is_some_and(|d| d.left), "not files: still just held");
+    assert!(!w.drag_drop((0, 0)));
+    w.hold_for_drag();
+    w.end_left_drag();
+    assert_eq!(std::iter::from_fn(next).last(), Some(Action::Close));
+}

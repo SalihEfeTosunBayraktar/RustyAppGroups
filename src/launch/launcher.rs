@@ -23,6 +23,11 @@ pub fn open(cfg: &LaunchConfig, path: &str, args: &str) -> Result<(), LaunchErro
     execute(&cfg.open_verb, &path, args, working_dir_for(&path).as_deref())
 }
 
+/// Opens `path` with `args`, started in `dir`.
+pub fn open_in(cfg: &LaunchConfig, path: &str, args: &str, dir: &str) -> Result<(), LaunchError> {
+    execute(&cfg.open_verb, &effective(path), args, Some(dir))
+}
+
 /// Opens an item elevated. A cancelled UAC prompt is not an error.
 pub fn run_as_admin(cfg: &LaunchConfig, path: &str, args: &str) -> Result<(), LaunchError> {
     let path = effective(path);

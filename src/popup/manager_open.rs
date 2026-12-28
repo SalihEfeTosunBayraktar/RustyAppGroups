@@ -95,6 +95,7 @@ impl PopupManager {
         let open = Open { cell, hwnd, token, group_name: group.group_name.clone(), group_id: id, slide };
         self.show(&open);
         self.find_running(&open);
+        super::drop::target::register(open.hwnd, Rc::downgrade(&open.cell));
         Some(open)
     }
 

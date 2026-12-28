@@ -19,6 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 use super::anim::{fade_out, reveal, ContentAnim, ContentFrame};
 use super::draw::{draw, Hit, KeyView, Look, Scene};
 use super::draw_cache::DrawCache;
+use super::drop::DropState;
 use super::field::Field;
 use super::items::PopupItem;
 use super::layout::PopupLayout;
@@ -73,6 +74,8 @@ pub struct PopupWindow {
     pub(super) caret_on: bool,
     pub(super) grown: Option<Grow>,
     pub drag: Option<Drag>,
+    /// Files being dragged over the popup (Q46).
+    pub dropping: Option<DropState>,
     pub tracking_leave: bool,
     pub reorder_allowed: bool,
     /// `EnableItemHoverPreview`: off arms no hover delay timer at all.
@@ -91,7 +94,7 @@ impl PopupWindow {
             hwnd, token, spec, layout, slots, shared,
             scale: 1.0, theme_mode: PopupThemeMode::WindowsMode, accent_setting: false,
             theme: ResolvedTheme { dark: true, accent_tint: None, transparency: false }, backdrop: false, content: None, shown_at: None, fade_out: None,
-            hover: None, pressed: None, scroll: 0.0, search: Search::default(), field: Field::default(), animate_field: true, caret_on: false, grown: None, drag: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
+            hover: None, pressed: None, scroll: 0.0, search: Search::default(), field: Field::default(), animate_field: true, caret_on: false, grown: None, drag: None, dropping: None, tracking_leave: false, reorder_allowed: false, preview_enabled: false,
             menu_open: false, menu: MenuLabels::default(), cancel: Arc::new(AtomicBool::new(false)), target: None, cache: None,
         }
     }
@@ -182,12 +185,13 @@ impl PopupWindow {
         let reveals: Vec<f32> = self.slots.iter().map(|s| s.arrived.map_or(1.0, |t| reveal(now.duration_since(t).as_secs_f64() * 1000.0, fade))).collect();
         let titles: Vec<String> = self.slots.iter().map(|s| s.item.title.clone()).collect();
         let running: Vec<bool> = self.slots.iter().map(|s| s.window.is_some()).collect();
+        let states = self.drop_states();
         let cfg = &self.shared.cfg;
         let (palette, popup) = if self.theme.dark { (&cfg.theme.dark, &cfg.theme.popup_dark) } else { (&cfg.theme.light, &cfg.theme.popup_light) };
         let scene = Scene {
             layout: &self.layout, title: &self.spec.title, titles: &titles,
             look: Look { palette, popup, accent_tint: self.theme.accent_tint, backdrop: self.backdrop },
-            view: &cfg.app.popup_view, running: &running, hover: self.hover, pressed: self.pressed, scroll: self.scroll,
+            view: &cfg.app.popup_view, running: &running, drop: self.drop_view(&states), hover: self.hover, pressed: self.pressed, scroll: self.scroll,
             content: self.content_frame(now), reveal: &reveals, scale: self.scale,
             keys: KeyView { query: &self.search.query, selected: self.search.selected, no_match: &self.menu.no_match },
             field: self.field_view(now),

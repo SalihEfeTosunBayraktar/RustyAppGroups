@@ -225,6 +225,17 @@ gap = 1.0
 opacity = 0.75
 host_exes = ["rundll32.exe", "java.exe", "javaw.exe", "python.exe", "pythonw.exe", "ApplicationFrameHost.exe", "mshta.exe"]
 
+# Files dragged onto the popup (Q46).
+[popup_view.drop]
+refused_exes = ["cmd.exe", "powershell.exe", "pwsh.exe", "powershell_ise.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe", "conhost.exe", "wt.exe", "WindowsTerminal.exe", "bash.exe", "wsl.exe", "git-bash.exe"]
+faded_opacity = 0.32
+glow_opacity = 0.14
+over_opacity = 0.30
+glow_stroke = 1.5
+cache_minutes = 10
+leave_poll_ms = 100
+max_parameter_units = 32000
+
 # Live previews of an item's open windows on hover (Q21); DIPs unless noted. Nothing runs until the delay passes.
 [popup_view.preview]
 window_class = "AppGroupRsPreview"

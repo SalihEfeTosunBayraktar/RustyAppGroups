@@ -111,6 +111,7 @@ fn render(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, g: &Gr
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
             content: ContentFrame::REST, reveal: &reveal, scale: 1.0, keys: Default::default(),
  running: &[],
+ drop: None,
  field: Default::default(),
         };
         draw(rt, &cache, &scene);

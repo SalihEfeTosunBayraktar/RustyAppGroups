@@ -12,6 +12,7 @@ use windows::Win32::Graphics::Direct2D::{D2D1CreateFactory, D2D1_FACTORY_TYPE_SI
 use windows::Win32::Graphics::DirectWrite::{DWriteCreateFactory, DWRITE_FACTORY_TYPE_SHARED};
 
 use super::actions::{self, WM_POPUP_ACTION, WM_POPUP_ANIM_DONE, WM_POPUP_ICON};
+use super::drop::lookup::{Answer, WM_POPUP_DROP};
 use super::guard::OpenGuard;
 use super::loader::Loader;
 use super::running_marks::{self, Found, Item, WM_POPUP_RUNNING};
@@ -54,6 +55,8 @@ pub struct PopupManager {
     /// Waiting for the open popup to close; no point = centred (shortcut key).
     pub(super) pending: Option<(String, Option<ClickPoint>)>,
     pub(super) loader: Loader,
+    /// Answers of the "can open" lookups (Q46).
+    pub(super) openers: (Sender<Answer>, Receiver<Answer>),
     /// Answers of the running-window lookups.
     pub(super) running: (Sender<Found>, Receiver<Found>),
     pub(super) icons: Option<Arc<IconService>>,
@@ -78,7 +81,7 @@ impl PopupManager {
         let probe_ms = std::env::var(&cfg.app.popup_view.probe_env).ok().and_then(|v| v.parse().ok());
         let loader = Loader::new(cfg.app.popup_view.icon_memory_cache_max);
         Ok(Self {
-            shared: Rc::new(Shared { cfg, d2d, dwrite }), running: channel(), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
+            shared: Rc::new(Shared { cfg, d2d, dwrite }), running: channel(), openers: channel(), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
             guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
             settings, last_sub_open: Instant::now(), next_token: 1, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
         })
@@ -96,6 +99,10 @@ impl PopupManager {
             WM_POPUP_ACTION => Some(self.drain_actions()),
             WM_POPUP_ICON => {
                 self.drain_icons();
+                Some(None)
+            }
+            WM_POPUP_DROP => {
+                self.drain_openers();
                 Some(None)
             }
             WM_POPUP_RUNNING => {
@@ -167,6 +174,7 @@ impl PopupManager {
         if let Ok(w) = open.cell.try_borrow() {
             w.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
         }
+        super::drop::target::revoke(open.hwnd);
         window::destroy(open.hwnd);
         drop(open);
     }

@@ -6,6 +6,7 @@ use windows::Win32::Graphics::Direct2D::{ID2D1RenderTarget, D2D1_ANTIALIAS_MODE_
 
 use super::anim::ContentFrame;
 use super::draw_cache::DrawCache;
+use super::drop::paint::{drop_backdrop, DropView};
 use super::layout::{CellLayout, PopupLayout};
 use super::search_draw;
 use crate::config::{Palette, PopupPalette, PopupView, RgbaColor};
@@ -37,6 +38,8 @@ pub struct Scene<'a> {
     pub view: &'a PopupView,
     /// Per item: its app has an open window.
     pub running: &'a [bool],
+    /// While files are dragged over the popup.
+    pub drop: Option<DropView<'a>>,
     pub hover: Option<Hit>,
     pub pressed: Option<Hit>,
     pub scroll: f32,
@@ -145,7 +148,10 @@ fn draw_cell(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, i: usize, cel
     if cell.button.width() <= 0.0 {
         return;
     }
-    let alpha = s.content.opacity;
+    let mut alpha = s.content.opacity;
+    if let Some(drop) = &s.drop {
+        alpha *= drop_backdrop(rt, cache, s, drop, i, cell.button.offset(dx, dy), alpha);
+    }
     search_draw::selection(rt, cache, s, i, cell.button.offset(dx, dy), alpha);
     state_fill(rt, cache, s, Hit::Cell(i), cell.button.offset(dx, dy), alpha);
     draw_icon(rt, cache, s, i, cell.icon.offset(dx, dy), alpha);

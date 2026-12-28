@@ -62,6 +62,7 @@ fn render(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, style:
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
             content: ContentFrame::REST, reveal: &reveal, scale, keys: Default::default(),
  running: &[],
+ drop: None,
  field: Default::default(),
         };
         draw(rt, &cache, &scene);
@@ -120,6 +121,7 @@ fn render_demo(cfg: &ConfigBundle, dw: &IDWriteFactory, service: &IconService, d
             view: &app.popup_view, hover: None, pressed: None, scroll: 0.0,
             content: ContentFrame::REST, reveal: &reveal, scale, keys: Default::default(),
  running: &[],
+ drop: None,
  field: Default::default(),
         };
         draw(rt, &cache, &scene);

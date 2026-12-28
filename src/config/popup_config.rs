@@ -44,6 +44,7 @@ pub struct PopupView {
     pub preview: super::preview_config::PreviewConfig,
     pub peek: super::peek_config::PeekConfig,
     pub running: super::running_config::RunningConfig,
+    pub drop: super::drop_config::DropConfig,
     pub search: super::search_config::SearchConfig,
 }
 

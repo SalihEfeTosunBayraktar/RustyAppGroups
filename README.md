@@ -117,6 +117,7 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 - **Type to search:** just start typing in the open popup (or click the group's name); the name turns into a search field. Arrow keys select, Enter starts, Esc clears the text, then brings the name back, then closes.
 - **Shortcut keys:** give a group its own global key (for example Ctrl+Alt+1) in the editor; it opens that popup while RustyAppGroups runs in the background.
 - **Running apps:** an app with an open window has a small line under its icon; a click switches to that window. Middle click, Shift+click or the right-click menu opens a new one.
+- **Drop files on an app:** drag files over the open popup; apps that can open them light up, the others fade, and apps Windows knows nothing about (portable tools) stay as they are and still take the drop.
 - **New version notice (off by default):** switch it on in Settings and the app asks GitHub once a day for the latest release, sending nothing about you; it only shows a line with a link.
 - **Sections:** split a group into named, colored shelves or columns.
 - **Group editor:** regular or 2x2 / 3x3 grid group icon, add apps by file picker or drag and drop from Explorer, the Start menu and `shell:AppsFolder`, or from the running apps, per-item title, arguments and icon.

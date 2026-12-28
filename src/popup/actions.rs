@@ -26,6 +26,9 @@ pub enum Action {
     Menu { token: u64, index: usize, command: MenuCommand },
     Edit { token: u64 },
     Close,
+    /// Files were dragged in: find out which items can open them.
+    DragFiles { token: u64 },
+    DropFiles { token: u64, index: usize, files: Vec<std::path::PathBuf> },
     Reordered { token: u64, order: Vec<String> },
     /// The hovered cell changed (`None`: no cell); drives hiding of the hover preview.
     Hover { token: u64, index: Option<usize> },

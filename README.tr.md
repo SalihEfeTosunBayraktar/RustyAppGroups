@@ -117,6 +117,7 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 - **Yazarak arama:** açık pencerede doğrudan yazın (veya grup adına tıklayın); ad arama kutusuna dönüşür, öğeler adına göre süzülür. Ok tuşları seçer, Enter başlatır, Esc önce yazıyı temizler, sonra adı geri getirir, sonra kapatır.
 - **Kısayol tuşları:** düzenleyicide bir gruba genel kısayol tuşu verin (örneğin Ctrl+Alt+1); RustyAppGroups arka planda çalışırken o pencereyi açar.
 - **Açık uygulamalar:** penceresi açık olan uygulamanın simgesinin altında küçük bir çizgi olur; tıklayınca o pencereye geçilir. Orta tık, Shift+tık veya sağ tık menüsü yenisini açar.
+- **Uygulamaya dosya bırakma:** dosyaları açık pencerenin üzerine sürükleyin; açabilen uygulamalar parlar, açamayanlar solar, Windows'un hakkında bir şey bilmediği uygulamalar (taşınabilir araçlar) olduğu gibi kalır ve dosyayı yine alır.
 - **Yeni sürüm haberi (varsayılan kapalı):** Ayarlar'dan açarsanız uygulama günde bir kez GitHub'a son sürümü sorar, sizinle ilgili bir şey göndermez; yalnız bağlantılı bir satır gösterir.
 - **Bölümler:** bir grubu adlandırılmış, renkli raflara veya sütunlara ayırın.
 - **Grup düzenleyici:** normal dosya veya 2x2 / 3x3 ızgara grup simgesi, dosya seçici ile veya Gezgin, Başlat menüsü ve `shell:AppsFolder` üzerinden sürükle-bırak ile ya da çalışan uygulamalardan uygulama ekleme, öğe başına başlık, argüman ve simge.

@@ -10,6 +10,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::actions::{post, Action, WM_POPUP_FRAME};
 use super::draw::Hit;
+use super::drop::LEAVE_TIMER;
 use super::search::Key;
 use super::window::{set_backdrop, set_dark};
 use super::window_hover::HOVER_TIMER;
@@ -112,6 +113,7 @@ impl PopupWindow {
             FOCUS_TIMER => return post(Action::FocusPoll),
             PROBE_TIMER => return post(Action::Close),
             HOVER_TIMER => return self.hover_due(),
+            LEAVE_TIMER => return self.on_leave_timer(),
             id if self.on_field_timer(id) => return,
             _ => {}
         }
