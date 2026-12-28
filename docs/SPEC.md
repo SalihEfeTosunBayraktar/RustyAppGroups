@@ -16,6 +16,7 @@ Native Rust rewrite of AppGroup (iandiv/AppGroup, MIT, C# WinUI 3). Reference so
 - Rust 2021, `windows` crate (same version and style as `C:\MyProjects\AI-Assisted\twinkle-rs`), Win32 + Direct2D + DirectWrite + WIC + DWM. No WebView, no Electron, no egui/wgpu.
 - Reuse patterns from twinkle-rs where they fit (window class, tray, D2D helpers, DirectWrite helpers, SVG path icons, theme resolver, settings window, app picker). Copy and adapt; do not add a crate dependency on twinkle-rs.
 - Clean Code / SRP: <= 220 lines per file, <= 40 lines per function, unit tests next to logic (`*_tests.rs`).
+- The C runtime is linked statically (`.cargo/config.toml`): the exe starts on a PC without the Visual C++ runtime (Q41). A `RUSTFLAGS` variable would override it.
 - No hard-coded user-visible strings, colors, sizes or timings: `config/app.toml`, `config/theme.toml`, `config/locales/{en,tr}.toml`, embedded at build time.
 - UI icons are vector paths (SVG data from iconify, as in twinkle-rs `svg_path.rs`), no emoji, no icon fonts.
 - Tests and probes never show visible windows or consoles (`CREATE_NO_WINDOW`, hidden/off-screen render targets). Never send keyboard input to a window that is not verified foreground.
