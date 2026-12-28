@@ -25,6 +25,7 @@ pub mod preview;
 pub mod reorder;
 pub mod search;
 mod search_draw;
+pub mod running_marks;
 mod search_window;
 mod field;
 pub mod section_draw;
@@ -35,7 +36,8 @@ pub mod window;
 mod window_hover;
 mod window_keys;
 pub mod window_input;
-pub mod window_state;
+pub mod window_press;
+mod window_state;
 mod window_types;
 
 pub use host::LazyPopupHost;
@@ -61,6 +63,8 @@ mod search_tests;
 mod field_tests;
 #[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod running_tests;
 #[cfg(test)]
 mod field_window_tests;
 #[cfg(test)]

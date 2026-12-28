@@ -94,3 +94,4 @@ ko-fi support nag and the upstream author links (SPEC "Decisions").
 | Type to search, arrows and Enter in the popup (Q42) | implemented | Hidden-window message tests and offscreen renders; live focus on a real taskbar click unseen |
 | Global shortcut key per group (Q43) | implemented | Model, registration, editor and import tests; a real key press from another app unseen |
 | New version notice, off by default (Q44) | implemented | Decision, daily limit, version and screen tests; one real request answered v0.1.4 |
+| Running apps marked, a click switches to their window (Q45) | implemented | Matching and click tests without real windows, offscreen renders; switching on a real desktop unseen |

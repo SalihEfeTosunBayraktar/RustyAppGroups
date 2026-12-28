@@ -2,9 +2,9 @@
 
 use std::time::Instant;
 
-use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
-use windows::Win32::Graphics::Gdi::{ClientToScreen, InvalidateRect, ValidateRect};
+use windows::Win32::Graphics::Gdi::{InvalidateRect, ValidateRect};
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -22,6 +22,8 @@ pub const REVEAL_TIMER: usize = 1;
 pub const FOCUS_TIMER: usize = 2;
 pub const PROBE_TIMER: usize = 3;
 const WHEEL_DELTA_F: f32 = 120.0;
+/// Shift held, in the wparam of mouse messages.
+const MK_SHIFT: usize = 0x0004;
 
 fn xy(lparam: LPARAM) -> (i32, i32) {
     (i32::from(lparam.0 as u16 as i16), i32::from((lparam.0 >> 16) as u16 as i16))
@@ -45,7 +47,9 @@ impl PopupWindow {
                 self.invalidate();
             }
             WM_LBUTTONDOWN => self.on_down(xy(lparam)),
-            WM_LBUTTONUP => self.on_up(xy(lparam)),
+            WM_LBUTTONUP => self.on_up(xy(lparam), wparam.0 & MK_SHIFT != 0),
+            WM_MBUTTONDOWN => self.pressed = self.hit(xy(lparam)),
+            WM_MBUTTONUP => self.on_middle(xy(lparam)),
             WM_RBUTTONUP => return self.on_right(xy(lparam)),
             WM_MOUSEWHEEL => self.on_wheel(((wparam.0 >> 16) as u16 as i16) as f32),
             WM_KEYDOWN => match virtual_key(wparam.0) {
@@ -80,7 +84,7 @@ impl PopupWindow {
         (x as f32 / self.scale, y as f32 / self.scale)
     }
 
-    fn hit(&self, pt: (i32, i32)) -> Option<Hit> {
+    pub(super) fn hit(&self, pt: (i32, i32)) -> Option<Hit> {
         let (x, y) = self.dip(pt);
         let y = y - self.field_view(Instant::now()).shift;
         if self.layout.on_edit(x, y) {
@@ -168,7 +172,7 @@ impl PopupWindow {
         self.invalidate();
     }
 
-    fn on_up(&mut self, pt: (i32, i32)) {
+    fn on_up(&mut self, pt: (i32, i32), shift: bool) {
         // SAFETY: Releases our own capture.
         unsafe {
             let _ = ReleaseCapture();
@@ -176,22 +180,12 @@ impl PopupWindow {
         let (pressed, drag) = (self.pressed.take(), self.drag.take());
         match (drag, pressed, self.hit(pt)) {
             (Some(d), _, _) if d.active => post(Action::Reordered { token: self.token, order: self.slots.iter().map(|s| s.item.path.clone()).collect() }),
-            (_, Some(Hit::Cell(i)), Some(Hit::Cell(j))) if i == j => post(Action::ItemClick { token: self.token, index: i }),
+            (_, Some(Hit::Cell(i)), Some(Hit::Cell(j))) if i == j => self.activate(i, shift),
             (_, Some(Hit::Edit), Some(Hit::Edit)) => post(Action::Edit { token: self.token }),
             (_, Some(Hit::Name), Some(Hit::Name)) => self.open_field(),
             _ => {}
         }
         self.invalidate();
-    }
-
-    fn on_right(&mut self, pt: (i32, i32)) -> Handled {
-        let Some(Hit::Cell(index)) = self.hit(pt) else { return Handled::Result(LRESULT(0)) };
-        let mut screen = POINT { x: pt.0, y: pt.1 };
-        // SAFETY: Our own window and a stack point.
-        unsafe {
-            let _ = ClientToScreen(self.hwnd, &mut screen);
-        }
-        Handled::Menu { index, x: screen.x, y: screen.y }
     }
 
     fn on_wheel(&mut self, delta: f32) {

@@ -62,7 +62,7 @@ impl TestPopup {
             .map(|(title, path)| {
                 let item = PopupItem { path: (*path).into(), args: String::new(), title: (*title).into(), custom_icon: None, subgroup: None };
                 let image = service.icon_scaled(Path::new(path), None, app.popup.icon_size).ok().map(std::sync::Arc::new);
-                Slot { item, key: ((*path).into(), None, app.popup.icon_size), image, arrived: None }
+                Slot { item, key: ((*path).into(), None, app.popup.icon_size), image, arrived: None, window: None }
             })
             .collect();
         drop(service);

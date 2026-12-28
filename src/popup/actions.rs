@@ -21,6 +21,8 @@ pub enum Action {
     Deactivated { token: u64, other: isize },
     FocusPoll,
     ItemClick { token: u64, index: usize },
+    /// Middle click, Shift+click or Shift+Enter: start another instance.
+    ItemNew { token: u64, index: usize },
     Menu { token: u64, index: usize, command: MenuCommand },
     Edit { token: u64 },
     Close,
@@ -40,6 +42,8 @@ pub enum MenuCommand {
     OpenLocation,
     EditGroup,
     LaunchAll,
+    /// Another instance of a running app.
+    NewInstance,
 }
 
 thread_local! {

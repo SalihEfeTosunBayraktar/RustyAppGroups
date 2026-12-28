@@ -4,9 +4,9 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowRect, SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    GetForegroundWindow, GetWindowRect, IsWindow, SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
 };
 
 use super::actions::{Action, MenuCommand};
@@ -15,6 +15,8 @@ use super::animator::{refresh_interval_ms, spawn, AnimPlan};
 use super::guard::chain_lost_focus;
 use super::items::PopupItem;
 use super::manager::{Open, PopupManager, PopupOutcome};
+use super::preview::bring_to_front;
+use super::running_marks::{self, Click};
 use super::reorder;
 use crate::launch;
 use crate::model::GroupStore;
@@ -25,7 +27,8 @@ impl PopupManager {
         match action {
             Action::Deactivated { token, other } => self.on_deactivated(token, other),
             Action::FocusPoll => self.on_focus_poll(),
-            Action::ItemClick { token, index } => self.on_click(token, index),
+            Action::ItemClick { token, index } => self.on_click(token, index, false),
+            Action::ItemNew { token, index } => self.on_click(token, index, true),
             Action::Menu { token, index, command } => return self.on_menu(token, index, command),
             Action::Edit { token } => return self.edit(token),
             Action::Close => self.close_chain(),
@@ -63,11 +66,30 @@ impl PopupManager {
         Some((pos, item))
     }
 
-    fn on_click(&mut self, token: u64, index: usize) {
+    fn window_of(&self, token: u64, index: usize) -> Option<isize> {
+        let open = self.chain.iter().find(|o| o.token == token)?;
+        let window = open.cell.try_borrow().ok()?.slots.get(index)?.window;
+        // It may have closed since it was looked up
+        // SAFETY: Plain handle check.
+        window.filter(|h| unsafe { IsWindow(HWND(*h as *mut _)) }.as_bool())
+    }
+
+    fn on_click(&mut self, token: u64, index: usize, fresh: bool) {
         let Some((pos, item)) = self.item(token, index) else { return };
         match &item.subgroup {
             Some(name) => self.open_sub(pos, name),
-            None => {
+            None => self.open_item(token, index, item, fresh),
+        }
+    }
+
+    fn open_item(&mut self, token: u64, index: usize, item: PopupItem, fresh: bool) {
+        match running_marks::decide(self.window_of(token, index), fresh) {
+            // While the popup is still the foreground window, so the switch is allowed
+            Click::Activate(hwnd) => {
+                bring_to_front(HWND(hwnd as *mut _));
+                self.close_chain();
+            }
+            Click::Start => {
                 self.close_chain();
                 self.launch(item, MenuCommand::Open);
             }
@@ -79,6 +101,12 @@ impl PopupManager {
         match command {
             MenuCommand::EditGroup => return self.edit(token),
             MenuCommand::LaunchAll => self.launch_all(token),
+            // "Open" behaves like a click
+            MenuCommand::Open => {
+                let (_, item) = self.item(token, index)?;
+                self.open_item(token, index, item, false);
+                return None;
+            }
             _ => self.launch(item, command),
         }
         self.close_chain();

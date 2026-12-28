@@ -44,6 +44,8 @@ pub struct Slot {
     pub key: IconKey,
     pub image: Option<Arc<Bgra>>,
     pub arrived: Option<Instant>,
+    /// The most recently used open window of this item (Q45).
+    pub window: Option<isize>,
 }
 
 pub struct PopupWindow {
@@ -102,6 +104,14 @@ impl PopupWindow {
             cache.set_icon(rt, i, &image);
         }
         true
+    }
+
+    /// Marks the items that have an open window.
+    pub fn set_windows(&mut self, windows: &[(String, isize)]) {
+        for slot in &mut self.slots {
+            slot.window = windows.iter().find(|(path, _)| *path == slot.item.path).map(|(_, hwnd)| *hwnd);
+        }
+        self.invalidate();
     }
 
     /// Moves slot `from` to `to` (drag reorder), keeping uploaded bitmaps in step.
@@ -171,12 +181,13 @@ impl PopupWindow {
         let fade = self.shared.cfg.app.animation.content_fade_ms;
         let reveals: Vec<f32> = self.slots.iter().map(|s| s.arrived.map_or(1.0, |t| reveal(now.duration_since(t).as_secs_f64() * 1000.0, fade))).collect();
         let titles: Vec<String> = self.slots.iter().map(|s| s.item.title.clone()).collect();
+        let running: Vec<bool> = self.slots.iter().map(|s| s.window.is_some()).collect();
         let cfg = &self.shared.cfg;
         let (palette, popup) = if self.theme.dark { (&cfg.theme.dark, &cfg.theme.popup_dark) } else { (&cfg.theme.light, &cfg.theme.popup_light) };
         let scene = Scene {
             layout: &self.layout, title: &self.spec.title, titles: &titles,
             look: Look { palette, popup, accent_tint: self.theme.accent_tint, backdrop: self.backdrop },
-            view: &cfg.app.popup_view, hover: self.hover, pressed: self.pressed, scroll: self.scroll,
+            view: &cfg.app.popup_view, running: &running, hover: self.hover, pressed: self.pressed, scroll: self.scroll,
             content: self.content_frame(now), reveal: &reveals, scale: self.scale,
             keys: KeyView { query: &self.search.query, selected: self.search.selected, no_match: &self.menu.no_match },
             field: self.field_view(now),

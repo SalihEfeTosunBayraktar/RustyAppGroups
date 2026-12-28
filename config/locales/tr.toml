@@ -9,6 +9,7 @@ no_match = "Eşleşme yok"
 
 [menu]
 open = "Aç"
+new_instance = "Yeni bir tane aç"
 run_as_admin = "Yönetici Olarak Çalıştır"
 open_location = "Dosya Konumunu Aç"
 edit_group = "Bu Grubu Düzenle"

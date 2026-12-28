@@ -94,6 +94,7 @@ impl PopupManager {
         crate::trace::mark("pop.built");
         let open = Open { cell, hwnd, token, group_name: group.group_name.clone(), group_id: id, slide };
         self.show(&open);
+        self.find_running(&open);
         Some(open)
     }
 

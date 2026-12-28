@@ -28,6 +28,7 @@ use super::placement::IRect;
 use super::window_state::Shared;
 use crate::ui_common::theme::ResolvedTheme;
 use state::PreviewWindow;
+pub use thumbs::bring_to_front;
 
 /// What to preview: one popup item and where it sits on screen (px).
 #[derive(Debug, Clone)]

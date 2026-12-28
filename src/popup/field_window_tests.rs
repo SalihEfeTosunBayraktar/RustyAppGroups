@@ -104,3 +104,30 @@ fn pictures_of_the_morph() {
         }
     }
 }
+
+#[test]
+fn a_click_shift_click_and_middle_click_say_which_instance() {
+    use super::actions::{next, Action};
+    use windows::Win32::UI::WindowsAndMessaging::{WM_MBUTTONDOWN, WM_MBUTTONUP};
+
+    let popup = TestPopup::new(spec(Some(HeaderPos::Top)), &DEMO);
+    let button = popup.cell.borrow().layout.cells[1].button;
+    let at = button.center_x() as isize | ((button.center_y() as isize) << 16);
+    std::iter::from_fn(next).for_each(drop);
+    for (down, up, keys) in [(WM_LBUTTONDOWN, WM_LBUTTONUP, 0), (WM_LBUTTONDOWN, WM_LBUTTONUP, 4), (WM_MBUTTONDOWN, WM_MBUTTONUP, 0)] {
+        popup.send(down, keys, at);
+        popup.send(up, keys, at);
+    }
+    let asked: Vec<Action> = std::iter::from_fn(next).filter(|a| !matches!(a, Action::Hover { .. })).collect();
+    let (click, fresh) = (Action::ItemClick { token: 1, index: 1 }, Action::ItemNew { token: 1, index: 1 });
+    assert_eq!(asked, [click, fresh.clone(), fresh]);
+}
+
+#[test]
+fn pictures_of_running_apps() {
+    for dark in [false, true] {
+        let popup = TestPopup::new(spec(Some(HeaderPos::Top)), &DEMO);
+        popup.cell.borrow_mut().set_windows(&[(DEMO[0].1.into(), 1), (DEMO[2].1.into(), 2), (DEMO[4].1.into(), 3)]);
+        popup.save(if dark { "q45_running_dark" } else { "q45_running_light" }, dark);
+    }
+}

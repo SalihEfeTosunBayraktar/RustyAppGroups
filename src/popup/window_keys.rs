@@ -1,6 +1,6 @@
 //! Keyboard of an open popup (Q42): feeds `search` and applies what it decides.
 
-use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_BACK, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_RETURN, VK_RIGHT, VK_UP};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_SHIFT, VIRTUAL_KEY, VK_BACK, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_RETURN, VK_RIGHT, VK_UP};
 
 use super::actions::{post, Action};
 use super::search::{filtered_layout, matches, Dir, Key, Outcome};
@@ -43,7 +43,11 @@ impl PopupWindow {
                 self.invalidate();
             }
             Outcome::Relayout => self.apply_search(),
-            Outcome::Activate(index) => post(Action::ItemClick { token: self.token, index }),
+            Outcome::Activate(index) => {
+                // SAFETY: Plain key state query.
+                let shift = unsafe { GetKeyState(i32::from(VK_SHIFT.0)) } < 0;
+                self.activate(index, shift);
+            }
             Outcome::Close => post(Action::Close),
         }
     }

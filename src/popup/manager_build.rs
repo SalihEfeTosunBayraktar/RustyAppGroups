@@ -56,6 +56,7 @@ impl PopupManager {
         let s = |k: &str| l.get(k).unwrap_or(k).to_string();
         MenuLabels {
             open: s("menu.open"),
+            new_instance: s("menu.new_instance"),
             run_as_admin: s("menu.run_as_admin"),
             open_location: s("menu.open_location"),
             edit_group: s("menu.edit_group"),
@@ -69,7 +70,7 @@ impl PopupManager {
             .into_iter()
             .map(|item| {
                 let key = (item.path.clone(), item.custom_icon.clone(), px);
-                Slot { image: self.loader.cached(&key), key, item, arrived: None }
+                Slot { image: self.loader.cached(&key), key, item, arrived: None, window: None }
             })
             .collect();
         let misses: Vec<_> = slots.iter().filter(|s| s.image.is_none()).map(|s| s.key.clone()).collect();

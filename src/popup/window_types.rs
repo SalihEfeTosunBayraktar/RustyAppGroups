@@ -5,6 +5,7 @@ use windows::Win32::Foundation::LRESULT;
 #[derive(Debug, Clone, Default)]
 pub struct MenuLabels {
     pub open: String,
+    pub new_instance: String,
     pub run_as_admin: String,
     pub open_location: String,
     pub edit_group: String,

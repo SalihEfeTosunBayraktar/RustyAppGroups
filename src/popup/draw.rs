@@ -35,6 +35,8 @@ pub struct Scene<'a> {
     pub titles: &'a [String],
     pub look: Look<'a>,
     pub view: &'a PopupView,
+    /// Per item: its app has an open window.
+    pub running: &'a [bool],
     pub hover: Option<Hit>,
     pub pressed: Option<Hit>,
     pub scroll: f32,
@@ -147,10 +149,22 @@ fn draw_cell(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, i: usize, cel
     search_draw::selection(rt, cache, s, i, cell.button.offset(dx, dy), alpha);
     state_fill(rt, cache, s, Hit::Cell(i), cell.button.offset(dx, dy), alpha);
     draw_icon(rt, cache, s, i, cell.icon.offset(dx, dy), alpha);
+    if s.running.get(i) == Some(&true) {
+        running_line(rt, cache, s, cell.icon.offset(dx, dy), alpha);
+    }
     if let (Some(label), Some(fmt), Some(title)) = (cell.label, &cache.label, s.titles.get(i)) {
         d2d::set_color(&cache.brush, s.look.palette.text_primary, alpha * s.view.label_opacity);
         d2d::text(rt, title, fmt, label.offset(dx, dy), &cache.brush);
     }
+}
+
+/// The small line under the icon of a running app.
+fn running_line(rt: &ID2D1RenderTarget, cache: &DrawCache, s: &Scene, icon: RectF, alpha: f32) {
+    let cfg = &s.view.running;
+    let top = snap(icon.bottom + cfg.gap, s.scale);
+    let line = RectF::from_xywh(snap(icon.center_x() - cfg.width * 0.5, s.scale), top, cfg.width, cfg.height);
+    d2d::set_color(&cache.brush, s.look.palette.text_secondary, alpha * cfg.opacity);
+    d2d::fill_rounded(rt, line, cfg.height * 0.5, &cache.brush);
 }
 
 /// Snaps a DIP coordinate to the device pixel grid.

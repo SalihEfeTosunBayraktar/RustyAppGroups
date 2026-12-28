@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -13,8 +14,9 @@ use windows::Win32::Graphics::DirectWrite::{DWriteCreateFactory, DWRITE_FACTORY_
 use super::actions::{self, WM_POPUP_ACTION, WM_POPUP_ANIM_DONE, WM_POPUP_ICON};
 use super::guard::OpenGuard;
 use super::loader::Loader;
+use super::running_marks::{self, Found, Item, WM_POPUP_RUNNING};
 use super::window;
-use super::window_state::{PopupWindow, Shared};
+use super::window_state::{PopupWindow, Shared, Slot};
 use crate::config::ConfigBundle;
 use crate::icons::IconService;
 use crate::model::Settings;
@@ -52,6 +54,8 @@ pub struct PopupManager {
     /// Waiting for the open popup to close; no point = centred (shortcut key).
     pub(super) pending: Option<(String, Option<ClickPoint>)>,
     pub(super) loader: Loader,
+    /// Answers of the running-window lookups.
+    pub(super) running: (Sender<Found>, Receiver<Found>),
     pub(super) icons: Option<Arc<IconService>>,
     pub(super) titles: HashMap<String, String>,
     pub(super) subgroups: HashMap<String, Option<String>>,
@@ -74,7 +78,7 @@ impl PopupManager {
         let probe_ms = std::env::var(&cfg.app.popup_view.probe_env).ok().and_then(|v| v.parse().ok());
         let loader = Loader::new(cfg.app.popup_view.icon_memory_cache_max);
         Ok(Self {
-            shared: Rc::new(Shared { cfg, d2d, dwrite }), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
+            shared: Rc::new(Shared { cfg, d2d, dwrite }), running: channel(), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
             guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
             settings, last_sub_open: Instant::now(), next_token: 1, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
         })
@@ -92,6 +96,10 @@ impl PopupManager {
             WM_POPUP_ACTION => Some(self.drain_actions()),
             WM_POPUP_ICON => {
                 self.drain_icons();
+                Some(None)
+            }
+            WM_POPUP_RUNNING => {
+                self.drain_running();
                 Some(None)
             }
             WM_POPUP_ANIM_DONE => {
@@ -123,6 +131,25 @@ impl PopupManager {
                 }
             }
         }
+    }
+
+    fn drain_running(&mut self) {
+        for found in self.running.1.try_iter() {
+            if let Some(open) = self.chain.iter().find(|o| o.token == found.token) {
+                if let Ok(mut w) = open.cell.try_borrow_mut() {
+                    w.set_windows(&found.windows);
+                }
+            }
+        }
+    }
+
+    /// Starts looking for the open windows of `open`'s items; drawing does not wait for it.
+    pub(super) fn find_running(&self, open: &Open) {
+        let Ok(w) = open.cell.try_borrow() else { return };
+        let item = |s: &Slot| Item { path: s.item.path.clone(), args: s.item.args.clone(), subgroup: s.item.subgroup.is_some() };
+        let app = &self.shared.cfg.app;
+        let (items, cfg) = (w.slots.iter().map(item).collect(), app.popup_view.running.clone());
+        running_marks::spawn(items, open.token, app.picker.clone(), cfg, self.controller.0 as isize, self.running.0.clone());
     }
 
     pub(super) fn icon_service(&mut self) -> Option<Arc<IconService>> {

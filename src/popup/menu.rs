@@ -12,14 +12,17 @@ use super::actions::{post, Action, MenuCommand};
 use super::window_state::{MenuLabels, PopupWindow};
 
 /// Menu rows in order; `None` is the separator. Command ids start at 1.
-pub fn entries(labels: &MenuLabels) -> Vec<Option<(String, MenuCommand)>> {
-    let mut rows = vec![
-        Some((labels.open.clone(), MenuCommand::Open)),
+pub fn entries(labels: &MenuLabels, running: bool) -> Vec<Option<(String, MenuCommand)>> {
+    let mut rows = vec![Some((labels.open.clone(), MenuCommand::Open))];
+    if running {
+        rows.push(Some((labels.new_instance.clone(), MenuCommand::NewInstance)));
+    }
+    rows.extend([
         Some((labels.run_as_admin.clone(), MenuCommand::RunAsAdmin)),
         Some((labels.open_location.clone(), MenuCommand::OpenLocation)),
         None,
         Some((labels.edit_group.clone(), MenuCommand::EditGroup)),
-    ];
+    ]);
     if let Some(launch_all) = &labels.launch_all {
         rows.push(Some((launch_all.clone(), MenuCommand::LaunchAll)));
     }
@@ -51,7 +54,7 @@ fn track(hwnd: HWND, rows: &[Option<(String, MenuCommand)>], at: (i32, i32)) -> 
 pub fn run_menu(hwnd: HWND, cell: &RefCell<PopupWindow>, index: usize, at: (i32, i32)) {
     let Ok((rows, token)) = cell.try_borrow_mut().map(|mut w| {
         w.menu_open = true;
-        (entries(&w.menu), w.token)
+        (entries(&w.menu, w.slots.get(index).is_some_and(|s| s.window.is_some())), w.token)
     }) else {
         return;
     };

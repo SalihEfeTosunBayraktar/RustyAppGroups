@@ -217,6 +217,14 @@ idle_ms = 4000
 ring_width = 1.5
 ring_opacity = 0.8
 
+# Line under the icon of an app with an open window (Q45).
+[popup_view.running]
+width = 12.0
+height = 3.0
+gap = 1.0
+opacity = 0.75
+host_exes = ["rundll32.exe", "java.exe", "javaw.exe", "python.exe", "pythonw.exe", "ApplicationFrameHost.exe", "mshta.exe"]
+
 # Live previews of an item's open windows on hover (Q21); DIPs unless noted. Nothing runs until the delay passes.
 [popup_view.preview]
 window_class = "AppGroupRsPreview"
