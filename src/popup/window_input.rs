@@ -22,6 +22,7 @@ use crate::ui_common::theme_registry::read_inputs;
 pub const REVEAL_TIMER: usize = 1;
 pub const FOCUS_TIMER: usize = 2;
 pub const PROBE_TIMER: usize = 3;
+pub const DISMISS_TIMER: usize = 5;
 const WHEEL_DELTA_F: f32 = 120.0;
 /// Shift held, in the wparam of mouse messages.
 const MK_SHIFT: usize = 0x0004;
@@ -110,6 +111,7 @@ impl PopupWindow {
 
     fn on_timer(&mut self, id: usize) {
         match id {
+            DISMISS_TIMER => return post(Action::DismissPoll { token: self.token }),
             FOCUS_TIMER => return post(Action::FocusPoll),
             PROBE_TIMER => return post(Action::Close),
             HOVER_TIMER => return self.hover_due(),

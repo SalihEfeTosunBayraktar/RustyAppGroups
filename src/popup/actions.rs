@@ -20,6 +20,8 @@ pub const WM_POPUP_ANIM_DONE: u32 = WM_APP + 0x43;
 pub enum Action {
     Deactivated { token: u64, other: isize },
     FocusPoll,
+    /// Looks for Esc and outside presses while the popup has no focus.
+    DismissPoll { token: u64 },
     ItemClick { token: u64, index: usize },
     /// Middle click, Shift+click or Shift+Enter: start another instance.
     ItemNew { token: u64, index: usize },

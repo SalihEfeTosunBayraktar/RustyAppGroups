@@ -27,6 +27,7 @@ impl PopupManager {
         match action {
             Action::Deactivated { token, other } => self.on_deactivated(token, other),
             Action::FocusPoll => self.on_focus_poll(),
+            Action::DismissPoll { token } => self.on_dismiss_poll(token),
             Action::ItemClick { token, index } => self.on_click(token, index, false),
             Action::ItemNew { token, index } => self.on_click(token, index, true),
             Action::Menu { token, index, command } => return self.on_menu(token, index, command),

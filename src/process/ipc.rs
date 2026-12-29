@@ -7,7 +7,7 @@ use windows::core::PCWSTR;
 use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::System::DataExchange::COPYDATASTRUCT;
 use windows::Win32::System::Threading::CreateMutexW;
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, SendMessageTimeoutW, SMTO_ABORTIFHUNG, WM_COPYDATA};
+use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, FindWindowW, GetWindowThreadProcessId, SendMessageTimeoutW, SMTO_ABORTIFHUNG, WM_COPYDATA};
 
 use super::message::to_utf16;
 
@@ -20,6 +20,17 @@ pub fn find_resident(class: &str) -> Option<HWND> {
     let class = wide(class);
     // SAFETY: `class` is NUL-terminated and outlives the call.
     unsafe { FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()) }.ok()
+}
+
+/// Lets the resident take the focus. The click started this helper, so only the helper has that
+/// right; without it Windows may refuse to focus the popup.
+pub fn pass_foreground(target: HWND) {
+    let mut pid = 0;
+    // SAFETY: Plain window query; a failed grant only leaves the focus where it is.
+    unsafe {
+        GetWindowThreadProcessId(target, Some(&mut pid));
+        let _ = AllowSetForegroundWindow(pid);
+    }
 }
 
 /// Sends one UTF-16 payload; false when the window is gone, hung, or timed out.

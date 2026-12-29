@@ -45,7 +45,9 @@ impl PopupManager {
         if root.group_name.to_lowercase() != group.to_lowercase() {
             return false;
         }
-        activate(root.hwnd);
+        let hwnd = root.hwnd;
+        activate(hwnd);
+        self.watch_dismiss(hwnd);
         true
     }
 

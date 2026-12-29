@@ -13,7 +13,7 @@ use windows::Win32::Graphics::DirectWrite::{DWriteCreateFactory, DWRITE_FACTORY_
 
 use super::actions::{self, WM_POPUP_ACTION, WM_POPUP_ANIM_DONE, WM_POPUP_ICON};
 use super::drop::lookup::{Answer, WM_POPUP_DROP};
-use super::guard::OpenGuard;
+use super::guard::{DismissWatch, OpenGuard};
 use super::loader::Loader;
 use super::running_marks::{self, Found, Item, WM_POPUP_RUNNING};
 use super::window;
@@ -52,6 +52,7 @@ pub struct PopupManager {
     pub(super) chain: Vec<Open>,
     pub(super) closing: Vec<Open>,
     pub(super) guard: OpenGuard,
+    pub(super) dismiss: DismissWatch,
     /// Waiting for the open popup to close; no point = centred (shortcut key).
     pub(super) pending: Option<(String, Option<ClickPoint>)>,
     pub(super) loader: Loader,
@@ -82,7 +83,7 @@ impl PopupManager {
         let loader = Loader::new(cfg.app.popup_view.icon_memory_cache_max);
         Ok(Self {
             shared: Rc::new(Shared { cfg, d2d, dwrite }), running: channel(), openers: channel(), paths, controller: HWND::default(), chain: Vec::new(), closing: Vec::new(),
-            guard: OpenGuard::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
+            guard: OpenGuard::default(), dismiss: DismissWatch::default(), pending: None, loader, icons: None, titles: HashMap::new(), subgroups: HashMap::new(),
             settings, last_sub_open: Instant::now(), next_token: 1, probe_ms, request_at: None, preview: None, peek: false, _com: ComGuard::new(),
         })
     }

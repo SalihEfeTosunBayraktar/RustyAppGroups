@@ -3,7 +3,7 @@
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use super::ipc::{claim_instance, find_resident, send_payload, Claim, InstanceGuard};
+use super::ipc::{claim_instance, find_resident, pass_foreground, send_payload, Claim, InstanceGuard};
 use super::message::Message;
 use crate::config::IpcConfig;
 
@@ -33,7 +33,10 @@ fn try_forward(ipc: &IpcConfig, message: Option<&Message>) -> bool {
         return false;
     };
     match message {
-        Some(msg) => send_payload(hwnd, &msg.encode(ipc), ipc.copydata_id, ipc.send_timeout_ms),
+        Some(msg) => {
+            pass_foreground(hwnd);
+            send_payload(hwnd, &msg.encode(ipc), ipc.copydata_id, ipc.send_timeout_ms)
+        }
         None => true,
     }
 }

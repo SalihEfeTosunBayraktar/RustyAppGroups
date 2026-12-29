@@ -104,6 +104,18 @@ fn guard_ignores_same_group_and_waits_on_switch() {
 }
 
 #[test]
+fn unfocused_popup_closes_on_esc_or_a_press_outside() {
+    let mut opening = DismissWatch::default();
+    assert!(!opening.step(false, true, false), "the click that opened the popup is still down");
+    assert!(!opening.step(false, true, false));
+    assert!(!opening.step(false, false, false), "released: from now on presses count");
+    assert!(!opening.step(false, false, false));
+    assert!(!opening.step(false, true, true), "a press on the popup itself");
+    assert!(opening.step(false, true, false));
+    assert!(opening.step(true, false, true));
+}
+
+#[test]
 fn focus_poll_respects_grace() {
     assert!(!chain_lost_focus(true, Duration::from_secs(5), 400));
     assert!(!chain_lost_focus(false, Duration::from_millis(100), 400));

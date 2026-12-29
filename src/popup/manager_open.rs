@@ -110,6 +110,7 @@ impl PopupManager {
         }
         if !quiet {
             activate(open.hwnd);
+            self.watch_dismiss(open.hwnd);
         }
         open.cell.borrow_mut().shown_at = Some(Instant::now());
         crate::trace::mark("pop.shown");

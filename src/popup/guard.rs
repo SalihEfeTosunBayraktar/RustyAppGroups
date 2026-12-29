@@ -57,6 +57,23 @@ impl OpenGuard {
     }
 }
 
+/// Presses seen while the popup has no focus; the click that opened it does not count.
+#[derive(Debug, Default)]
+pub struct DismissWatch {
+    armed: bool,
+}
+
+impl DismissWatch {
+    /// One poll; true when the popup must close. It arms once all keys and buttons were up.
+    pub fn step(&mut self, esc: bool, button: bool, inside: bool) -> bool {
+        if !self.armed {
+            self.armed = !esc && !button;
+            return false;
+        }
+        esc || (button && !inside)
+    }
+}
+
 /// Focus-poll rule: close the chain when focus left it, unless a sub-popup opened within `grace_ms`.
 pub fn chain_lost_focus(foreground_in_chain: bool, since_sub_open: Duration, grace_ms: u32) -> bool {
     !foreground_in_chain && since_sub_open >= Duration::from_millis(u64::from(grace_ms))

@@ -15,6 +15,7 @@ pub mod loader;
 mod manager;
 mod manager_actions;
 mod manager_build;
+mod manager_dismiss;
 mod manager_drop;
 mod manager_open;
 mod manager_peek;
