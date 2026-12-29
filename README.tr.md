@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.5-4CC2FF?style=flat-square" alt="Sürüm v0.1.5" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.6-4CC2FF?style=flat-square" alt="Sürüm v0.1.6" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011-0067C0?style=flat-square" alt="Windows 11" />
   <img src="https://img.shields.io/badge/boyut-~3.6%20MB-2ea043?style=flat-square" alt="Boyut ~3.6 MB" />
   <img src="https://img.shields.io/badge/dil-Rust-dea584?style=flat-square" alt="Rust ile geliştirildi" />
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.5)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.5) İndir" />
+    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyAppGroups.exe%20(v0.1.6)-0067C0?style=for-the-badge" alt="RustyAppGroups.exe (v0.1.6) İndir" />
   </a>
 </p>
 
@@ -107,9 +107,13 @@
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
+    <td align="center" valign="top">
       <img src="docs/screenshots/update-notice.png" alt="Ana pencerede yeni sürüm satırı" width="320" /><br />
       <sub><strong>Yeni sürüm bildirimi</strong> &mdash; Varsayılan olarak kapalı (illüstrasyon)</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/menus.png" alt="Uygulama temasında çizilen üç menü" width="320" /><br />
+      <sub><strong>Menüler</strong> &mdash; Uygulamanın kendi açık ya da koyu temasında</sub>
     </td>
   </tr>
 </table>

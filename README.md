@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.5-4CC2FF?style=flat-square" alt="Release v0.1.5" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.6-4CC2FF?style=flat-square" alt="Release v0.1.6" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011-0067C0?style=flat-square" alt="Windows 11" />
   <img src="https://img.shields.io/badge/size-~3.6%20MB-2ea043?style=flat-square" alt="Size ~3.6 MB" />
   <img src="https://img.shields.io/badge/built%20with-Rust-dea584?style=flat-square" alt="Built with Rust" />
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/releases/latest">
-    <img src="https://img.shields.io/badge/Download-RustyAppGroups.exe%20(v0.1.5)-0067C0?style=for-the-badge" alt="Download RustyAppGroups.exe (v0.1.5)" />
+    <img src="https://img.shields.io/badge/Download-RustyAppGroups.exe%20(v0.1.6)-0067C0?style=for-the-badge" alt="Download RustyAppGroups.exe (v0.1.6)" />
   </a>
 </p>
 
@@ -107,9 +107,13 @@
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
+    <td align="center" valign="top">
       <img src="docs/screenshots/update-notice.png" alt="New version line in the main window" width="320" /><br />
       <sub><strong>New version notice</strong> &mdash; Off by default (illustration)</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/menus.png" alt="The three menus in the app theme" width="320" /><br />
+      <sub><strong>Menus</strong> &mdash; Drawn in the app's own light or dark theme</sub>
     </td>
   </tr>
 </table>

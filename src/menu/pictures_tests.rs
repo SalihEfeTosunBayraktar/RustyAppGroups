@@ -1,5 +1,5 @@
 //! Pictures of the three menus, drawn offscreen by the real drawing code from the real row builders:
-//! `cargo test menu_pictures -- --ignored` (writes tests/out/menu-*.png).
+//! `cargo test menu_pictures -- --ignored` (writes tests/out/menu-*.png). MENU_LANG=en draws them in English, for the README.
 
 use super::{picture, Entry};
 use crate::config::ConfigBundle;
@@ -14,11 +14,15 @@ use crate::popup::window_types::MenuLabels;
 use crate::shell::com::ComGuard;
 use crate::tray;
 
+fn locale(cfg: &ConfigBundle) -> &crate::config::Locale {
+    if std::env::var("MENU_LANG").as_deref() == Ok("en") { &cfg.locales.en } else { &cfg.locales.tr }
+}
+
 fn main_menu(cfg: &ConfigBundle) -> Vec<Entry> {
     let root = std::env::temp_dir().join(format!("appgroup-rs-menu-{}", std::process::id()));
     let paths = DataPaths::new(&root, cfg.app.paths.clone());
     let ctx = OpsContext { paths, exe: Default::default(), pinned_dir: None, jump_titles: None, copy_suffix: String::new() };
-    let mut screen = MainScreen::new(cfg.locales.tr.clone(), cfg.app.clone(), ctx, Some(root.clone()));
+    let mut screen = MainScreen::new(locale(cfg).clone(), cfg.app.clone(), ctx, Some(root.clone()));
     let effects = screen.handle(Event::Activate { id: ID_MORE, option: 0 });
     let _ = std::fs::remove_dir_all(root);
     match effects.into_iter().next() {
@@ -28,7 +32,7 @@ fn main_menu(cfg: &ConfigBundle) -> Vec<Entry> {
 }
 
 fn popup_menu(cfg: &ConfigBundle) -> Vec<Entry> {
-    let s = |k: &str| cfg.locales.tr.format(k, &[]);
+    let s = |k: &str| locale(cfg).format(k, &[]);
     let labels = MenuLabels {
         open: s("menu.open"),
         new_instance: s("menu.new_instance"),
@@ -46,7 +50,7 @@ fn popup_menu(cfg: &ConfigBundle) -> Vec<Entry> {
 fn menu_pictures() {
     let _com = ComGuard::new();
     let cfg = ConfigBundle::load_embedded().unwrap();
-    let tray = tray::menu_entries(&tray::main_items(&cfg.locales.tr));
+    let tray = tray::menu_entries(&tray::main_items(locale(&cfg)));
     let menus = [("main", main_menu(&cfg)), ("popup", popup_menu(&cfg)), ("tray", tray)];
     let wic = Wic::new().unwrap();
     let save = |name: String, image: &Bgra| std::fs::write(out_dir().join(format!("{name}.png")), wic.encode_png(image).unwrap()).unwrap();
