@@ -2,6 +2,7 @@
 
 use super::screen::MainScreen;
 use super::*;
+use crate::menu;
 use crate::backup::export_backup;
 use crate::forms::{AppRequest, Effect, Event, FileFilter, ImportSource};
 use crate::group_ops::store_ops::{delete_group, duplicate_group, reorder_groups};
@@ -80,7 +81,7 @@ impl MainScreen {
             }
             ID_RELEASE => vec![Effect::OpenPath(self.app.updates.release_url.clone())],
             ID_ADD => vec![Effect::Request(AppRequest::OpenEditor(None))],
-            ID_MORE => vec![Effect::Menu { tag: TAG_MORE, anchor: ID_MORE, items: MORE_ITEMS.iter().map(|(_, k)| self.t(k)).collect() }],
+            ID_MORE => vec![Effect::Menu { tag: TAG_MORE, anchor: ID_MORE, items: self.entries(MORE_ITEMS.iter().map(|&(_, k, i, s)| (k, i, s))) }],
             _ => self.on_row(id),
         }
     }
@@ -92,10 +93,15 @@ impl MainScreen {
             ROW_EDIT | ROW_CARD => vec![Effect::Request(AppRequest::OpenEditor(Some(group_id)))],
             ROW_MENU => {
                 self.row_target = Some(group_id);
-                vec![Effect::Menu { tag: TAG_ROW, anchor: id, items: ROW_ITEMS.iter().map(|k| self.t(k)).collect() }]
+                vec![Effect::Menu { tag: TAG_ROW, anchor: id, items: self.entries(ROW_ITEMS.into_iter()) }]
             }
             _ => Vec::new(),
         }
+    }
+
+    /// Menu rows of `(text key, icon, separator above)`.
+    fn entries(&self, rows: impl Iterator<Item = (&'static str, &'static str, bool)>) -> Vec<menu::Entry> {
+        rows.flat_map(|(key, icon, above)| above.then_some(None).into_iter().chain([menu::item(self.t(key), icon)])).collect()
     }
 
     fn agz_filter(&self) -> FileFilter {
@@ -103,7 +109,7 @@ impl MainScreen {
     }
 
     fn on_more(&mut self, pick: usize) -> Vec<Effect> {
-        let Some((item, _)) = MORE_ITEMS.get(pick) else { return Vec::new() };
+        let Some((item, ..)) = MORE_ITEMS.get(pick) else { return Vec::new() };
         match item {
             MoreItem::ImportAgz => vec![Effect::OpenFiles { tag: TAG_AGZ, filter: self.agz_filter(), multi: false, folders: false }],
             MoreItem::ImportTbg => vec![Effect::OpenFiles { tag: TAG_TBG, filter: self.agz_filter(), multi: false, folders: true }],

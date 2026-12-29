@@ -72,7 +72,7 @@ fn row_menu_duplicate_delete_and_reorder_change_the_store() {
     seed(dir.path(), &[("A", 2), ("B", 1)]);
     let mut s = screen(dir.path(), None);
     let menu = s.handle(Event::Activate { id: row_id(0, ROW_MENU), option: 0 });
-    assert!(matches!(&menu[0], Effect::Menu { tag: TAG_ROW, items, .. } if items.len() == 3));
+    assert!(matches!(&menu[0], Effect::Menu { tag: TAG_ROW, items, .. } if items.iter().flatten().count() == 3));
     let fx = s.handle(Event::Menu { tag: TAG_ROW, pick: ROW_DUPLICATE });
     assert_eq!(fx, vec![Effect::ReloadImages, Effect::Request(AppRequest::DataChanged)]);
     assert_eq!(names(&s), vec!["A", "B", "A - Copy"]);
@@ -109,7 +109,7 @@ fn edit_add_drag_out_and_menu_requests() {
     assert_eq!(s.handle(Event::Activate { id: ID_ADD, option: 0 }), vec![Effect::Request(AppRequest::OpenEditor(None))]);
     let lnk = data_paths(dir.path()).groups_dir().join("A").join("A.lnk");
     assert_eq!(s.handle(Event::DragOut { list: LIST_GROUPS, index: 0 }), vec![Effect::DragOut(lnk)]);
-    let settings = MORE_ITEMS.iter().position(|(i, _)| *i == MoreItem::Settings).unwrap();
+    let settings = MORE_ITEMS.iter().position(|(i, ..)| *i == MoreItem::Settings).unwrap();
     assert_eq!(s.handle(Event::Menu { tag: TAG_MORE, pick: settings }), vec![Effect::Request(AppRequest::OpenSettings)]);
     let path = dir.path().join("b.agz");
     assert_eq!(s.handle(Event::Files { tag: TAG_AGZ, paths: vec![path.clone()] }), vec![Effect::Request(AppRequest::OpenImport(ImportSource::Agz(path)))]);

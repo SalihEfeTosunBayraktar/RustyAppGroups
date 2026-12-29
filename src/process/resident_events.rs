@@ -174,9 +174,9 @@ impl ResidentApp {
         let group_id = tray::group_id_for_uid(uid, &self.cfg.app.tray).filter(|_| !is_main);
         match (event, is_main, group_id) {
             (TrayEvent::Click | TrayEvent::DoubleClick, true, _) => self.router.dispatch(&Message::ShowMain),
-            (TrayEvent::Menu, true, _) => self.run_menu(hwnd, None),
+            (TrayEvent::Menu, true, _) => self.run_menu(hwnd, uid, None),
             (TrayEvent::Click, false, Some(id)) => self.open_group_popup(&id),
-            (TrayEvent::Menu, false, Some(id)) => self.run_menu(hwnd, Some(id)),
+            (TrayEvent::Menu, false, Some(id)) => self.run_menu(hwnd, uid, Some(id)),
             _ => {}
         }
     }
@@ -192,12 +192,13 @@ impl ResidentApp {
         self.router.dispatch(&message);
     }
 
-    fn run_menu(&mut self, hwnd: HWND, group_id: Option<String>) {
+    fn run_menu(&mut self, hwnd: HWND, uid: u32, group_id: Option<String>) {
         let items = match group_id {
             Some(_) => tray::group_items(self.locale()),
             None => tray::main_items(self.locale()),
         };
-        let Some(command) = tray::track(hwnd, &items) else { return };
+        let dark = self.windows.try_borrow().map_or(true, |w| w.dark());
+        let Some(command) = tray::track(hwnd, uid, &items, &self.cfg, dark) else { return };
         match tray::action_for(command, group_id.as_deref()) {
             Some(TrayAction::ShowMain) => self.router.dispatch(&Message::ShowMain),
             Some(TrayAction::EditGroup(id)) => self.router.dispatch(&Message::ShowEdit { id }),

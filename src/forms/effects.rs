@@ -1,4 +1,4 @@
-//! Screen effects: native menus and dialogs, drag-out, timers, requests, retitle, close.
+//! Screen effects: menus and dialogs, drag-out, timers, requests, retitle, close.
 
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
@@ -8,19 +8,30 @@ use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SetTimer, SetWindowT
 use super::screen::{Effect, Event};
 use super::window_proc::FormCell;
 use super::{native, ole, requests};
+use crate::menu;
+use crate::popup::placement::IRect;
 
-fn anchor_point(hwnd: HWND, cell: &FormCell, anchor: u32) -> Option<(i32, i32)> {
-    let w = cell.try_borrow().ok()?;
-    let frame = w.frame();
-    let (area, node, index) = frame.find(anchor)?;
-    let rect = frame.section(area).boxes.get(node)?.controls.get(index)?.rect;
-    let (scale, dy) = (w.scale(), frame.offset(area, w.inter.scroll));
-    let mut pt = POINT { x: (rect.left * scale) as i32, y: ((rect.bottom + dy) * scale) as i32 };
-    // SAFETY: Our own window and a stack point.
-    unsafe {
-        let _ = ClientToScreen(hwnd, &mut pt);
+/// Shows the app's menu under the control `anchor`; returns the picked item, separators not counted.
+fn control_menu(hwnd: HWND, cell: &FormCell, anchor: u32, items: &[menu::Entry]) -> Option<usize> {
+    let (rect, cfg, dark) = {
+        let w = cell.try_borrow().ok()?;
+        let frame = w.frame();
+        let (area, node, index) = frame.find(anchor)?;
+        let rect = frame.section(area).boxes.get(node)?.controls.get(index)?.rect;
+        let (scale, dy) = (w.scale(), frame.offset(area, w.inter.scroll));
+        let mut top = POINT { x: (rect.left * scale) as i32, y: ((rect.top + dy) * scale) as i32 };
+        let mut end = POINT { x: (rect.right * scale) as i32, y: ((rect.bottom + dy) * scale) as i32 };
+        // SAFETY: Our own window and stack points.
+        unsafe {
+            let _ = ClientToScreen(hwnd, &mut top);
+            let _ = ClientToScreen(hwnd, &mut end);
+        }
+        (IRect { left: top.x, top: top.y, right: end.x, bottom: end.y }, w.cfg.clone(), w.dark)
+    };
+    match menu::show(hwnd, &cfg, items, menu::Anchor::Below(rect), dark) {
+        menu::Outcome::Picked(row) => Some(items.iter().take(row).flatten().count()),
+        _ => None,
     }
-    Some((pt.x, pt.y))
 }
 
 /// Runs one effect; modal ones may produce a follow-up event.
@@ -37,8 +48,7 @@ pub fn run_effect(hwnd: HWND, cell: &FormCell, effect: Effect) -> Option<Event> 
 fn modal(hwnd: HWND, cell: &FormCell, effect: Effect) -> Option<Event> {
     match effect {
         Effect::Menu { tag, anchor, items } => {
-            let at = anchor_point(hwnd, cell, anchor)?;
-            native::track_menu(hwnd, &items, at).map(|pick| Event::Menu { tag, pick })
+            control_menu(hwnd, cell, anchor, &items).map(|pick| Event::Menu { tag, pick })
         }
         Effect::OpenFiles { tag, filter, multi, folders } => {
             let paths = native::open_files(hwnd, &filter, multi, folders);

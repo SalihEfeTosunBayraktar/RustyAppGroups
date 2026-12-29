@@ -2,6 +2,7 @@ pub mod config;
 pub mod error;
 pub mod trace;
 pub mod icons;
+pub mod menu;
 pub mod model;
 pub mod paths;
 pub mod tray;

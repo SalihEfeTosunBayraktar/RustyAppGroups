@@ -14,7 +14,7 @@ use crate::forms::Id;
 const ID_SEARCH: Id = 1;
 const ID_RELOAD: Id = 2;
 const ID_ADD: Id = 3;
-const ID_MORE: Id = 4;
+pub(crate) const ID_MORE: Id = 4;
 const ID_RELEASE: Id = 5;
 const LIST_GROUPS: Id = 10;
 /// Row controls: `ROW_BASE + index * ROW_STRIDE + {ROW_EDIT, ROW_MENU, ROW_CARD}`.
@@ -46,17 +46,22 @@ enum MoreItem {
     Settings,
 }
 
-const MORE_ITEMS: [(MoreItem, &str); 6] = [
-    (MoreItem::ImportAgz, "main.import_agz"),
-    (MoreItem::ImportTbg, "main.import_tbg"),
-    (MoreItem::ImportAppGroup, "main.import_appgroup"),
-    (MoreItem::Export, "main.export"),
-    (MoreItem::ForceTaskbarUpdate, "main.force_taskbar_update"),
-    (MoreItem::Settings, "main.settings"),
+/// (row, text key, icon, separator above).
+const MORE_ITEMS: [(MoreItem, &str, &str, bool); 6] = [
+    (MoreItem::ImportAgz, "main.import_agz", "import_agz", false),
+    (MoreItem::ImportTbg, "main.import_tbg", "import_tbg", false),
+    (MoreItem::ImportAppGroup, "main.import_appgroup", "import_appgroup", false),
+    (MoreItem::Export, "main.export", "export", false),
+    (MoreItem::ForceTaskbarUpdate, "main.force_taskbar_update", "sync", true),
+    (MoreItem::Settings, "main.settings", "settings", true),
 ];
 
 /// Row menu: Open File Location, Duplicate, Delete.
-const ROW_ITEMS: [&str; 3] = ["main.open_location", "main.duplicate", "main.delete"];
+const ROW_ITEMS: [(&str, &str, bool); 3] = [
+    ("main.open_location", "open_location", false),
+    ("main.duplicate", "duplicate", false),
+    ("main.delete", "delete", true),
+];
 const ROW_OPEN_LOCATION: usize = 0;
 const ROW_DUPLICATE: usize = 1;
 const ROW_DELETE: usize = 2;

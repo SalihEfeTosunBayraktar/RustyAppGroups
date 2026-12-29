@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use super::spec::{Id, Node};
 use crate::group_ops::drop_items::Dropped;
+use crate::menu;
 use crate::model::Shortcut;
 
 /// Input a screen reacts to.
@@ -68,8 +69,8 @@ pub enum ImportSource {
 /// What a screen asks its window to do.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
-    /// Native popup menu below the control `anchor`; the pick returns as `Event::Menu`.
-    Menu { tag: u32, anchor: Id, items: Vec<String> },
+    /// The app's menu below the control `anchor`; the pick (counting items only) returns as `Event::Menu`.
+    Menu { tag: u32, anchor: Id, items: Vec<menu::Entry> },
     OpenFiles { tag: u32, filter: FileFilter, multi: bool, folders: bool },
     SaveFile { tag: u32, filter: FileFilter, name: String },
     Confirm { tag: u32, title: String, body: String },

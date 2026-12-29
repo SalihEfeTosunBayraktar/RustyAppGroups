@@ -40,7 +40,7 @@ mod window_keys;
 pub mod window_input;
 pub mod window_press;
 mod window_state;
-mod window_types;
+pub(crate) mod window_types;
 
 pub use host::LazyPopupHost;
 pub use manager::{PopupManager, PopupOutcome};
@@ -72,6 +72,6 @@ mod running_tests;
 #[cfg(test)]
 mod field_window_tests;
 #[cfg(test)]
-mod test_window;
+pub(crate) mod test_window;
 #[cfg(test)]
 mod sections_tests;

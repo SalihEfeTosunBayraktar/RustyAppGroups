@@ -1,4 +1,4 @@
-//! Native modal UI a screen can ask for: popup menu, file dialogs, message boxes, opening a path.
+//! Native modal UI a screen can ask for: file dialogs, message boxes, opening a path.
 
 use std::path::PathBuf;
 
@@ -11,8 +11,7 @@ use windows::Win32::UI::Shell::{
     FOS_ALLOWMULTISELECT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, DestroyMenu, MessageBoxW, TrackPopupMenu, IDYES, MB_ICONINFORMATION,
-    MB_ICONWARNING, MB_OK, MB_YESNO, MF_STRING, SW_SHOWNORMAL, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON,
+    MessageBoxW, IDYES, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK, MB_YESNO, SW_SHOWNORMAL,
 };
 
 use super::screen::FileFilter;
@@ -22,21 +21,6 @@ const OPEN_VERB: &str = "open";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
-}
-
-/// Shows a popup menu at screen point `at`; returns the picked row.
-pub fn track_menu(hwnd: HWND, items: &[String], at: (i32, i32)) -> Option<usize> {
-    // SAFETY: Menu created, shown modally and destroyed here; strings outlive AppendMenuW.
-    unsafe {
-        let menu = CreatePopupMenu().ok()?;
-        for (i, text) in items.iter().enumerate() {
-            let w = wide(text);
-            let _ = AppendMenuW(menu, MF_STRING, i + 1, PCWSTR(w.as_ptr()));
-        }
-        let picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, at.0, at.1, 0, hwnd, None).0 as usize;
-        let _ = DestroyMenu(menu);
-        picked.checked_sub(1)
-    }
 }
 
 fn path_of(item: &IShellItem) -> Option<PathBuf> {
