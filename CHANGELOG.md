@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.7
 
 - Bug report: Settings > About > Bug report lists what is collected, then writes a text file to Downloads after you agree ("Don't ask again" is optional). Names, paths and links are left out and nothing is sent.
 - A group opened from a desktop shortcut takes the focus, so Esc and a click elsewhere close it.
