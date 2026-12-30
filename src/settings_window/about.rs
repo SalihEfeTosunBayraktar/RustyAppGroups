@@ -21,6 +21,7 @@ impl SettingsScreen {
                 desc: self.t("settings.about_credit"),
                 ..Card::default()
             }),
+            self.report_card(),
             Node::Link { id: ID_UPSTREAM, text: self.t("settings.about_upstream") },
             Node::Link { id: ID_NOTICE, text: self.t("settings.about_notice") },
         ];

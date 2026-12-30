@@ -62,7 +62,7 @@ pub(super) fn cleanup_with(
         match point_icon(&lnk, &group.icon, &mut |_| {}) {
             Ok(true) => changed += 1,
             Ok(false) => {}
-            Err(e) => eprintln!("point pinned icon {}: {e}", lnk.display()),
+            Err(e) => crate::diagnostics::note(&format!("point pinned icon: {e}")),
         }
     }
     let used: HashSet<String> = shortcuts_in(dir).iter().filter_map(|l| read_lnk(l).ok()).map(|i| i.icon_path.to_lowercase()).collect();

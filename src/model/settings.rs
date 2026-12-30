@@ -67,6 +67,9 @@ pub struct Settings {
     /// `CheckForUpdatesOnStartup` is stored true in existing files and must not switch it on.
     #[serde(default)]
     pub notify_new_version: bool,
+    /// Q50: create a bug report without listing its contents first.
+    #[serde(default)]
+    pub skip_bug_report_notice: bool,
     #[serde(flatten)]
     pub extra: IndexMap<String, Value>,
 }

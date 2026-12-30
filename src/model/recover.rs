@@ -4,6 +4,8 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
 
+use crate::diagnostics::note;
+
 const BAD_SUFFIX: &str = ".bad";
 
 /// Renames `path` to `<path>.bad` when its text is not valid UTF-8 or `parses` rejects it; true if moved.
@@ -13,7 +15,7 @@ pub fn set_aside_if_damaged(path: &Path, parses: impl Fn(&str) -> bool) -> bool 
         Ok(bytes) => bytes,
         Err(e) if e.kind() == ErrorKind::NotFound => return false,
         Err(e) => {
-            eprintln!("read {}: {e}", path.display());
+            note(&format!("read {}: {e}", path.display()));
             return false;
         }
     };
@@ -22,7 +24,7 @@ pub fn set_aside_if_damaged(path: &Path, parses: impl Fn(&str) -> bool) -> bool 
     }
     let mut bad = path.as_os_str().to_owned();
     bad.push(BAD_SUFFIX);
-    eprintln!("{} is damaged; kept as {}", path.display(), Path::new(&bad).display());
+    note(&format!("{} is damaged; kept with {BAD_SUFFIX} added", path.file_name().unwrap_or_default().to_string_lossy()));
     fs::rename(path, &bad).is_ok()
 }
 

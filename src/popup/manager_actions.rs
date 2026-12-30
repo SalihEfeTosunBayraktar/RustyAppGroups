@@ -18,6 +18,7 @@ use super::manager::{Open, PopupManager, PopupOutcome};
 use super::preview::bring_to_front;
 use super::running_marks::{self, Click};
 use super::reorder;
+use crate::diagnostics::{item_kind, note};
 use crate::launch;
 use crate::model::GroupStore;
 use crate::shell::com::ComGuard;
@@ -131,8 +132,10 @@ impl PopupManager {
                 MenuCommand::OpenLocation => launch::open_location(&cfg, &item.path),
                 _ => launch::open(&cfg, &item.path, &item.args),
             };
-            if let Err(e) = result {
-                eprintln!("launch {}: {e}", item.path);
+            let kind = item_kind(&item.path);
+            match result {
+                Ok(()) => note(&format!("started an item ({kind})")),
+                Err(e) => note(&format!("start an item ({kind}): {e}")),
             }
         });
     }
@@ -150,7 +153,7 @@ impl PopupManager {
         let (paths, service) = (self.paths.clone(), self.icon_service());
         std::thread::spawn(move || {
             if let Err(e) = reorder::save_order(&paths, &name, &order, service.as_deref()) {
-                eprintln!("save order: {e}");
+                note(&format!("save order: {e}"));
             }
         });
     }

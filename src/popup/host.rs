@@ -37,7 +37,7 @@ impl LazyPopupHost {
                     m.set_controller(self.controller);
                     self.manager = Some(m);
                 }
-                Err(e) => eprintln!("popup init: {e}"),
+                Err(e) => crate::diagnostics::note(&format!("popup init: {e}")),
             }
         }
         self.manager.as_mut()

@@ -31,6 +31,7 @@ impl ResidentApp {
     }
 
     fn on_data_changed(&mut self) {
+        crate::diagnostics::note("groups changed");
         if let Ok(store) = GroupStore::load(&self.paths.groups_file()) {
             self.store = store;
         }
@@ -41,6 +42,7 @@ impl ResidentApp {
     }
 
     fn on_settings_changed(&mut self) {
+        crate::diagnostics::note("settings changed");
         self.settings = Settings::load(&self.paths.settings_file()).unwrap_or_default();
         self.sync_tray();
         if let Ok(exe) = std::env::current_exe() {

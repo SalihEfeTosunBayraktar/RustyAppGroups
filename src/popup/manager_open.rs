@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::POINT;
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, SetTimer, ShowWindow, SW_SHOW, SW_SHOWNOACTIVATE};
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetForegroundWindow, SetTimer, ShowWindow, SW_SHOW, SW_SHOWNOACTIVATE};
 
 use super::anim::{expo_out, slide_frames, steps, ContentAnim};
 use super::animator::{refresh_interval_ms, spawn, AnimPlan};
@@ -15,6 +15,7 @@ use super::manager::{Open, PopupManager, Slide};
 use super::placement::{content_slide, launched_from_taskbar, place, place_centered, place_sub, slide_origin, MonitorGeo};
 use super::window_input::{FOCUS_TIMER, PROBE_TIMER};
 use super::{monitor, window};
+use crate::diagnostics::note;
 use crate::model::{GroupStore, Settings};
 use crate::process::ClickPoint;
 
@@ -84,9 +85,12 @@ impl PopupManager {
     }
 
     fn open_group(&mut self, name: &str, how: &OpenHow) -> Option<Open> {
-        let store = GroupStore::load(&self.paths.groups_file()).ok()?;
+        let store = GroupStore::load(&self.paths.groups_file()).map_err(|e| note(&format!("popup: {e}"))).ok()?;
         crate::group_ops::heal::heal_in_background(self.paths.clone(), name.to_string());
-        let (id, group) = store.find_by_name(name).map(|(i, g)| (i.clone(), g.clone()))?;
+        let Some((id, group)) = store.find_by_name(name).map(|(i, g)| (i.clone(), g.clone())) else {
+            note("popup: no group has the requested name");
+            return None;
+        };
         let token = self.next_token;
         self.next_token += 1;
         let (cell, slide) = self.build(&group, how, token)?;
@@ -110,6 +114,9 @@ impl PopupManager {
         }
         if !quiet {
             activate(open.hwnd);
+            // SAFETY: Plain foreground query.
+            let focused = unsafe { GetForegroundWindow() } == open.hwnd;
+            note(&format!("popup opened: {} items, focus {}", open.cell.borrow().slots.len(), if focused { "taken" } else { "refused by Windows" }));
             self.watch_dismiss(open.hwnd);
         }
         open.cell.borrow_mut().shown_at = Some(Instant::now());

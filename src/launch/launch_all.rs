@@ -4,6 +4,7 @@ use std::thread;
 use super::error::LaunchError;
 use super::launcher::open;
 use crate::config::{AppConfig, LaunchConfig};
+use crate::diagnostics::{item_kind, note};
 use crate::model::Group;
 use crate::shell::com::ComGuard;
 use crate::shell::lnk::read_lnk;
@@ -42,7 +43,7 @@ pub fn launch_all(config: &AppConfig, group: &Group) -> LaunchAllReport {
         plan_launch_all(group, |p| subgroup_check(p, &config.app.group_shortcut_suffix))
     };
     let cfg: &LaunchConfig = &config.launch;
-    let results = thread::scope(|scope| {
+    let results: Vec<(String, Result<(), LaunchError>)> = thread::scope(|scope| {
         let handles: Vec<_> = plan
             .iter()
             .map(|(path, args)| (path.clone(), scope.spawn(move || open(cfg, path, args))))
@@ -52,5 +53,8 @@ pub fn launch_all(config: &AppConfig, group: &Group) -> LaunchAllReport {
             .map(|(path, h)| (path, h.join().unwrap_or(Err(LaunchError::EmptyPath))))
             .collect()
     });
+    for (path, error) in results.iter().filter_map(|(p, r)| Some((p, r.as_ref().err()?))) {
+        note(&format!("launch all, an item ({}): {error}", item_kind(path)));
+    }
     LaunchAllReport { results }
 }

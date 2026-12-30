@@ -29,6 +29,7 @@ pub fn run_resident(_guard: InstanceGuard, first: Option<Message>) -> Result<(),
     if paths.groups_file().exists() {
         crate::group_ops::prune::prune_start_shortcuts(&paths, &store);
     }
+    crate::diagnostics::note(&format!("started with {} groups", store.groups.len()));
     let ipc = cfg.app.ipc.clone();
     let hwnd = window::create(&ipc.window_class, Box::new(ResidentApp::new(cfg, paths, settings, store)))?;
     if let Some(message) = first {

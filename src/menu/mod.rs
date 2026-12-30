@@ -95,7 +95,7 @@ pub fn show(owner: HWND, cfg: &ConfigBundle, entries: &[Entry], anchor: Anchor, 
         Ok(outcome)
     };
     run().unwrap_or_else(|e| {
-        eprintln!("menu: {e}");
+        crate::diagnostics::note(&format!("menu: {e}"));
         Outcome::Dismissed
     })
 }

@@ -1,5 +1,7 @@
 //! Settings state, nodes and immediate save.
 
+use std::path::PathBuf;
+
 use super::*;
 use crate::config::{AppConfig, Choice, EditorConfig, Locale};
 use crate::forms::{AppRequest, Card, Control, Effect, Event, Node, Screen};
@@ -12,12 +14,15 @@ pub struct SettingsScreen {
     pub(super) paths: DataPaths,
     pub(super) settings: Settings,
     pub(super) error: Option<String>,
+    /// The view listing what a bug report collects is open; holds its "don't ask again" switch.
+    pub(super) report_notice: Option<bool>,
+    pub(super) report_dir: Option<PathBuf>,
 }
 
 impl SettingsScreen {
     pub fn new(locale: Locale, app: AppConfig, paths: DataPaths) -> Self {
         let settings = Settings::load(&paths.settings_file()).unwrap_or_default();
-        Self { locale, app, paths, settings, error: None }
+        Self { locale, app, paths, settings, error: None, report_notice: None, report_dir: crate::diagnostics::downloads_dir() }
     }
 
     pub(super) fn t(&self, key: &str) -> String {
@@ -93,7 +98,7 @@ impl SettingsScreen {
     }
 
     /// Saves right away and tells the resident (tray, autostart, popup).
-    fn save(&mut self) -> Vec<Effect> {
+    pub(super) fn save(&mut self) -> Vec<Effect> {
         match self.settings.save(&self.paths.settings_file(), self.paths.temp_suffix()) {
             Ok(()) => {
                 self.error = None;
@@ -117,6 +122,9 @@ impl Screen for SettingsScreen {
     }
 
     fn body(&self) -> Vec<Node> {
+        if let Some(skip) = self.report_notice {
+            return self.notice_nodes(skip);
+        }
         let mut nodes = self.general_nodes();
         nodes.extend(self.popup_nodes());
         nodes.extend(self.about_nodes());
@@ -124,13 +132,15 @@ impl Screen for SettingsScreen {
     }
 
     fn footer(&self) -> Vec<Node> {
-        self.error.iter().map(|e| Node::Note { text: e.clone(), error: true }).collect()
+        let error = self.error.iter().map(|e| Node::Note { text: e.clone(), error: true });
+        error.chain(self.report_notice.map(|_| self.notice_footer())).collect()
     }
 
     fn handle(&mut self, event: Event) -> Vec<Effect> {
         match event {
             Event::Activate { id, option } if self.apply(id, option) => self.save(),
-            Event::Activate { id, .. } => self.on_link(id),
+            Event::Activate { id, .. } => self.on_report(id).unwrap_or_else(|| self.on_link(id)),
+            Event::Escape if self.report_notice.take().is_some() => Vec::new(),
             Event::Escape => vec![Effect::Close],
             _ => Vec::new(),
         }

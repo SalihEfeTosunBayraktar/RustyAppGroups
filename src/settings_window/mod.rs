@@ -1,8 +1,11 @@
 //! Settings window: every setting saved immediately, plus About with the upstream credit.
 
 mod about;
+mod bug_report;
 mod screen;
 
+#[cfg(test)]
+mod bug_report_tests;
 #[cfg(test)]
 mod settings_tests;
 
@@ -25,3 +28,8 @@ const ID_HOVER_PREVIEW: Id = 13;
 const ID_TASKBAR_PEEK: Id = 14;
 const ID_NOTIFY_VERSION: Id = 15;
 const ID_RELEASE: Id = 16;
+const ID_REPORT: Id = 17;
+const ID_REPORT_NOTICE: Id = 18;
+const ID_REPORT_SKIP: Id = 19;
+const ID_REPORT_CANCEL: Id = 20;
+const ID_REPORT_CREATE: Id = 21;

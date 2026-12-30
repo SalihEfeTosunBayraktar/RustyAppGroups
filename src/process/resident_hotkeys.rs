@@ -9,6 +9,7 @@ use super::hotkeys::WindowHotkeys;
 use super::resident_events::ResidentApp;
 use super::router::PopupHost;
 use super::store_watch::{self, WM_STORE_CHANGED};
+use crate::diagnostics::note;
 use crate::model::GroupStore;
 
 impl ResidentApp {
@@ -25,6 +26,9 @@ impl ResidentApp {
         self.hotkeys.sync(&self.store, &mut api);
         if let Ok(mut windows) = self.windows.try_borrow_mut() {
             windows.set_refused_shortcuts(self.hotkeys.refused().to_vec());
+        }
+        if !self.hotkeys.refused().is_empty() {
+            note(&format!("shortcut keys held by another program: {}", self.hotkeys.refused().len()));
         }
         if !self.watching && self.store.groups.values().any(|g| g.shortcut().is_some()) {
             self.store_stamp = self.groups_stamp();

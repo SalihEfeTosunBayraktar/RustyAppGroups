@@ -6,6 +6,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, 
 
 use super::drop::{lookup, open, support::What};
 use super::manager::PopupManager;
+use crate::diagnostics::{item_kind, note};
 
 impl PopupManager {
     /// A drag is over one of our popups (or left it and is not over yet): do not close them.
@@ -50,7 +51,7 @@ impl PopupManager {
         let (drop, launch) = (app.popup_view.drop.clone(), app.launch.clone());
         std::thread::spawn(move || {
             if let Err(e) = open::open_files(&item.path, &item.args, &files, &drop, &launch) {
-                eprintln!("drop on {}: {e}", item.path);
+                note(&format!("drop on an item ({}): {e}", item_kind(&item.path)));
             }
         });
     }

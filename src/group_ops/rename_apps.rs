@@ -72,7 +72,7 @@ pub fn migrate_saved(paths: &DataPaths) {
     let _com = ComGuard::new();
     if migrate_names(paths, &mut store, &names::of_aumid) {
         if let Err(e) = store.save(&paths.groups_file(), paths.temp_suffix()) {
-            eprintln!("rename apps save: {e}");
+            crate::diagnostics::note(&format!("rename apps save: {e}"));
         }
     }
 }

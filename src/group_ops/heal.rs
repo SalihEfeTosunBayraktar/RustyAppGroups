@@ -9,6 +9,7 @@ use super::drop_items::app_shortcut;
 use super::start_menu::{aumid_registered, find_by_exe_name, from_stored_lnk};
 use super::versioned::newest_sibling;
 use crate::config::{embedded_app, HealConfig};
+use crate::diagnostics::note;
 use crate::model::{AppIdentity, Group, GroupStore};
 use crate::paths::DataPaths;
 use crate::shell::com::ComGuard;
@@ -101,12 +102,15 @@ pub fn heal_saved(paths: &DataPaths, name: &str) {
         return;
     }
     let report = heal_group(group, &HealEnv::system(&embedded_app().heal, Some(paths.start_shortcuts_dir())));
+    if !report.missing.is_empty() {
+        note(&format!("items not found: {}", report.missing.len()));
+    }
     if let Ok(mut u) = UNRESOLVED.lock() {
         u.extend(report.missing.into_iter().filter(|m| !known.contains(m)));
     }
     if report.changed {
         if let Err(e) = store.save(&paths.groups_file(), paths.temp_suffix()) {
-            eprintln!("heal save: {e}");
+            note(&format!("heal save: {e}"));
         }
     }
 }

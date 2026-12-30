@@ -3,7 +3,7 @@ use thiserror::Error;
 /// Why an item could not be launched.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum LaunchError {
-    #[error("failed to launch {path}: Windows error {code}")]
+    #[error("failed to launch: Windows error {code}")]
     ShellExecute { path: String, code: u32 },
     #[error("nothing to launch: path is empty")]
     EmptyPath,

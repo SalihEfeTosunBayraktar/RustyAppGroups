@@ -49,6 +49,7 @@ impl PopupManager {
         let button = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].map(pressed).contains(&true);
         let dismissed = self.dismiss.step(esc, button, over_own_window());
         if dismissed && !self.chain.is_empty() && !self.menu_open() && !self.dragging() {
+            crate::diagnostics::note("popup without focus closed by Esc or an outside click");
             self.close_unless_dragging();
         }
     }

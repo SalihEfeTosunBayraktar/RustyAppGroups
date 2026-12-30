@@ -1,4 +1,5 @@
 pub mod config;
+pub mod diagnostics;
 pub mod error;
 pub mod trace;
 pub mod icons;

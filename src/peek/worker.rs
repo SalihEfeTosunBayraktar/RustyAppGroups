@@ -64,7 +64,7 @@ impl ProbeWorker {
     /// The UI Automation worker for taskbar buttons.
     pub fn uia(cfg: PeekConfig) -> Self {
         Self::spawn(move || {
-            let probe = ButtonProbe::new().map_err(|e| eprintln!("peek uia: {e}")).ok()?;
+            let probe = ButtonProbe::new().map_err(|e| crate::diagnostics::note(&format!("peek uia: {e}"))).ok()?;
             Some(move |at| probe.button_at(at, &cfg))
         })
     }

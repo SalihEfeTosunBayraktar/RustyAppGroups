@@ -25,7 +25,7 @@ impl PopupManager {
         if self.preview.is_none() {
             match Preview::new(self.shared.clone()) {
                 Ok(p) => self.preview = Some(p),
-                Err(e) => return eprintln!("preview init: {e}"),
+                Err(e) => return crate::diagnostics::note(&format!("preview init: {e}")),
             }
         }
         if let Some(p) = self.preview.as_ref() {

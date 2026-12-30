@@ -156,6 +156,25 @@ about_credit = "IanDiv'in AppGroup uygulamasının Rust ile yeniden yazımı (MI
 about_upstream = "GitHub'da AppGroup"
 about_notice = "Lisanslar ve bildirimler"
 
+[bug_report]
+card_title = "Hata raporu"
+card_desc = "Sorun bildirirken ekleyebileceğiniz bir dosya hazırlar"
+prepare = "Hazırla"
+show_notice = "Neler var?"
+notice_title = "Dosyada neler olacak"
+app_title = "Uygulama, Windows ve ekranlar"
+app_desc = "Sürümler, ekran boyutu ve ölçeği, görev çubuğunun yeri, buradaki ayarlar"
+groups_title = "Gruplar"
+groups_desc = "Öğelerin sayısı ve türü, düzen ve bulunamayanlar; adlar olmadan"
+events_title = "Son olaylar"
+events_desc = "Uygulamanın açılıştan beri yaptıkları ve hata kodları"
+excluded_title = "Dosyaya girmeyenler"
+excluded_desc = "Adınız, grup ve uygulama adları, dosya yolları ve bağlantılar"
+skip_title = "Bir daha sorma"
+skip_desc = "Sonraki sefer dosya hemen oluşturulur"
+where = "İndirilenler'e kaydedilir, kendiliğinden gönderilmez"
+create = "Oluştur"
+
 [language]
 system = "Sistem varsayılanı"
 en = "English"

@@ -78,6 +78,8 @@ pub enum Effect {
     DragOut(PathBuf),
     Timer { id: u32, ms: u32 },
     OpenPath(String),
+    /// Opens the folder of a file with the file selected.
+    ShowInFolder(PathBuf),
     Request(AppRequest),
     /// Clears cached bitmaps so overwritten icons are reloaded from disk.
     ReloadImages,

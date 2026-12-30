@@ -8,6 +8,8 @@ use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, SetTimer, SetWindowT
 use super::screen::{Effect, Event};
 use super::window_proc::FormCell;
 use super::{native, ole, requests};
+use crate::diagnostics::note;
+use crate::launch::open_location;
 use crate::menu;
 use crate::popup::placement::IRect;
 
@@ -80,6 +82,11 @@ fn simple(hwnd: HWND, cell: &FormCell, effect: Effect) {
         }
         Effect::OpenPath(target) => {
             native::open_path(&target);
+        }
+        Effect::ShowInFolder(path) => {
+            if let Err(e) = open_location(&cell.borrow().cfg.app.launch, &path.to_string_lossy()) {
+                note(&format!("show in folder: {e}"));
+            }
         }
         Effect::Request(request) => {
             requests::push(request);

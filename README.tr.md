@@ -116,6 +116,12 @@
       <sub><strong>Menüler</strong> &mdash; Uygulamanın kendi açık ya da koyu temasında</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/bug-report.png" alt="Hata raporu" width="360" /><br />
+      <sub><strong>Hata raporu</strong> &mdash; Dosya oluşmadan önce içine neler gireceğini gösterir</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -149,6 +155,7 @@ Yöntem ve notlar: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). AppGroup ile öze
 - **Grup düzenleyici:** normal dosya veya 2x2 / 3x3 ızgara grup simgesi, dosya seçici ile veya Gezgin, Başlat menüsü ve `shell:AppsFolder` üzerinden sürükle-bırak ile ya da çalışan uygulamalardan uygulama ekleme, öğe başına başlık, argüman ve simge.
 - **Tepsi ve jump list:** isteğe bağlı tepsi simgesi, grup başına tepsi simgeleri, "Bu Grubu Düzenle" ve "Tümünü Başlat" jump list görevleri, yönetici olarak çalıştırma, dosya konumunu açma.
 - **Yedekleme:** önizlemeli `.agz` arşivi dışa ve içe aktarma, TaskbarGroups'tan içe aktarma.
+- **Hata raporu:** Ayarlar > Hakkında > Hata raporu, [issue](https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/issues)'nuza ekleyebileceğiniz bir `.txt` oluşturur. Önce neler toplandığını gösterip sorar (soru kapatılabilir); adınız, grup ve uygulama adları, dosya yolları ve bağlantılar girmez, dosya kendiliğinden gönderilmez.
 - **İngilizce ve Türkçe** arayüz; Windows dilini izler veya seçilebilir.
 
 ## Hızlı Başlangıç
@@ -185,6 +192,7 @@ src/
   popup/            # Direct2D açılır pencere: yerleşim, konumlandırma, animasyon, tema, menü, sürükleyerek sıralama
   forms/            # ana, düzenleyici, ayarlar ve içe aktarma pencerelerinin deklaratif Direct2D araç seti
   icons/            # STA simge işçisi, PNG önbelleği, ızgara simge oluşturucu, ICO yazıcı
+  diagnostics/      # hata raporu dosyası: son olaylar, kişisel verilerin çıkarılması
   group_ops/ shell/ # kaydet, sil, çoğalt, görev çubuğu senkronu, .lnk ve jump list yazıcıları
   backup/ import/   # .agz arşivleri, TaskbarGroups ve AppGroup verisi içe aktarma
 ```

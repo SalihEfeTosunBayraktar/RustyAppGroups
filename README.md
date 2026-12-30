@@ -116,6 +116,12 @@
       <sub><strong>Menus</strong> &mdash; Drawn in the app's own light or dark theme</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="docs/screenshots/bug-report.png" alt="Bug report" width="360" /><br />
+      <sub><strong>Bug report</strong> &mdash; Shows what goes into the file before it is created</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -149,6 +155,7 @@ Method and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Feature coverage
 - **Group editor:** regular or 2x2 / 3x3 grid group icon, add apps by file picker or drag and drop from Explorer, the Start menu and `shell:AppsFolder`, or from the running apps, per-item title, arguments and icon.
 - **Tray and jump list:** optional tray icon, optional per-group tray icons, jump list tasks "Edit this Group" and "Launch All", launch as administrator, open file location.
 - **Backup:** export and import `.agz` archives with a preview, import from TaskbarGroups.
+- **Bug report:** Settings > About > Bug report writes a `.txt` you can attach to an [issue](https://github.com/SalihEfeTosunBayraktar/RustyAppGroups/issues). It lists what is collected first and asks (you can turn the question off), leaves out your name, group and app names, paths and links, and is never sent on its own.
 - **English and Turkish** interface, follows the Windows language or your choice.
 
 ## Quick Start
@@ -185,6 +192,7 @@ src/
   popup/            # Direct2D popup: layout, placement, animation, theme, menu, drag reorder
   forms/            # declarative Direct2D toolkit behind main, editor, settings and import windows
   icons/            # STA icon worker, PNG cache, grid icon composer, ICO writer
+  diagnostics/      # bug report file: recent events, removal of personal data
   group_ops/ shell/ # save, delete, duplicate, taskbar sync, .lnk and jump list writers
   backup/ import/   # .agz archives, TaskbarGroups and AppGroup data import
 ```

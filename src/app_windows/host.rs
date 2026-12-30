@@ -7,6 +7,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, IsWindow, PostMessageW, GWLP_USERDATA};
 
 use crate::config::{ConfigBundle, Locale};
+use crate::diagnostics::note;
 use crate::forms::window::{activate, open, FormParams};
 use crate::forms::window_proc::{dispatch, FormCell};
 use crate::forms::window_state::WM_FORMS_THEME;
@@ -91,7 +92,7 @@ impl WindowsHost {
 
     pub(super) fn open_screen(&self, screen: Box<dyn Screen>, size: [f32; 2]) -> Option<HWND> {
         let params = FormParams { screen, size, dark: self.dark(), visible: self.visible, cfg: self.cfg.clone(), paths: self.paths.clone() };
-        open(params).map_err(|e| eprintln!("{e}")).ok()
+        open(params).map_err(|e| note(&format!("open window: {e}"))).ok()
     }
 
     pub fn show_main(&mut self) {
