@@ -197,6 +197,17 @@ src/
   backup/ import/   # .agz arşivleri, TaskbarGroups ve AppGroup verisi içe aktarma
 ```
 
+## Yıldız Geçmişi
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
+    </picture>
+  </a>
+</p>
+
 ## Teşekkür
 
 - IanDiv'in [AppGroup](https://github.com/iandiv/AppGroup) projesi (MIT). RustyAppGroups'un fikri, davranışı, açılır pencere tasarımı ve veri biçimi bu projeden gelir. Beğendiyseniz lütfen orijinaline yıldız verin. Bkz. [NOTICE](NOTICE.md).

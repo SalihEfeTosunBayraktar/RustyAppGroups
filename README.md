@@ -197,6 +197,17 @@ src/
   backup/ import/   # .agz archives, TaskbarGroups and AppGroup data import
 ```
 
+## Star History
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Star history chart" width="600" />
+    </picture>
+  </a>
+</p>
+
 ## Credits
 
 - [AppGroup](https://github.com/iandiv/AppGroup) by IanDiv (MIT). The idea, the behaviour, the popup design and the data format of RustyAppGroups come from this project. If you like it, please star the original. See [NOTICE](NOTICE.md).
