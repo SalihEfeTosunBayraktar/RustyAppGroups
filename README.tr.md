@@ -34,15 +34,17 @@
   IanDiv'in <a href="https://github.com/iandiv/AppGroup">AppGroup</a> uygulamasının yerel Rust yeniden yazımıdır. Ayrıntılar için <a href="NOTICE.md">NOTICE</a> dosyasına bakın.
 </p>
 
+---
+
+## Yıldız Geçmişi
+
 <p align="center">
-  <img src="docs/screenshots/popup-open.gif" alt="Açılır pencerenin görev çubuğu düğmesinden açılışı" width="480" /><br />
-  <sub>Açılır pencerenin görev çubuğu düğmesinden açılışı (illüstrasyon)</sub>
-  <br /><br />
-  <img src="docs/screenshots/file-drop.gif" alt="Gruba sürüklenen dosya, açabilen uygulamalar parlıyor" width="480" /><br />
-  <sub>Uygulamaya dosya bırakın: açabilenler parlar (illüstrasyon)</sub>
-  <br /><br />
-  <img src="docs/screenshots/search.gif" alt="Yazınca grup adı arama kutusuna dönüşüyor" width="480" /><br />
-  <sub>Yazarak arama: grup adı arama kutusuna dönüşür (illüstrasyon)</sub>
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
+    </picture>
+  </a>
 </p>
 
 ---
@@ -51,78 +53,95 @@
 
 <table align="center">
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/popup-light.png" alt="Açılır pencere (Açık)" width="222" /><br />
-      <sub><strong>Açılır pencere (Açık)</strong> &mdash; Windows 11 tarzı açılır pencere, açık tema</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-open.gif" alt="Açılır pencerenin görev çubuğu düğmesinden açılışı" width="380" /><br />
+      <sub>Açılır pencerenin görev çubuğu düğmesinden açılışı (illüstrasyon)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/popup-dark.png" alt="Açılır pencere (Koyu)" width="222" /><br />
-      <sub><strong>Açılır pencere (Koyu)</strong> &mdash; Aynı pencere koyu modda, isteğe bağlı vurgu rengi arka planı</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/search.gif" alt="Yazınca grup adı arama kutusuna dönüşüyor" width="380" /><br />
+      <sub>Yazarak arama: grup adı arama kutusuna dönüşür (illüstrasyon)</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/main-light.png" alt="Ana pencere (Açık)" width="320" /><br />
-      <sub><strong>Ana pencere (Açık)</strong> &mdash; Grupları ara, sırala, çoğalt, sil</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/file-drop.gif" alt="Gruba sürüklenen dosya, açabilen uygulamalar parlıyor" width="380" /><br />
+      <sub>Uygulamaya dosya bırakın: açabilenler parlar (illüstrasyon)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/main-dark.png" alt="Ana pencere (Koyu)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/main-dark.png" alt="Ana pencere (Koyu)" width="380" /><br />
       <sub><strong>Ana pencere (Koyu)</strong> &mdash; Grup başına öğe simgeleri, grup simgesini görev çubuğuna sürükle</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/editor-dark.png" alt="Grup düzenleyici (Koyu)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/editor-dark.png" alt="Grup düzenleyici (Koyu)" width="380" /><br />
       <sub><strong>Grup düzenleyici (Koyu)</strong> &mdash; Ad, simge stili, öğeler, Gezgin veya Başlat menüsünden sürükle-bırak</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/settings-light.png" alt="Ayarlar (Açık)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/sections-shelves.png" alt="Bölümler: raflar" width="380" /><br />
+      <sub><strong>Bölümler: raflar</strong> &mdash; Adlandırılmış bölümler satır olarak üst üste</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Diğer ekran görüntüleri</strong></summary>
+<br />
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-light.png" alt="Açılır pencere (Açık)" width="380" /><br />
+      <sub><strong>Açılır pencere (Açık)</strong> &mdash; Windows 11 tarzı açılır pencere, açık tema</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-dark.png" alt="Açılır pencere (Koyu)" width="380" /><br />
+      <sub><strong>Açılır pencere (Koyu)</strong> &mdash; Aynı pencere koyu modda, isteğe bağlı vurgu rengi arka planı</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/main-light.png" alt="Ana pencere (Açık)" width="380" /><br />
+      <sub><strong>Ana pencere (Açık)</strong> &mdash; Grupları ara, sırala, çoğalt, sil</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/settings-light.png" alt="Ayarlar (Açık)" width="380" /><br />
       <sub><strong>Ayarlar (Açık)</strong> &mdash; Tema, animasyonlar, tepsi, dil (EN / TR)</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="docs/screenshots/taskbar-popup.png" alt="Görev çubuğu" width="360" /><br />
-      <sub><strong>Görev çubuğu</strong> &mdash; Windows 11 görev çubuğundaki sabitlenmiş grup düğmesi ve açık açılır penceresi (illüstrasyon)</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/sections-shelves.png" alt="Bölümler: raflar" width="222" /><br />
-      <sub><strong>Bölümler: raflar</strong> &mdash; Adlandırılmış bölümler satır olarak üst üste</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/sections-columns.png" alt="Bölümler: sütunlar" width="222" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/sections-columns.png" alt="Bölümler: sütunlar" width="380" /><br />
       <sub><strong>Bölümler: sütunlar</strong> &mdash; Adlandırılmış bölümler yan yana</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/running-apps.png" alt="Açık uygulamalar çizgiyle işaretli" width="222" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/running-apps.png" alt="Açık uygulamalar çizgiyle işaretli" width="380" /><br />
       <sub><strong>Çalışan uygulamalar</strong> &mdash; Açık penceresi olan uygulamanın altında çizgi (illüstrasyon)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/shortcut-key.png" alt="Grup düzenleyicide kısayol alanı" width="320" /><br />
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/shortcut-key.png" alt="Grup düzenleyicide kısayol alanı" width="380" /><br />
       <sub><strong>Kısayol tuşu</strong> &mdash; Grup başına genel kısayol (illüstrasyon)</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/update-notice.png" alt="Ana pencerede yeni sürüm satırı" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/update-notice.png" alt="Ana pencerede yeni sürüm satırı" width="380" /><br />
       <sub><strong>Yeni sürüm bildirimi</strong> &mdash; Varsayılan olarak kapalı (illüstrasyon)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/menus.png" alt="Uygulama temasında çizilen üç menü" width="320" /><br />
-      <sub><strong>Menüler</strong> &mdash; Uygulamanın kendi açık ya da koyu temasında</sub>
-    </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="docs/screenshots/bug-report.png" alt="Hata raporu" width="360" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/menus.png" alt="Uygulama temasında çizilen üç menü" width="380" /><br />
+      <sub><strong>Menüler</strong> &mdash; Uygulamanın kendi açık ya da koyu temasında</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/bug-report.png" alt="Hata raporu" width="380" /><br />
       <sub><strong>Hata raporu</strong> &mdash; Dosya oluşmadan önce içine neler gireceğini gösterir</sub>
     </td>
   </tr>
 </table>
+
+</details>
 
 ---
 
@@ -196,17 +215,6 @@ src/
   group_ops/ shell/ # kaydet, sil, çoğalt, görev çubuğu senkronu, .lnk ve jump list yazıcıları
   backup/ import/   # .agz arşivleri, TaskbarGroups ve AppGroup verisi içe aktarma
 ```
-
-## Yıldız Geçmişi
-
-<p align="center">
-  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
-    </picture>
-  </a>
-</p>
 
 ## Teşekkür
 

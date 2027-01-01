@@ -34,15 +34,17 @@
   A native Rust rewrite of <a href="https://github.com/iandiv/AppGroup">AppGroup</a> by IanDiv. See <a href="NOTICE.md">NOTICE</a>.
 </p>
 
+---
+
+## Star History
+
 <p align="center">
-  <img src="docs/screenshots/popup-open.gif" alt="The popup sliding up from the taskbar button" width="480" /><br />
-  <sub>The popup opening from its taskbar button (illustration)</sub>
-  <br /><br />
-  <img src="docs/screenshots/file-drop.gif" alt="A file dragged onto a group, apps that can open it light up" width="480" /><br />
-  <sub>Drop files on an app: the ones that can open them light up (illustration)</sub>
-  <br /><br />
-  <img src="docs/screenshots/search.gif" alt="Typing turns the group name into a search field" width="480" /><br />
-  <sub>Type to search: the name becomes the search field (illustration)</sub>
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Star history chart" width="600" />
+    </picture>
+  </a>
 </p>
 
 ---
@@ -51,78 +53,95 @@
 
 <table align="center">
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/popup-light.png" alt="Popup (Light)" width="222" /><br />
-      <sub><strong>Popup (Light)</strong> &mdash; Windows 11 style flyout, light</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-open.gif" alt="The popup sliding up from the taskbar button" width="380" /><br />
+      <sub>The popup opening from its taskbar button (illustration)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/popup-dark.png" alt="Popup (Dark)" width="222" /><br />
-      <sub><strong>Popup (Dark)</strong> &mdash; Same popup in dark mode, optional accent background</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/search.gif" alt="Typing turns the group name into a search field" width="380" /><br />
+      <sub>Type to search: the name becomes the search field (illustration)</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/main-light.png" alt="Main window (Light)" width="320" /><br />
-      <sub><strong>Main window (Light)</strong> &mdash; Search, reorder, duplicate, delete groups</sub>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/file-drop.gif" alt="A file dragged onto a group, apps that can open it light up" width="380" /><br />
+      <sub>Drop files on an app: the ones that can open them light up (illustration)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/main-dark.png" alt="Main window (Dark)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/main-dark.png" alt="Main window (Dark)" width="380" /><br />
       <sub><strong>Main window (Dark)</strong> &mdash; Item icons per group, drag a group icon to the taskbar</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/editor-dark.png" alt="Group editor (Dark)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/editor-dark.png" alt="Group editor (Dark)" width="380" /><br />
       <sub><strong>Group editor (Dark)</strong> &mdash; Name, icon style, items, drag and drop from Explorer or Start</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/settings-light.png" alt="Settings (Light)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/sections-shelves.png" alt="Sections: shelves" width="380" /><br />
+      <sub><strong>Sections: shelves</strong> &mdash; Named sections stacked as rows</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>More screenshots</strong></summary>
+<br />
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-light.png" alt="Popup (Light)" width="380" /><br />
+      <sub><strong>Popup (Light)</strong> &mdash; Windows 11 style flyout, light</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/popup-dark.png" alt="Popup (Dark)" width="380" /><br />
+      <sub><strong>Popup (Dark)</strong> &mdash; Same popup in dark mode, optional accent background</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/main-light.png" alt="Main window (Light)" width="380" /><br />
+      <sub><strong>Main window (Light)</strong> &mdash; Search, reorder, duplicate, delete groups</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/settings-light.png" alt="Settings (Light)" width="380" /><br />
       <sub><strong>Settings (Light)</strong> &mdash; Theme, animations, tray, language (EN / TR)</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="docs/screenshots/taskbar-popup.png" alt="Taskbar" width="360" /><br />
-      <sub><strong>Taskbar</strong> &mdash; Pinned group button on the Windows 11 taskbar and its open popup (illustration)</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/sections-shelves.png" alt="Sections: shelves" width="222" /><br />
-      <sub><strong>Sections: shelves</strong> &mdash; Named sections stacked as rows</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/sections-columns.png" alt="Sections: columns" width="222" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/sections-columns.png" alt="Sections: columns" width="380" /><br />
       <sub><strong>Sections: columns</strong> &mdash; Named sections side by side</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/running-apps.png" alt="Running apps marked with a line" width="222" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/running-apps.png" alt="Running apps marked with a line" width="380" /><br />
       <sub><strong>Running apps</strong> &mdash; A line marks an app with an open window (illustration)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/shortcut-key.png" alt="Shortcut key field in the group editor" width="320" /><br />
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/shortcut-key.png" alt="Shortcut key field in the group editor" width="380" /><br />
       <sub><strong>Shortcut key</strong> &mdash; A global key per group (illustration)</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/update-notice.png" alt="New version line in the main window" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/update-notice.png" alt="New version line in the main window" width="380" /><br />
       <sub><strong>New version notice</strong> &mdash; Off by default (illustration)</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/menus.png" alt="The three menus in the app theme" width="320" /><br />
-      <sub><strong>Menus</strong> &mdash; Drawn in the app's own light or dark theme</sub>
-    </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="docs/screenshots/bug-report.png" alt="Bug report" width="360" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/menus.png" alt="The three menus in the app theme" width="380" /><br />
+      <sub><strong>Menus</strong> &mdash; Drawn in the app's own light or dark theme</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/gallery/bug-report.png" alt="Bug report" width="380" /><br />
       <sub><strong>Bug report</strong> &mdash; Shows what goes into the file before it is created</sub>
     </td>
   </tr>
 </table>
+
+</details>
 
 ---
 
@@ -196,17 +215,6 @@ src/
   group_ops/ shell/ # save, delete, duplicate, taskbar sync, .lnk and jump list writers
   backup/ import/   # .agz archives, TaskbarGroups and AppGroup data import
 ```
-
-## Star History
-
-<p align="center">
-  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyAppGroups&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyAppGroups&type=Date" alt="Star history chart" width="600" />
-    </picture>
-  </a>
-</p>
 
 ## Credits
 
